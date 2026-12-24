@@ -169,6 +169,64 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background
 .post .loc{font-size:11.5px;color:#a81e24;font-weight:700}
 .preview{margin-top:12px}
 .foot{text-align:center;font-size:11.5px;color:#a99c7c;margin-top:16px;line-height:1.7}
+
+/* ===== v4 UI仿真 ===== */
+body{background:linear-gradient(180deg,#f6f0df,#efe6d0 40%,#e9dec6);padding-bottom:86px}
+.wrap{max-width:560px}
+.topbar{background:linear-gradient(135deg,#6d1218,#a81e24 52%,#7d161c);border-bottom:3px solid #d9b45b;box-shadow:0 8px 24px rgba(110,18,22,.4)}
+.card,.profile{border-radius:18px;box-shadow:0 10px 26px rgba(80,55,18,.14),inset 0 1px 0 #fff;border:1px solid #eadfc4}
+.card h2{letter-spacing:3px}
+.stat .bar{height:10px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+.stat .fill{background:linear-gradient(90deg,#16324f,#2c5a8f 55%,#57a7e8);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.act{border-radius:15px;box-shadow:0 4px 12px rgba(80,55,18,.08);transition:transform .08s,box-shadow .15s}
+.act:hover{box-shadow:0 8px 18px rgba(80,55,18,.16)}
+.sheet{border-radius:24px 24px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.35);animation:up .34s cubic-bezier(.2,.9,.25,1)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(544px,calc(100vw - 16px));z-index:60;
+ background:rgba(255,253,247,.92);backdrop-filter:blur(10px);border:1px solid #e3d5ae;border-radius:22px;
+ box-shadow:0 14px 34px rgba(60,45,20,.28);display:grid;grid-template-columns:repeat(9,1fr);padding:8px 4px 6px}
+.dock button{border:none;background:none;font-family:inherit;cursor:pointer;padding:2px 0 0;position:relative;color:#4a4234}
+.dock .ic{display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0 auto;border-radius:12px;font-size:21px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.dock .lb{display:block;font-size:10px;margin-top:3px;font-weight:700}
+.dock .bdg{position:absolute;top:-2px;right:calc(50% - 24px);background:#e02b20;color:#fff;font-size:10px;font-weight:800;border-radius:99px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+.riskline{margin-top:10px;border-radius:11px;padding:9px 12px;font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.risk-low{background:#e6f4ea;color:#147a3f}.risk-mid{background:#fdf3d7;color:#9a6b10}
+.risk-high{background:#fde8d7;color:#b3540a}.risk-max{background:#fbdcdc;color:#a81e24}
+.wx{background:#ededed;border-radius:16px;padding:12px;margin-top:10px}
+.wx .wxhead{text-align:center;font-size:12px;color:#888;margin-bottom:10px}
+.wxmsg{display:flex;gap:8px;margin:10px 0;align-items:flex-start}
+.wxmsg.me{flex-direction:row-reverse}
+.wxbubble{background:#fff;border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.55;max-width:76%;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
+.wxmsg.me .wxbubble{background:#95ec69}
+.wxname{font-size:11px;color:#888;margin-bottom:2px}
+.wxvoice{display:inline-flex;align-items:center;gap:7px;min-width:110px}
+.reddoc{background:#fffef9;border:1px solid #e8dfc6;border-radius:8px;padding:26px 22px 20px;margin-top:12px;position:relative;box-shadow:0 8px 22px rgba(80,55,18,.14)}
+.reddoc .rd-head{text-align:center;color:#c0161d;font-size:23px;font-weight:900;letter-spacing:3px;line-height:1.35}
+.reddoc .rd-line{height:3px;background:#c0161d;margin:12px 0 4px;position:relative}
+.reddoc .rd-line:after{content:'';position:absolute;left:0;right:0;top:5px;height:1px;background:#c0161d}
+.reddoc .rd-no{text-align:center;font-size:12.5px;color:#5c5340;margin:10px 0 14px}
+.reddoc .rd-title{text-align:center;font-size:18px;font-weight:800;color:#222;margin-bottom:12px;line-height:1.5}
+.reddoc p{font-size:14.5px;line-height:2;color:#222;text-indent:2em}
+.reddoc .rd-sign{text-align:right;margin-top:18px;font-size:14.5px;line-height:1.9;color:#222;position:relative}
+.seal{display:inline-flex;align-items:center;justify-content:center;width:92px;height:92px;border:3px solid rgba(192,22,29,.75);border-radius:50%;
+ color:rgba(192,22,29,.85);font-size:14px;font-weight:900;letter-spacing:2px;text-align:center;transform:rotate(-9deg);
+ position:absolute;right:6px;bottom:-16px;background:rgba(192,22,29,.04);line-height:1.35;padding:8px}
+.newsbox{background:linear-gradient(180deg,#0d2c52,#16457e);border-radius:16px;padding:16px;margin-top:12px;color:#fff;overflow:hidden;position:relative}
+.newsbox .nlogo{display:inline-block;background:#c0161d;color:#fff;font-weight:900;letter-spacing:2px;border-radius:5px;padding:3px 10px;font-size:13px}
+.newsbox .nhead{font-size:21px;font-weight:900;line-height:1.45;margin:12px 0 8px}
+.newsbox .nsub{background:linear-gradient(90deg,#c0161d,rgba(192,22,29,.25));margin:12px -16px -16px;padding:10px 16px;font-size:13.5px;font-weight:700}
+.apptable{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px;background:#fff}
+.apptable td{border:1.5px solid #8a9bb0;padding:8px 10px;line-height:1.55;vertical-align:top}
+.apptable .k{background:#eef2f8;font-weight:800;color:#1d3a5f;width:26%;text-align:center;letter-spacing:1px}
+.boardwall{background:linear-gradient(180deg,#8a6b4a,#75572f);border-radius:14px;padding:14px;margin-top:12px}
+.notice{background:#fffef4;border-radius:4px;padding:20px 18px;box-shadow:0 6px 16px rgba(0,0,0,.3);transform:rotate(-.4deg)}
+.notice h3{text-align:center;color:#a81e24;letter-spacing:6px;font-size:20px;margin-bottom:10px}
+.notice p{font-size:14px;line-height:1.95;color:#333;text-indent:2em}
+.sms{background:#f2f2f7;border-radius:16px;padding:14px;margin-top:12px}
+.sms .smsmsg{background:#e9e9eb;border-radius:16px;padding:11px 14px;font-size:13.5px;line-height:1.7;color:#222;max-width:92%}
+.sms .smstime{text-align:center;font-size:11px;color:#999;margin-bottom:8px}
+.facbar{height:12px;background:#ece5d3;border-radius:99px;overflow:hidden;margin:5px 0 9px}
+.facfill{height:100%;border-radius:99px;transition:width .6s}
+.map3d{width:100%;height:auto;display:block;border-radius:14px;touch-action:none;cursor:grab;background:#dfe9d8}
 </style>
 </head>
 <body>
@@ -177,11 +235,11 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background
    <h1>青云之路<span class="turn" id="turnInfo">第 1 回合 · 2026年1月</span></h1>
    <div class="unit" id="unitInfo">江州省江州市青溪区委办公室</div>
    <div class="capsules">
-     <button data-panel="map">🗺️ 地图</button>
-     <button data-panel="board">🏆 排行榜</button>
+     <button data-panel="map">🗺️ 3D地图</button>
+     <button data-panel="visit">🧭 寻访</button>
+     <button data-panel="faction">♟️ 派系</button>
+     <button data-panel="team">👥 班子秘书</button>
      <button data-panel="money">💰 资金运营</button>
-     <button data-panel="life">🏠 生活起居</button>
-     <button data-panel="family">👨‍👩‍👧 家族</button>
    </div>
  </div>
  <div class="profile">
@@ -217,6 +275,18 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background
    <button id="restartBtn">重新开始</button>
  </div>
  <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门</div>
+</div>
+
+<div class="dock" id="dock">
+ <button data-panel="wechat"><span class="ic" style="background:#07c160">💬</span><span class="lb">微信</span><span class="bdg" id="wxBadge" style="display:none">0</span></button>
+ <button data-panel="oa"><span class="ic" style="background:#1d6fb8">🗂️</span><span class="lb">OA办公</span></button>
+ <button data-panel="news"><span class="ic" style="background:#c0161d">📺</span><span class="lb">新闻</span></button>
+ <button data-panel="map"><span class="ic" style="background:#2e8b6e">🗺️</span><span class="lb">地图</span></button>
+ <button data-panel="bank"><span class="ic" style="background:#b97a10">🏦</span><span class="lb">银行</span></button>
+ <button data-panel="family"><span class="ic" style="background:#b0526b">👨‍👩‍👧</span><span class="lb">家族</span></button>
+ <button data-panel="life"><span class="ic" style="background:#7a5fb0">🏠</span><span class="lb">生活</span></button>
+ <button data-panel="board"><span class="ic" style="background:#d9a41b">🏆</span><span class="lb">排行榜</span></button>
+ <button data-panel="faction"><span class="ic" style="background:#333f4e">♟️</span><span class="lb">派系</span></button>
 </div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -407,6 +477,11 @@ return 1;
 }
 function applyDelta(d,scale){
 scale=scale==null?1:scale;var parts=[];
+// v4 数值联动：把柄与廉洁同步，拒绝贿赂/整改降低把柄
+d=Object.assign({},d);
+if(d.babi!=null&&d.babi>0&&d.clean==null)d.clean=-Math.max(2,Math.round(d.babi*0.8));
+if(d.clean!=null&&d.clean>=4&&d.babi==null)d.babi=-2;
+if(d.babi!=null&&d.babi<=-6&&d.clean==null)d.clean=3;
 for(var k in d){
  var v=d[k];
  if(v>0&&k!=='money'&&k!=='babi')v=Math.round(v*scale*talentMul(k)*routeMul(k));
@@ -428,8 +503,8 @@ S.log.unshift({t:curYear()+'年'+curMonth()+'月',m:msg,c:cls||''});
 if(S.log.length>70)S.log.length=70;
 }
 function history(msg){S.history.push({y:curYear(),m:msg});}
-function save(){try{localStorage.setItem('qingyun-save-v3',JSON.stringify(S));}catch(e){}}
-function load(){try{var s=localStorage.getItem('qingyun-save-v3');return s?JSON.parse(s):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem('qingyun-save-v4',JSON.stringify(S));}catch(e){}}
+function load(){try{var s=localStorage.getItem('qingyun-save-v4');return s?JSON.parse(s):null;}catch(e){return null;}}
 
 var ACTIONS=[
 {id:'material',i:'📝',n:'写材料搞业务',d:'能力↑ 经验↑，领导看在眼里',
@@ -469,7 +544,7 @@ var ACTIONS=[
  run:function(){return{d:{loyal:ri(3,5),grit:ri(1,3),rO:ri(1,3)},
   t:pick(['主题党日发言有深度，组织部长频频点头。','认真过组织生活，批评与自我批评都很坦诚。','红色教育基地参观学习，初心使命又擦亮了。'])};}}
 ];
-function effOf(id){var f=S.fatigue[id]||0;return 1/(1+0.4*f);}
+function effOf(id){var f=S.fatigue[id]||0;var sec=(S&&S.secretary)?1+S.secretary.cap/600:1;return sec/(1+0.4*f);}
 function doAction(act){
 if(busy||S.over||S.acts<=0)return;
 var eff=effOf(act.id);
@@ -478,6 +553,8 @@ var r=act.run();
 var sum=applyDelta(r.d,eff);
 S.acts--;
 log(act.i+' '+act.n+'：'+r.t+(sum?'（'+sum+'）':''),'good');
+if(act.id==='leader'&&S.faction)S.faction.favor.sec=clamp(S.faction.favor.sec+2,0,100);
+if(act.id==='party'&&S.faction)S.faction.favor.gov=clamp(S.faction.favor.gov+1,0,100);
 if(Math.random()<0.3){var pk=pick(Object.keys(PEOPLE));if(pk!=='hero')log('💬 '+PEOPLE[pk].name+'：「'+pick(PEOPLE[pk].quotes)+'」');}
 toast(act.i+' '+act.n+(sum?'：'+sum:''));
 afterChange();
@@ -525,6 +602,13 @@ $('mMoney').textContent=S.money;
 $('mMoney').className='v'+(S.money<0?' red':'');
 $('mNet').textContent=Math.round(S.net);
 $('mActs').textContent=S.acts+' 次';
+var rk=riskLevel();
+var rb=$('riskBox');
+if(!rb){rb=document.createElement('div');rb.id='riskBox';$('stats').parentNode.appendChild(rb);}
+rb.className='riskline risk-'+rk.cls;
+rb.innerHTML='<span>🛡️ 廉政风险</span><span>'+rk.label+' · '+rk.hint+'</span>';
+var wb=$('wxBadge');
+if(wb){var wn=S.wxBadge||0;wb.style.display=wn>0?'block':'none';wb.textContent=wn;}
 $('rels').innerHTML=RELDEF.map(function(r){
  var v=Math.round(S.rel[r[0]]);var pp=PEOPLE[RELKEY[r[0]]];
  return '<div class="relcard">'+avatarHTML(RELKEY[r[0]],42)+'<div><div class="rn">'+pp.name+' · '+v+'</div>'+
@@ -552,7 +636,7 @@ function showSheet(html,navy){
 var sh=$('sheet');sh.innerHTML=html;sh.className='sheet'+(navy?' navy':'');
 $('overlay').classList.add('show');busy=true;render();
 }
-function hideSheet(){$('overlay').classList.remove('show');busy=false;render();}
+function hideSheet(){$('overlay').classList.remove('show');busy=false;if(typeof mapAnim!=='undefined'&&mapAnim)cancelAnimationFrame(mapAnim);render();}
 function showResult(kicker,title,body,sum,cb){
 showSheet('<div class="kicker">'+kicker+'</div><h2>'+title+'</h2><p>'+body+'</p>'+
  (sum?'<div class="delta">'+esc(sum)+'</div>':'')+
@@ -1058,7 +1142,8 @@ return EVENTS.filter(function(ev){
 }
 function maybeEvent(p){
 if(S.over||busy)return;
-var boost=(S.babi>=40?0.1:0);
+var boost=(S.babi>=40&&S.st.clean<70?0.1:0);
+if(S.secretary&&S.secretary.loyal>=70)p*=0.85;
 var mul=(S.route&&S.route.eventMul)?S.route.eventMul:1;
 if(Math.random()<(p+boost)*mul)setTimeout(function(){fireEvent();},350);
 }
@@ -1306,7 +1391,7 @@ log(ev.i+' '+ev.t+'：'+o[2]+(sum?'（'+sum+'）':''),'gold');
 save();render();
 var risk=o[3];
 if(risk&&Math.random()<risk.p){
- if(risk.fatal){endGame('fall',risk.ft);return;}
+ if(risk.fatal){showDiscipline('巡视组现场核查',risk.ft,18);return;}
  var fd={};for(var k in (risk.fd||{}))fd[KEYMAP[k]||k]=risk.fd[k];
  var fs=applyDelta(fd);
  log('⚠️ '+risk.ft+(fs?'（'+fs+'）':''),'bad');
@@ -1334,6 +1419,17 @@ if(S.money>0&&S.finance==='aggressive'){
  if(Math.abs(fin)>=2)log('📈 资金运营本月'+(fin>=0?'盈利':'亏损')+' '+Math.abs(Math.round(fin*10)/10)+' 万元',fin>=0?'good':'bad');
 }
 var net=salaryM+routeM+0.55-living+fin;
+// v4 把柄随廉洁衰减/滋生
+var babiBefore=S.babi;
+if(S.st.clean>=85)S.babi=clamp(S.babi-2,0,100);
+else if(S.st.clean>=70)S.babi=clamp(S.babi-1,0,100);
+else if(S.st.clean<30)S.babi=clamp(S.babi+2,0,100);
+else if(S.st.clean<45)S.babi=clamp(S.babi+1,0,100);
+if(babiBefore>=20&&S.babi<babiBefore)log('🪷 廉洁自守，旧账的隐患在慢慢消散，廉政风险下降。','good');
+S.lastPay={y:curYear(),m:curMonth(),salary:Math.round(salaryM*100)/100,route:routeM,spouse:0.55,living:Math.round(living*100)/100,fin:Math.round(fin*100)/100,net:Math.round(net*100)/100};
+S.wxBadge=ri(1,4);
+factionMonthly();
+secretaryMonthly();
 smallDynamic();
 S.money=Math.round((S.money+net)*10)/10;
 if(S.route&&S.route.healthRegen)S.st.health=clamp(S.st.health+S.route.healthRegen,0,100);
@@ -1392,6 +1488,7 @@ if(S.talent==='beijing')factors.push(['天赋·背景深厚',8]);
 var comp=Math.round((Math.random()*10-8)*10)/10;
 factors.push(['本轮竞争对手强弱',comp]);
 if(S.babi>0)factors.push(['把柄隐患',-S.babi*0.45]);
+factors.push(['派系势力与站队',factionPromoBonus()]);
 var prob=0;factors.forEach(function(f){prob+=f[1];});
 prob=Math.round(clamp(prob,3,92)*10)/10;
 return {target:target,prob:prob,factors:factors};
@@ -1419,8 +1516,10 @@ $('acceptInsp').addEventListener('click',function(){
   log('🎉 组织考察通过！（概率 '+c.prob+'%）','gold');
   history('通过组织考察，冲击'+LEVELS[c.target]);
   save();
-  if(c.target>=7)showElection(c);
-  else showPosts(c.target,c.prob);
+  showPublicity(c.target,c.prob,function(){
+   if(c.target>=7)showElection(c);
+   else showPosts(c.target,c.prob);
+  });
  }else{
   S.coolUntil=S.turn+12;
   var edge=Math.random()<0.15;
@@ -1444,6 +1543,7 @@ factors.push(['野心 '+Math.round(S.st.amb),(S.st.amb-50)*0.15]);
 factors.push(['综合属性 '+Math.round(avgAttr()),(avgAttr()-55)*0.3]);
 factors.push(['组织部长好感',(S.rel.rO-50)*0.15]);
 if(S.babi>0)factors.push(['把柄隐患',-S.babi*0.3]);
+factors.push(['派系支持',Math.round(factionPromoBonus()*0.7*10)/10]);
 var prob=0;factors.forEach(function(f){prob+=f[1];});
 prob=Math.round(clamp(prob,5,90)*10)/10;
 return {prob:prob,factors:factors};
@@ -1614,14 +1714,16 @@ var oldCity=S.city||'江州市';
 S.rank=target;S.monthsInRank=0;S.unit=post.name;S.city=post.city||'江州市';
 if(S.city!==oldCity)log('🗺️ 组织调动：由'+oldCity+'调往'+S.city+'任职，地图上的高亮随之迁移。','gold');
 S.route=ROUTES[post.route];S.routeName=ROUTES[post.route].tag;
+genTeamIfNeeded();
 var sum=applyDelta({amb:3,net:3,health:-2});
 history('晋升'+RANKS[target]+'，就任'+post.name);
 log('🎉 就任新职：'+post.name+'（'+RANKS[target]+'·'+GRADES[target]+'）','gold');
 save();render();
-showResult('任职宣布','🎉 '+RANKS[target]+' · '+GRADES[target],
- '组织宣布：'+esc(S.name)+'同志任<b>'+esc(post.name)+'</b>。'+
- (prob&&prob<25?'<br>这一跃只有 '+prob+'% 的概率，你硬是闯过来了——机会得握在自己手中！':'')+
- '<br>任职地：<b>'+esc(S.city)+'</b> · 新岗位路线「'+S.routeName+'」：'+S.route.desc+'。',sum);
+showRedDoc('干部任免通知','江组任〔'+curYear()+'〕'+ri(10,99)+'号',
+ '经组织考察、民主推荐'+(target>=7?'、全会选举':'')+'，决定：'+esc(S.name)+'同志任<b>'+esc(post.name)+'</b>（'+RANKS[target]+'·'+GRADES[target]+'）。'+
+ (prob&&prob<25?'这一跃只有 '+prob+'% 的概率，你硬是闯过来了——机会得握在自己手中！':'')+
+ '任职地'+esc(S.city)+'，岗位路线「'+S.routeName+'」：'+S.route.desc+'。'+(sum?'（'+sum+'）':''),
+ function(){showNews(esc(S.name)+'任'+esc(post.name),'江州新闻 · 组织人事',null);});
 }
 
 function spendAct(){
@@ -1747,7 +1849,7 @@ fetch('/api/scores').then(function(r){return r.json();}).then(function(d){
 
 function checkFatal(){
 if(!S||S.over)return true;
-if(S.babi>=100){endGame('fall','把柄累积到了临界点，纪委立案调查，证据链完整，你被双开并移送司法。');return true;}
+if(S.babi>=95&&S.st.clean<=40){endGame('fall','把柄累积到了临界点且廉洁底线早已失守，纪委立案调查，证据链完整，你被双开并移送司法。');return true;}
 if(S.st.health<=0){endGame('sick','长期透支身体，你倒在了工作岗位上，不得不病退离岗。');return true;}
 if(S.age>=60){endGame('retire');return true;}
 return false;
@@ -1755,10 +1857,11 @@ return false;
 function finalScore(){
 var s=S.rank*1500+Math.round(avgAttr()*18)
  +Math.round(Math.max(0,S.money)*3)+Math.round(S.child*6)+Math.round(S.happy*4)
- +(S.degree||0)*100-Math.round(S.babi*8);
+ +(S.degree||0)*100-Math.round(S.babi*8*(100-S.st.clean)/100);
 return Math.max(0,s);
 }
 function endingOf(cause){
+if(cause==='fall'&&S.st.clean>=85)cause='retire';
 if(cause==='fall')return{i:'⛓️',t:'落马被查',d:'从意气风发到阶下囚，只隔着一次次「下不为例」。廉洁底线一旦失守，把柄就会变成催命符。'};
 if(cause==='sick')return{i:'🏥',t:'病退离岗',d:'身体是革命的本钱，你却把本钱花光了。组织安排你病退，仕途提前画上句号。'};
 if(cause==='resign'){
@@ -1846,7 +1949,9 @@ S={name:name,originName:origin.n,entryName:entry.n,talent:talent.id,talentName:t
  net:35,money:origin.money+(entry.money||0),babi:0,child:10,happy:65,degree:0,
  finance:'none',lifeStyle:1,house:0,coolUntil:0,deferUntil:0,
  rel:{rL:50,rO:45,rR:40,rS:70,rM:55,rJ:50},
- fatigue:{},usedEv:{},fp:[],skelLast:{},memory:[],log:[],history:[],over:false,cause:null};
+ fatigue:{},usedEv:{},fp:[],skelLast:{},memory:[],log:[],history:[],over:false,cause:null,
+ faction:null,secretary:null,secCands:null,team:null,unity:60,visits:{},wxBadge:2,lastPay:null,docs:[]};
+ensureV4();
 applyDelta(origin.delta);applyDelta(entry.delta);
 if(talent.id==='beijing')S.net=clamp(S.net+6,0,100);
 history('以'+entry.n+'方式入职江州省，成为一名科员');
@@ -1861,6 +1966,13 @@ btn.addEventListener('click',function(){
  var p=btn.getAttribute('data-panel');
  if(p==='board')panelBoard();
  else if(p==='map')panelMap();
+ else if(p==='wechat')panelWechat();
+ else if(p==='oa')panelOA();
+ else if(p==='news')panelNews();
+ else if(p==='bank')panelBank();
+ else if(p==='faction')panelFaction();
+ else if(p==='team')panelTeam();
+ else if(p==='visit')panelVisit();
  else if(S.over)toast('仕途已落幕');
  else if(p==='money')panelMoney();
  else if(p==='life')panelLife();
@@ -1872,7 +1984,7 @@ if(busy)return;
 showSheet('<div class="kicker">确认</div><h2>重新开始？</h2><p>当前仕途进度将被清除，从科员重新来过。</p>'+
  '<div class="opts"><button class="opt primary" id="cfRestart">确认重开</button>'+
  '<button class="opt" id="cfCancel" style="text-align:center">继续当前仕途</button></div>');
-$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v3');showStart();});
+$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v4');showStart();});
 $('cfCancel').addEventListener('click',hideSheet);
 });
 $('resignBtn').addEventListener('click',function(){
@@ -1883,7 +1995,681 @@ showSheet('<div class="kicker">人生抉择</div><h2>辞职下海？</h2><p>离�
 $('cfResign').addEventListener('click',function(){hideSheet();endGame('resign');});
 $('cfStay').addEventListener('click',hideSheet);
 });
+
+// ===== v4: 数值一致性 / UI仿真 / 派系 / 班子秘书 / 3D地图寻访 =====
+function ensureV4(){
+if(!S)return;
+if(!S.faction)S.faction={mine:null,
+ favor:{sec:50,gov:50,local:50,air:50},
+ power:{sec:ri(52,68),gov:ri(48,64),local:ri(45,60),air:ri(40,58)}};
+if(S.secretary===undefined)S.secretary=null;
+if(S.secCands===undefined)S.secCands=null;
+if(S.team===undefined)S.team=null;
+if(S.unity==null)S.unity=60;
+if(!S.visits)S.visits={};
+if(S.wxBadge==null)S.wxBadge=0;
+if(!S.docs)S.docs=[];
+}
+function riskLevel(){
+var b=S.babi,c=S.st.clean;
+if(c>=85&&b<70)return{cls:'low',label:'低',hint:'廉洁过硬，巡视无忧'};
+if(b>=70&&c<=55)return{cls:'max',label:'极高',hint:'把柄缠身，落马风险大'};
+if(b>=50&&c<70)return{cls:'high',label:'高',hint:'隐患不小，尽快整改'};
+if(b>=28||c<55)return{cls:'mid',label:'中',hint:'注意交往边界'};
+return{cls:'low',label:'低',hint:'守住底线'};
+}
+function disciplineProb(extra){
+extra=extra||0;
+var b=S.babi,c=S.st.clean;
+var protect=(S.net-50)*0.08+(S.rel.rJ-50)*0.12+(S.rel.rM-50)*0.06;
+if(S.secretary)protect+=(S.secretary.loyal-50)*0.08;
+var fall=0;
+if(c<85&&b>=70&&c<=55){
+ fall=(b-45)*0.95+(60-c)*0.75-protect+extra;
+ fall=clamp(fall,2,88);
+}
+var warn=0;
+if(c<85&&b>=35)warn=clamp((b-25)*0.8+(70-c)*0.4-protect+extra*0.5,0,80);
+if(c>=85)warn=Math.min(warn,12);
+return {fall:Math.round(fall*10)/10,warn:Math.round(warn*10)/10,protect:Math.round(protect*10)/10};
+}
+function showDiscipline(title,desc,extra){
+var dp=disciplineProb(extra);
+var factors=[
+ ['把柄累积程度（'+(S.babi>=70?'严重':(S.babi>=40?'较多':'轻微'))+'）',S.babi>=70?24:(S.babi>=40?10:2)],
+ ['廉洁度 '+Math.round(S.st.clean),S.st.clean>=85?-40:Math.round((60-S.st.clean)*0.5)],
+ ['人脉与保护伞',-dp.protect],
+ ['纪委印象 '+Math.round(S.rel.rJ),Math.round((50-S.rel.rJ)*0.15)]
+];
+if(extra)factors.push(['现场被抓现行加成',extra]);
+showSheet('<div class="kicker">纪委监委 · 核查</div>'+whoRow('discipline')+
+ '<h2>⚖️ '+esc(title)+'</h2><p>'+esc(desc)+'</p>'+
+ '<div class="prob"><div class="cap">落马（立案留置）概率约</div><div class="big">'+dp.fall+'%</div></div>'+
+ '<p style="text-align:center">警告/处分概率约 '+dp.warn+'% · '+(S.st.clean>=85?'你廉洁度过硬，组织以谈话提醒为主，绝不冤枉清官。':'廉洁与把柄共同决定结果，账算得明明白白。')+'</p>'+
+ factorRows(factors)+
+ '<div class="opts"><button class="opt gold" id="discGo">配合核查，如实说明</button></div>',true);
+$('discGo').addEventListener('click',function(){
+ var roll=Math.random()*100;
+ if(roll<dp.fall){
+  endGame('fall','核查坐实了违纪违法事实：把柄缠身、廉洁失守，你被立案审查调查，双开并移送司法。');
+  return;
+ }
+ if(roll<dp.fall+dp.warn){
+  var demote=S.rank>0&&S.babi>=60&&S.st.clean<60&&Math.random()<0.45;
+  if(demote){
+   S.rank--;S.monthsInRank=0;S.babi=clamp(S.babi-25,0,100);
+   var s1=applyDelta({amb:-6,net:-6,rO:-5});
+   log('⚠️ 核查后给予党内警告、降职处理，降为'+RANKS[S.rank]+'。','bad');
+   history('受处分降职为'+RANKS[S.rank]);
+   save();render();
+   showRedDoc('处分决定','江纪处〔'+curYear()+'〕'+ri(10,99)+'号',
+    '经核查，'+esc(S.name)+'同志存在违纪问题，决定给予党内警告处分，降为'+RANKS[S.rank]+'。希望汲取教训，知耻后勇。'+(s1?'（'+s1+'）':''));
+  }else{
+   S.babi=clamp(S.babi-15,0,100);
+   var s2=applyDelta({clean:3,rJ:3,amb:-3});
+   log('⚠️ 核查后给予诫勉谈话、警告处理，隐患部分消除。','bad');
+   save();render();
+   showResult('核查结果','⚠️ 诫勉谈话',
+    '问题属实但情节较轻，组织给予诫勉谈话。把柄隐患部分消除，再犯就不是谈话了。',s2);
+  }
+  return;
+ }
+ var s3=applyDelta({clean:2,rJ:5,loyal:2});
+ S.babi=clamp(S.babi-8,0,100);
+ log('✅ 核查结束：未发现违纪违法问题，组织为你澄清正名。','good');
+ save();render();
+ showResult('核查结果','✅ 澄清正名',
+  '核查组查遍了账目和交往记录，你的廉洁经得起检验。组织在一定范围内为你澄清正名——清官不怕查。',s3);
+});
+}
+
+// ---------- 派系 ----------
+var FACTIONS={
+sec:{n:'书记派',leader:'省委书记 江文澜',color:'#a81e24',desc:'一把手嫡系，晋升话语权最重'},
+gov:{n:'省长派',leader:'省长 沈江河',color:'#1d3a5f',desc:'政府口实权派，项目资金说了算'},
+local:{n:'本地派',leader:'本土干部群体',color:'#2e8b6e',desc:'江州土生土长，基层根基深'},
+air:{n:'空降派',leader:'部委下派干部',color:'#7a5fb0',desc:'自带上级资源，上升通道快'}
+};
+function factionPromoBonus(){
+ensureV4();
+var f=S.faction;
+if(!f.mine)return -2;
+var pw=f.power[f.mine],fv=f.favor[f.mine];
+var b=(pw-55)*0.22+(fv-50)*0.14;
+return Math.round(clamp(b,-9,11)*10)/10;
+}
+function factionMonthly(){
+ensureV4();
+if(S.turn%60!==0)return;
+var f=S.faction,oldMine=f.mine,oldPower=oldMine?f.power[oldMine]:0;
+for(var k in f.power)f.power[k]=clamp(f.power[k]+ri(-16,16),22,88);
+log('♟️ 省委换届，派系势力重新洗牌：'+Object.keys(FACTIONS).map(function(k){
+ return FACTIONS[k].n+' '+Math.round(f.power[k]);}).join(' · '),'gold');
+history('省委换届，派系洗牌');
+if(oldMine){
+ if(f.power[oldMine]>=70){
+  var s1=applyDelta({amb:5,net:6,rO:4});
+  log('🚀 你所在的'+FACTIONS[oldMine].n+'大获全胜，你被列入重点培养名单。'+(s1?'（'+s1+'）':''),'gold');
+ }else if(f.power[oldMine]<35&&oldPower>=45){
+  var s2=applyDelta({amb:-6,net:-7,rO:-5});
+  S.coolUntil=Math.max(S.coolUntil,S.turn+12);
+  log('🧊 你所在的'+FACTIONS[oldMine].n+'失势，你被边缘化，重要工作开始绕开你。'+(s2?'（'+s2+'）':''),'bad');
+ }
+}
+}
+function panelFaction(){
+ensureV4();
+var f=S.faction;
+var rows=Object.keys(FACTIONS).map(function(k){
+ var fc=FACTIONS[k];
+ return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px">'+
+  '<b style="color:'+fc.color+'">♟️ '+fc.n+(f.mine===k?'（你的阵营）':'')+'</b>'+
+  '<span>势力 '+Math.round(f.power[k])+' · 好感 '+Math.round(f.favor[k])+'</span></div>'+
+  '<div class="facbar"><div class="facfill" style="width:'+clamp(f.power[k],0,100)+'%;background:'+fc.color+'"></div></div>'+
+  '<div style="font-size:12px;color:#8a7a55">'+fc.leader+' · '+fc.desc+'</div>'+
+  '<div class="opts" style="margin-top:7px"><button class="opt" data-fac="'+k+'" style="padding:10px 14px;font-size:13.5px">'+
+  (f.mine===k?'向本派系表态靠拢':'靠拢'+fc.n)+'<small>耗 1 次行动：本派好感↑，其他派系好感微降</small></button></div></div>';
+}).join('');
+showSheet('<div class="kicker">官场生态</div><h2>♟️ 派系站队</h2>'+
+ '<p>当前阵营：<b>'+(f.mine?FACTIONS[f.mine].n:'中立（晋升概率 -2%，但换届不遭清洗）')+'</b> · 站队对晋升的影响：<b>'+(factionPromoBonus()>=0?'+':'')+factionPromoBonus()+'%</b><br>'+
+ '每 5 年换届洗牌，站对队火箭提拔，站错队边缘化。本月行动剩 '+S.acts+' 次。</p>'+rows+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-fac]'),function(btn){
+ btn.addEventListener('click',function(){
+  if(S.over){toast('仕途已落幕');return;}
+  if(!spendAct())return;
+  var k=btn.getAttribute('data-fac');
+  var switched=f.mine&&f.mine!==k;
+  f.mine=k;
+  for(var kk in f.favor)f.favor[kk]=clamp(f.favor[kk]+(kk===k?9:-3),0,100);
+  var sum=applyDelta({amb:2,loyal:1});
+  log('♟️ '+(switched?'改换门庭，':'')+'向'+FACTIONS[k].n+'表态靠拢，'+FACTIONS[k].leader+'对你印象加深。'+(sum?'（'+sum+'）':''),'gold');
+  hideSheet();afterChange();toast('♟️ 已靠拢'+FACTIONS[k].n);
+ });
+});
+}
+
+// ---------- 秘书与班子 ----------
+var SECNAMES=['陈晓峰','刘思远','王梓涵','张明轩','李佳怡','赵子昂','周雨桐','吴俊杰'];
+function genSecCands(){
+var pool=SECNAMES.slice(),out=[];
+for(var i=0;i<3;i++){
+ var nm=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+ out.push({name:nm,cap:ri(45,92),loyal:ri(35,95),bg:pick(['名校硕士','基层遴选','部队转业','本地世家','选调生','文字功底强']),
+  color:pick(['#1d3a5f','#2e8b6e','#7a4a21','#b0526b','#333f4e'])});
+}
+return out;
+}
+function avatarName(name,color,size){
+return '<span class="avwrap" style="width:'+size+'px;height:'+size+'px;background:'+color+
+ ';font-size:'+Math.round(size*0.42)+'px">'+esc(name.charAt(0))+'</span>';
+}
+function secretaryMonthly(){
+if(!S.secretary||S.over)return;
+var sec=S.secretary;
+if(sec.loyal<40&&Math.random()<0.16){
+ var s=applyDelta({babi:ri(3,6),money:ri(1,3)});
+ log('🤐 秘书'+sec.name+'打着你的旗号收了企业的好处，风声传到了你耳朵里。'+(s?'（'+s+'）':''),'bad');
+}else if(sec.loyal>=75&&Math.random()<0.2){
+ S.babi=clamp(S.babi-3,0,100);
+ log('🛡️ 秘书'+sec.name+'提前提醒你注意交往边界，替你挡掉了一次不当请托。','good');
+}else if(sec.cap>=75&&Math.random()<0.18){
+ var s2=applyDelta({cap:1,exe:1});
+ log('📑 秘书'+sec.name+'把材料和日程打理得井井有条，你省了不少心。'+(s2?'（'+s2+'）':''),'good');
+}
+}
+function genTeamIfNeeded(){
+if(S.rank<6||S.team)return;
+var roles=['常务副手','分管经济副手','分管民生副手','纪检组长','组织部长'];
+S.team=roles.map(function(r){
+ return {name:rndName(),role:r,cap:ri(45,90),loyal:ri(35,92),
+  color:pick(['#1d3a5f','#2e8b6e','#7a4a21','#b0526b','#333f4e','#a81e24'])};
+});
+S.unity=clamp(45+Math.round(S.team.reduce(function(a,m){return a+m.loyal;},0)/S.team.length*0.5),0,100);
+log('👥 你主政一方，班子成员配备到位，团结度 '+S.unity+'。','gold');
+}
+function panelTeam(){
+ensureV4();genTeamIfNeeded();
+var html='<div class="kicker">身边人</div><h2>👥 班子与秘书</h2>';
+if(S.rank<3){
+ html+='<p>你目前是'+RANKS[S.rank]+'，还不够格配秘书（晋升副处级后可配）。先把本职工作干好。</p>';
+}else if(!S.secretary){
+ if(!S.secCands)S.secCands=genSecCands();
+ html+='<p>组织部门推荐了 3 名秘书候选人，能力、忠诚、背景各不相同。秘书影响行动效率、挡事概率，忠诚太低可能背着你收钱埋雷。</p>'+
+  S.secCands.map(function(c,i){
+   return '<div class="relcard" style="margin-bottom:9px">'+avatarName(c.name,c.color,46)+
+    '<div style="flex:1"><div class="rn">'+c.name+' · '+c.bg+'</div>'+
+    '<div class="rt">能力 '+c.cap+' · 忠诚 '+c.loyal+'</div></div>'+
+    '<button class="chip" data-sec="'+i+'">选他</button></div>';
+  }).join('');
+}else{
+ var sec=S.secretary;
+ html+='<div class="relcard">'+avatarName(sec.name,sec.color,52)+
+  '<div><div class="rn">'+sec.name+' · 你的秘书</div><div class="rt">'+sec.bg+' · 能力 '+sec.cap+' · 忠诚 '+sec.loyal+'</div>'+
+  '<div class="rt">行动效率 +'+Math.round(sec.cap/6)+'%'+(sec.loyal>=70?' · 能替你挡事':'')+(sec.loyal<40?' · ⚠️ 忠诚堪忧':'')+'</div></div></div>'+
+  '<div class="opts"><button class="opt" id="secTalk">与秘书谈心<small>耗 1 次行动：忠诚↑</small></button>'+
+  '<button class="opt" id="secChange">更换秘书<small>耗 1 次行动：重新选人</small></button></div>';
+}
+if(S.team){
+ html+='<h2 style="margin-top:18px;font-size:17px">🏛️ 领导班子 · 团结度 '+Math.round(S.unity)+'</h2>'+
+  S.team.map(function(m){
+   return '<div class="relcard" style="margin-bottom:8px">'+avatarName(m.name,m.color,42)+
+    '<div><div class="rn">'+m.name+' · '+m.role+'</div><div class="rt">能力 '+m.cap+' · 对你忠诚 '+m.loyal+'</div></div></div>';
+  }).join('')+
+  '<div class="opts"><button class="opt" id="teamBond">召开民主生活会谈心<small>耗 1 次行动：团结度↑</small></button>'+
+  '<button class="opt" id="teamVote">重大事项班子表决<small>耗 1 次行动：票数受团结度与派系影响</small></button></div>';
+}else if(S.rank>=3){
+ html+='<p style="margin-top:14px">主政一方（副县长以上正职岗位）后将配备副手班子。</p>';
+}
+html+='<p style="margin-top:10px;font-size:12.5px;color:#8a7a55">本月行动剩 '+S.acts+' 次</p>'+panelClose();
+showSheet(html);bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-sec]'),function(btn){
+ btn.addEventListener('click',function(){
+  S.secretary=S.secCands[+btn.getAttribute('data-sec')];S.secCands=null;
+  log('👥 '+S.secretary.name+'成为你的秘书（能力'+S.secretary.cap+' 忠诚'+S.secretary.loyal+'）。','gold');
+  hideSheet();afterChange();toast('👥 秘书到位：'+S.secretary.name);
+ });
+});
+var st=$('secTalk');
+if(st)st.addEventListener('click',function(){
+ if(!spendAct())return;
+ S.secretary.loyal=clamp(S.secretary.loyal+ri(5,9),0,100);
+ log('💬 与秘书'+S.secretary.name+'推心置腹，忠诚提升到 '+S.secretary.loyal+'。','good');
+ hideSheet();afterChange();
+});
+var sc=$('secChange');
+if(sc)sc.addEventListener('click',function(){
+ if(!spendAct())return;
+ log('👥 你更换了秘书，'+S.secretary.name+'被调往其他岗位。');
+ S.secretary=null;S.secCands=genSecCands();save();panelTeam();render();
+});
+var tb=$('teamBond');
+if(tb)tb.addEventListener('click',function(){
+ if(!spendAct())return;
+ S.unity=clamp(S.unity+ri(5,10),0,100);
+ S.team.forEach(function(m){m.loyal=clamp(m.loyal+ri(1,4),0,100);});
+ log('🏛️ 民主生活会开得坦诚，班子团结度提升到 '+Math.round(S.unity)+'。','good');
+ hideSheet();afterChange();
+});
+var tv=$('teamVote');
+if(tv)tv.addEventListener('click',function(){
+ if(!spendAct())return;
+ var issue=pick(['重大项目上马','人事调整方案','财政预算安排','土地出让计划','招商优惠政策','民生工程排序']);
+ var votes=S.team.map(function(m){
+  var p=0.25+S.unity/220+m.loyal/320+(S.faction&&S.faction.mine?0.06:0);
+  return {m:m,yes:Math.random()<p};
+ });
+ var yes=votes.filter(function(v){return v.yes;}).length;
+ var pass=yes>=Math.ceil(S.team.length/2);
+ var detail=votes.map(function(v){return v.m.name+'（'+v.m.role+'）'+(v.yes?'✅赞成':'❌反对');}).join('<br>');
+ var sum=pass?applyDelta({exp:4,grit:2,loyal:2}):applyDelta({amb:-3,net:-2});
+ S.unity=clamp(S.unity+(pass?2:-4),0,100);
+ log('🗳️ 班子表决「'+issue+'」'+yes+':'+(S.team.length-yes)+(pass?' 通过':' 未通过')+'。',pass?'gold':'bad');
+ save();render();
+ showResult('常委会表决','🗳️ '+issue,detail+'<br><br>'+(pass?'方案通过，你的威信进一步树立。':'方案被否，你需要重新沟通酝酿。'),sum);
+});
+}
+
+// ---------- UI仿真：微信/OA/红头文件/新闻/公示/银行 ----------
+var WXSCENES=[
+{who:'leader',msg:'@'+'你 明天上午的汇报材料再核一遍，数据口径要统一。',opts:[
+ ['秒回：收到，今晚加班核完',{rL:4,health:-1},'领导回了个大拇指。'],
+ ['谨慎回复：好的，我再与统计部门对一遍',{rL:3,cap:1},'领导说：这样稳妥。'],
+ ['装没看见，明天再说',{rL:-4},'领导半夜又@了你一次。']]},
+{who:'org',msg:'干部档案专项审核开始了，个人事项报告如实填，不要漏项。',opts:[
+ ['秒回表态：坚决如实填报',{rO:4,clean:2},'组织部长点点头。'],
+ ['私下请教填报口径',{rO:3,cap:1},'口径问清了，填得规范。'],
+ ['随便填填交差',{rO:-3,babi:3},'漏报被抽查发现，挨了提醒。']]},
+{who:'rival',msg:'听说你最近在推进那个大项目？需要帮忙尽管开口啊😏',opts:[
+ ['大方回应：欢迎一起干',{rR:3,net:2},'对手一时摸不透你的底。'],
+ ['打太极：还在调研阶段',{rR:1,cap:1},'滴水不漏。'],
+ ['已读不回',{rR:-3},'对手在小群里阴阳怪气。']]},
+{who:'spouse',msg:'今晚回来吃饭吗？孩子说想你了。',opts:[
+ ['回：一定回，带孩子爱吃的',{rS:5,happy:4},'家里其乐融融。'],
+ ['回：要加班，你们先吃',{rS:-3,happy:-2,exe:1},'配偶回了个「哦」。'],
+ ['发个红包哄一哄',{rS:2,money:-0.2},'红包收了，气消了一半。']]},
+{who:'elder',msg:'小同志，最近工作还顺利吗？有空来家里坐坐。',opts:[
+ ['秒回：周末就去看您',{rM:5,net:2},'老领导很高兴，聊了许多往事。'],
+ ['客气回复：改天登门拜访',{rM:2},'老领导回：好，好。'],
+ ['忙忘了回',{rM:-4},'老领导叹了口气。']]},
+{who:'discipline',msg:'【廉政提醒】节假日将至，请严守中央八项规定精神，严禁收受礼品礼金。',opts:[
+ ['回复：收到，坚决执行',{rJ:4,clean:2},'纪委干部对你印象不错。'],
+ ['只看不回',{rJ:-1},'无事发生。'],
+ ['转发到科室群并强调',{rJ:5,loyal:2},'廉政意识传导到位。']]}
+];
+function panelWechat(){
+ensureV4();
+var scene=pick(WXSCENES);
+var pp=PEOPLE[scene.who];
+S.wxBadge=0;save();
+var groupName=pick(['工作推进群','班子成员群','重点项目专班群','科室工作群']);
+showSheet('<div class="kicker">微信</div><h2>💬 '+groupName+'</h2>'+
+ '<div class="wx"><div class="wxhead">'+curYear()+'年'+curMonth()+'月 · '+ri(7,23)+':'+(ri(10,59))+'</div>'+
+ '<div class="wxmsg">'+avatarHTML(scene.who,38)+'<div><div class="wxname">'+pp.name+' · '+pp.title+'</div>'+
+ '<div class="wxbubble">'+esc(scene.msg.replace('@你','@'+S.name))+'</div></div></div>'+
+ '<div class="wxmsg"><span class="avwrap" style="width:38px;height:38px;background:#888;font-size:16px">📢</span>'+
+ '<div><div class="wxname">群公告</div><div class="wxbubble"><span class="wxvoice">▶︎〰〰〰 '+ri(8,45)+'″</span></div></div></div>'+
+ '</div><p style="margin-top:10px;font-size:12.5px;color:#8a7a55">你怎么回复？（不耗行动，每月群消息刷新）</p>'+
+ '<div class="opts">'+scene.opts.map(function(o,i){
+  return '<button class="opt" data-wx="'+i+'">'+o[0]+'</button>';}).join('')+'</div>'+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-wx]'),function(btn){
+ btn.addEventListener('click',function(){
+  var o=scene.opts[+btn.getAttribute('data-wx')];
+  var sum=applyDelta(o[1]);
+  log('💬 微信回复：'+o[2]+(sum?'（'+sum+'）':''),'good');
+  hideSheet();afterChange();toast('💬 '+o[2]);
+ });
+});
+}
+function redDocHTML(kind,no,body){
+return '<div class="reddoc"><div class="rd-head">中共江州市委组织部文件</div>'+
+ '<div class="rd-line"></div><div class="rd-no">'+esc(no)+'</div>'+
+ '<div class="rd-title">'+esc(kind)+'</div><p>'+body+'</p>'+
+ '<div class="rd-sign">中共江州市委组织部<br>'+curYear()+'年'+curMonth()+'月'+ri(1,28)+'日'+
+ '<span class="seal">江州市委<br>组织部</span></div></div>';
+}
+function showRedDoc(kind,no,body,cb){
+ensureV4();
+S.docs.unshift({kind:kind,no:no,body:body,y:curYear(),m:curMonth()});
+if(S.docs.length>20)S.docs.length=20;
+save();
+showSheet('<div class="kicker">红头文件</div>'+redDocHTML(kind,no,body)+
+ '<div class="opts"><button class="opt primary" id="rdOk">收文阅办</button></div>');
+$('rdOk').addEventListener('click',function(){hideSheet();if(cb)cb();});
+}
+function showNews(headline,sub,body){
+showSheet('<div class="kicker">江州新闻</div>'+
+ '<div class="newsbox"><span class="nlogo">江州新闻</span>'+
+ '<div class="nhead">'+headline+'</div>'+
+ '<p style="color:#d7e0ec;font-size:14px;line-height:1.8">'+(body||'本台消息：'+headline+'。与会同志表示，要以更加昂扬的斗志推动江州高质量发展。')+'</p>'+
+ '<div class="nsub">'+esc(sub)+' · '+curYear()+'年'+curMonth()+'月</div></div>'+
+ '<div class="opts"><button class="opt primary" id="newsOk">看完新闻</button></div>');
+$('newsOk').addEventListener('click',hideSheet);
+}
+function panelNews(){
+var items=S.history.slice(-4).reverse();
+var head=items.length?esc(items[0].m):'江州各项工作稳步推进';
+showNews(head,'江州新闻 · 时政要闻',
+ items.map(function(h){return h.y+'年，'+esc(h.m)+'。';}).join('')||'全市上下凝心聚力，奋力谱写中国式现代化江州篇章。');
+}
+function panelOA(){
+ensureV4();
+showSheet('<div class="kicker">OA 办公系统</div><h2>🗂️ 协同办公</h2>'+
+ '<p>待办事项：文件阅办、干部档案、公示公告、文件柜。</p>'+
+ '<div class="opts">'+
+ '<button class="opt" id="oaTable">📋 干部任免审批表<small>你的档案全貌</small></button>'+
+ '<button class="opt" id="oaWall">📌 公示栏<small>任前公示与举报箱</small></button>'+
+ '<button class="opt" id="oaDocs">🗄️ 文件柜（'+S.docs.length+' 份）<small>历次任免/处分红头文件</small></button>'+
+ '</div>'+panelClose());
+bindClose();
+$('oaTable').addEventListener('click',panelAppTable);
+$('oaWall').addEventListener('click',function(){showPublicityWall(null);});
+$('oaDocs').addEventListener('click',function(){
+ if(!S.docs.length){toast('文件柜还是空的');return;}
+ showSheet('<div class="kicker">OA · 文件柜</div><h2>🗄️ 红头文件柜</h2>'+
+  S.docs.map(function(d){return redDocHTML(d.kind,d.no,d.body);}).join('')+panelClose());
+ bindClose();
+});
+}
+function panelAppTable(){
+var resume=S.history.slice(-6).map(function(h){return h.y+'年 '+esc(h.m);}).join('<br>')||'—';
+showSheet('<div class="kicker">OA · 干部档案</div><h2>📋 干部任免审批表</h2>'+
+ '<table class="apptable">'+
+ '<tr><td class="k">姓名</td><td><b>'+esc(S.name)+'</b></td><td class="k">年龄</td><td>'+S.age+' 岁</td>'+
+ '<td rowspan="3" style="text-align:center;width:92px">'+avatarHTML('hero',76,S.name)+'</td></tr>'+
+ '<tr><td class="k">现任职务</td><td colspan="3">'+esc(S.unit)+'</td></tr>'+
+ '<tr><td class="k">职级</td><td colspan="3">'+RANKS[S.rank]+' · '+GRADES[S.rank]+'（'+LEVELS[S.rank]+'）</td></tr>'+
+ '<tr><td class="k">出身/入职</td><td colspan="4">'+esc(S.originName)+' · '+esc(S.entryName)+' · 天赋「'+esc(S.talentName)+'」</td></tr>'+
+ '<tr><td class="k">任职地</td><td colspan="4">'+esc(S.city||'江州市')+' · 本级任职 '+S.monthsInRank+' 个月</td></tr>'+
+ '<tr><td class="k">派系</td><td colspan="4">'+(S.faction&&S.faction.mine?FACTIONS[S.faction.mine].n:'中立')+'</td></tr>'+
+ '<tr><td class="k">简历</td><td colspan="4">'+resume+'</td></tr>'+
+ '<tr><td class="k">考核意见</td><td colspan="4">综合属性 '+Math.round(avgAttr())+' · 廉洁 '+Math.round(S.st.clean)+' · 忠诚 '+Math.round(S.st.loyal)+' · 廉政风险 '+riskLevel().label+'。组织意见：'+(S.st.clean>=85?'清正廉洁，群众公认。':(S.babi>=50?'需加强廉政提醒。':'表现稳健，继续培养。'))+'</td></tr>'+
+ '</table>'+panelClose());
+bindClose();
+}
+function showPublicityWall(cb){
+showSheet('<div class="kicker">公示栏</div><h2>📌 任前公示</h2>'+
+ '<div class="boardwall"><div class="notice"><h3>公示</h3>'+
+ '<p>经组织考察，'+esc(S.name)+'同志拟任'+LEVELS[Math.min(S.rank+1,10)]+'职务，现予以公示。公示期 5 个工作日，如有异议，请向组织部门反映。</p>'+
+ '<p style="text-indent:0;text-align:right">中共江州市委组织部<br>'+curYear()+'年'+curMonth()+'月</p></div></div>'+
+ '<p style="margin-top:10px;font-size:12.5px;color:#8a7a55">公示栏旁挂着举报箱。廉洁过硬的人，公示期最安稳。</p>'+
+ '<div class="opts"><button class="opt primary" id="wallOk">'+(cb?'公示期满，继续程序':'关闭')+'</button></div>');
+$('wallOk').addEventListener('click',function(){hideSheet();if(cb)cb();});
+}
+function showPublicity(target,prob,cb){
+var reportP=S.st.clean>=85?0.03:clamp(0.05+S.babi*0.006+(60-S.st.clean)*0.004,0.03,0.75);
+showSheet('<div class="kicker">任前公示 · 5个工作日</div><h2>📌 公示期</h2>'+
+ '<div class="boardwall"><div class="notice"><h3>公示</h3>'+
+ '<p>'+esc(S.name)+'同志拟任'+LEVELS[target]+'职务，现予以公示。如对人选有异议，可在公示期内向组织部门反映。</p>'+
+ '<p style="text-indent:0;text-align:right">中共江州市委组织部</p></div></div>'+
+ '<p style="margin-top:10px">被举报概率约 <b>'+Math.round(reportP*100)+'%</b>（由把柄与廉洁决定，廉洁≥85 时仅 3%）。</p>'+
+ '<div class="opts"><button class="opt primary" id="pubGo">公示期满</button></div>');
+$('pubGo').addEventListener('click',function(){
+ if(Math.random()<reportP){
+  log('📮 公示期内有人举报，组织部门启动核查。','bad');
+  showDiscipline('公示举报核查','公示期内收到实名举报，反映你有关问题。组织部门按程序核查——查实与否，看你的底子干不干净。',4);
+  var iv=setInterval(function(){
+   if(!busy){clearInterval(iv);if(!S.over)cb();}
+  },600);
+ }else{
+  log('📌 公示期满，无异议反映。','good');
+  hideSheet();cb();
+ }
+});
+}
+function panelBank(){
+var p=S.lastPay;
+var sms=p?('【江州银行】您尾号8848账户工资入账 '+(Math.round(p.salary*10000))+' 元'+
+ (p.route?'，岗位津贴 '+Math.round(p.route*10000)+' 元':'')+
+ '，配偶收入 '+Math.round(p.spouse*10000)+' 元，生活支出 '+Math.round(p.living*10000)+' 元'+
+ (p.fin?'，理财收益 '+Math.round(p.fin*10000)+' 元':'')+
+ '，本月净增 '+Math.round(p.net*10000)+' 元，余额 '+S.money+' 万元。'):'【江州银行】暂无工资入账记录，进入下一月后生成工资条。';
+showSheet('<div class="kicker">银行短信</div><h2>🏦 工资条</h2>'+
+ '<div class="sms"><div class="smstime">'+(p?p.y+'年'+p.m+'月':'—')+'</div>'+
+ '<div class="smsmsg">'+esc(sms)+'</div></div>'+
+ (p?'<div class="delta">基本工资 '+p.salary+' 万 · 津贴 '+p.route+' 万 · 配偶收入 '+p.spouse+' 万 · 生活支出 -'+p.living+' 万 · 理财 '+(p.fin>=0?'+':'')+p.fin+' 万<br>个人资金余额 <b>'+S.money+' 万元</b>（年薪约 '+SALARY[S.rank]+' 万元 · '+RANKS[S.rank]+'）</div>':'')+
+ panelClose());
+bindClose();
+}
+
+// ---------- 3D地图（Canvas伪3D等距）+ 寻访 ----------
+var mapAnim=null,mapPan={x:0,y:0},mapFocus=null,mapDrag=null;
+function iso(x,y){return [(x-y)*0.86+250+mapPan.x,(x+y)*0.42-38+mapPan.y];}
+function panelMap(){
+ensureV4();
+var cur=S.city||'江州市';
+mapFocus=cur;mapPan={x:0,y:0};
+showSheet('<div class="kicker">江州省 · 3D地图</div><h2>🗺️ 全省一盘棋</h2>'+
+ '<p>现任职于 <b>'+esc(cur)+'</b> · '+esc(S.unit)+'。拖动平移，点城市聚焦看简介，建筑高低对应经济体量，'+(curMonth()>=11||curMonth()<=2?'冬日暮色':'昼光')+'光影随月份变化。</p>'+
+ '<canvas id="map3d" class="map3d" width="520" height="400"></canvas>'+
+ '<div class="cityinfo" id="cityInfo3d"></div>'+
+ '<div class="opts"><button class="opt" id="mapVisit">🧭 出发寻访<small>夜访群众、拜访企业、跑省城厅局…</small></button>'+
+ '<button class="opt" id="map2d">🗂️ 查看2D行政区划图</button></div>'+panelClose());
+bindClose();
+function setInfo(n){
+ var c=cityByName(n);
+ $('cityInfo3d').innerHTML='<b>'+n+'</b>'+(c.capital?'（省会）':'')+(n===cur?' · ◆ 你的现任职地':'')+'<br>'+cityBrief(n);
+}
+setInfo(cur);
+var cv=$('map3d'),ctx=cv.getContext('2d');
+function seeded(seed){var x=Math.sin(seed*127.1)*43758.5453;return x-Math.floor(x);}
+function drawMap(t){
+ if(!document.body.contains(cv)){cancelAnimationFrame(mapAnim);return;}
+ var night=(curMonth()>=11||curMonth()<=2);
+ var g=ctx.createLinearGradient(0,0,0,400);
+ if(night){g.addColorStop(0,'#1c2b45');g.addColorStop(1,'#31456b');}
+ else{g.addColorStop(0,'#cfe5f2');g.addColorStop(0.55,'#e8f0d8');g.addColorStop(1,'#f3ead2');}
+ ctx.fillStyle=g;ctx.fillRect(0,0,520,400);
+ // 省界地面
+ var pts=[[48,42],[224,40],[368,52],[370,208],[362,292],[220,304],[58,306],[46,220]];
+ ctx.beginPath();
+ pts.forEach(function(pt,i){var q=iso(pt[0],pt[1]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});
+ ctx.closePath();
+ ctx.fillStyle=night?'#2c3d2a':'#d9e8c4';ctx.fill();
+ ctx.strokeStyle='#a81e24';ctx.lineWidth=3;ctx.stroke();
+ // 河流
+ ctx.beginPath();
+ [[14,196],[120,188],[215,192],[320,168],[392,170]].forEach(function(pt,i){
+  var q=iso(pt[0],pt[1]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});
+ ctx.strokeStyle=night?'#7fb2dd':'#5b93c4';ctx.lineWidth=6;ctx.lineCap='round';ctx.globalAlpha=0.75;ctx.stroke();ctx.globalAlpha=1;
+ // 城市建筑群（按y排序远近）
+ var cities=CITYDATA.slice().sort(function(a,b){return (a.cx+a.cy)-(b.cx+b.cy);});
+ cities.forEach(function(c,ci){
+  var base=iso(c.cx,c.cy);
+  var nB=6+Math.round(c.gdp/1400);
+  for(var i=0;i<nB;i++){
+   var bx=base[0]+(seeded(ci*31+i*7)-0.5)*64;
+   var by=base[1]+(seeded(ci*17+i*11)-0.5)*26;
+   var bw=7+seeded(ci*13+i*3)*9;
+   var bh=(10+seeded(ci*19+i*5)*34)*(0.55+c.gdp/9000);
+   var shade=night?0.55:1;
+   // 左面/右面/顶面
+   ctx.fillStyle='rgb('+Math.round(120*shade)+','+Math.round(140*shade)+','+Math.round(165*shade)+')';
+   ctx.beginPath();ctx.moveTo(bx-bw/2,by);ctx.lineTo(bx,by+bw*0.28);ctx.lineTo(bx,by+bw*0.28-bh);ctx.lineTo(bx-bw/2,by-bh);ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgb('+Math.round(165*shade)+','+Math.round(185*shade)+','+Math.round(205*shade)+')';
+   ctx.beginPath();ctx.moveTo(bx+bw/2,by);ctx.lineTo(bx,by+bw*0.28);ctx.lineTo(bx,by+bw*0.28-bh);ctx.lineTo(bx+bw/2,by-bh);ctx.closePath();ctx.fill();
+   ctx.fillStyle=night?'#54677f':'#e8eef4';
+   ctx.beginPath();ctx.moveTo(bx-bw/2,by-bh);ctx.lineTo(bx,by+bw*0.28-bh);ctx.lineTo(bx+bw/2,by-bh);ctx.lineTo(bx,by-bw*0.28-bh);ctx.closePath();ctx.fill();
+   if(night){ctx.fillStyle='rgba(255,214,120,0.95)';
+    for(var wnd=0;wnd<3;wnd++){if(seeded(ci*41+i*7+wnd)>0.45)
+     ctx.fillRect(bx-2+seeded(wnd+i)*4,by-bh+4+wnd*7,2,2.6);}}
+  }
+  if(c.name===cur){
+   var pulse=0.5+0.5*Math.sin(t/320);
+   var lg=ctx.createLinearGradient(base[0],base[1]-120,base[0],base[1]);
+   lg.addColorStop(0,'rgba(255,80,60,0)');lg.addColorStop(1,'rgba(255,80,60,'+(0.35+0.3*pulse)+')');
+   ctx.fillStyle=lg;ctx.fillRect(base[0]-5,base[1]-120,10,120);
+   ctx.beginPath();ctx.ellipse(base[0],base[1]+4,26+8*pulse,10+3*pulse,0,0,Math.PI*2);
+   ctx.strokeStyle='#ff5040';ctx.lineWidth=2.5;ctx.stroke();
+  }
+  ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+  ctx.fillStyle=night?'#f2e7c9':'#33301f';
+  ctx.fillText((c.capital?'★':'')+c.name,base[0],base[1]+26);
+  if(c.name===mapFocus&&c.name!==cur){
+   ctx.beginPath();ctx.ellipse(base[0],base[1]+4,24,9,0,0,Math.PI*2);
+   ctx.strokeStyle='#1d6fb8';ctx.lineWidth=2.5;ctx.stroke();
+  }
+ });
+ // 车流光点
+ for(var i2=0;i2<26;i2++){
+  var tt=((t/9000)+seeded(i2*7))%1;
+  var rx=14+tt*378,ry=196-Math.sin(tt*Math.PI)*22;
+  var q2=iso(rx,ry);
+  ctx.fillStyle=night?'#ffd678':'rgba(255,255,255,0.9)';
+  ctx.beginPath();ctx.arc(q2[0],q2[1],1.8,0,Math.PI*2);ctx.fill();
+ }
+ ctx.font='bold 15px sans-serif';ctx.textAlign='left';
+ ctx.fillStyle=night?'#f5d98b':'#7d161c';
+ ctx.fillText('江州省 · 3D沙盘',14,24);
+ ctx.font='11px sans-serif';ctx.fillStyle=night?'#c9d4e6':'#5c5340';
+ ctx.fillText(curYear()+'年'+curMonth()+'月 · ◆现任职地 '+cur,14,42);
+ mapAnim=requestAnimationFrame(drawMap);
+}
+mapAnim=requestAnimationFrame(drawMap);
+function cvPos(e){
+ var r=cv.getBoundingClientRect();
+ var cx=(e.touches&&e.touches[0])?e.touches[0].clientX:e.clientX;
+ var cy=(e.touches&&e.touches[0])?e.touches[0].clientY:e.clientY;
+ return [(cx-r.left)/r.width*520,(cy-r.top)/r.height*400];
+}
+cv.addEventListener('pointerdown',function(e){mapDrag={p:cvPos(e),pan:{x:mapPan.x,y:mapPan.y},moved:false};});
+cv.addEventListener('pointermove',function(e){
+ if(!mapDrag)return;var p=cvPos(e);
+ var dx=p[0]-mapDrag.p[0],dy=p[1]-mapDrag.p[1];
+ if(Math.abs(dx)+Math.abs(dy)>6)mapDrag.moved=true;
+ mapPan.x=mapDrag.pan.x+dx;mapPan.y=mapDrag.pan.y+dy;
+});
+cv.addEventListener('pointerup',function(e){
+ if(mapDrag&&!mapDrag.moved){
+  var p=cvPos(e),best=null,bd=1e9;
+  CITYDATA.forEach(function(c){
+   var q=iso(c.cx,c.cy);var d=(q[0]-p[0])*(q[0]-p[0])+(q[1]-p[1])*(q[1]-p[1]);
+   if(d<bd){bd=d;best=c;}
+  });
+  if(best&&bd<5200){mapFocus=best.name;setInfo(best.name);
+   mapPan.x+=(260-iso(best.cx,best.cy)[0])*0.35;
+   mapPan.y+=(190-iso(best.cx,best.cy)[1])*0.35;}
+ }
+ mapDrag=null;
+});
+$('mapVisit').addEventListener('click',function(){cancelAnimationFrame(mapAnim);panelVisit();});
+$('map2d').addEventListener('click',function(){
+ cancelAnimationFrame(mapAnim);
+ showSheet('<div class="kicker">江州省地图</div><h2>🗂️ 行政区划图</h2>'+
+  '<div class="mapbox">'+mapSVG(cur,true)+'</div>'+
+  '<div class="cityinfo" id="cityInfo"><b>'+cur+'</b><br>'+cityBrief(cur)+'</div>'+panelClose());
+ bindClose();
+ Array.prototype.forEach.call(document.querySelectorAll('[data-city]'),function(el){
+  el.addEventListener('click',function(){
+   var n=el.getAttribute('data-city'),c=cityByName(n);
+   $('cityInfo').innerHTML='<b>'+n+'</b>'+(c.capital?'（省会）':'')+(n===cur?' · ◆ 你的现任职地':'')+'<br>'+cityBrief(n);
+  });
+ });
+});
+}
+var VISITS=[
+{id:'night',i:'🌙',n:'夜访群众',place:'城中村出租屋',who:'rival',stages:[
+ ['打听情况','你换上便装走进城中村，小卖部老板娘欲言又止。',['买瓶水慢慢聊','亮明身份直接问']],
+ ['摸清底数','原来片区排水和路灯问题拖了三年，群众意见很大。',['连夜协调市政部门','记录在案，回去研究']],
+ ['见面抉择','群众代表握着你的手：领导，这次是真的吗？',['当场承诺限期解决','先解决一半，留个尾巴']]],
+ fx:[{loyal:5,exp:3},{loyal:2,cap:2}]},
+{id:'biz',i:'🏭',n:'拜访企业',place:'工业园区',who:'leader',stages:[
+ ['打听情况','企业负责人诉苦：审批慢、用工难、订单不稳。',['逐项记录，专班跟进','先听听再说']],
+ ['引荐对接','你把人社、金融部门负责人请到企业现场办公。',['一企一策解难题','开协调会走流程']],
+ ['见面抉择','企业提出扩大投资，但希望政策再优惠些。',['政策范围内全力支持','超规格承诺先拿下']]],
+ fx:[{exp:6,net:3},{exp:7,babi:5,clean:-3}]},
+{id:'oldcadre',i:'🧓',n:'走访老干部',place:'老干部活动中心',who:'elder',stages:[
+ ['打听情况','老干部们对年轻干部作风颇有微词。',['虚心倾听，逐条回应','汇报近年工作成绩']],
+ ['引荐座谈','座谈会上，老同志讲起当年的奋斗故事。',['认真记录，请教经验','听听就好']],
+ ['见面抉择','一位老领导私下提醒你注意身边人。',['铭记在心，回去自查','觉得是危言耸听']]],
+ fx:[{loyal:4,cap:3,rM:4},{loyal:1,amb:1}]},
+{id:'elder',i:'🏠',n:'寻访老领导',place:'老领导家中',who:'elder',stages:[
+ ['打听情况','老领导身体欠佳，家里冷清。',['带营养品探望，陪聊家常','汇报工作，请示指点']],
+ ['引荐人脉','老领导提起几位老部下，说可以引荐。',['感激接受，登门拜访','婉拒，不想欠人情']],
+ ['见面抉择','老领导问起你的下一步打算。',['坦诚汇报，听取意见','含糊其辞，报喜不报忧']]],
+ fx:[{rM:6,net:4,amb:2},{rM:1}]},
+{id:'whistle',i:'📮',n:'寻访举报人',place:'举报人住处',who:'discipline',stages:[
+ ['打听情况','举报人情绪激动，说材料递了多次没回音。',['耐心倾听，登记线索','劝他走正规渠道']],
+ ['核实线索','你暗中核实，发现线索基本属实。',['移交纪委依法核查','先压一压看看风向']],
+ ['见面抉择','举报人问：你们会不会官官相护？',['郑重承诺，一查到底','打官腔安抚']]],
+ fx:[{clean:5,loyal:5,rJ:4},{babi:5,loyal:-4}]},
+{id:'province',i:'🏛️',n:'跑省城厅局',place:'省直机关大楼',who:'org',stages:[
+ ['打听情况','项目资金申报窗口即将关闭，竞争激烈。',['带齐材料，逐个处室汇报','托关系打招呼']],
+ ['引荐对接','处长对你们的项目很感兴趣，但名额有限。',['用数据和成效说话','饭局加深感情']],
+ ['见面抉择','厅领导点头：回去等通知吧。',['回去抓紧完善方案','觉得稳了，放松下来']]],
+ fx:[{exp:6,net:4,rO:3},{net:3,babi:4}]},
+{id:'expert',i:'🎓',n:'拜访专家学者',place:'江州大学',who:'org',stages:[
+ ['打听情况','教授团队的研究成果正愁转化落地。',['邀请到本地考察合作','客套寒暄一番']],
+ ['引荐对接','校地合作意向达成，教授愿意带团队来。',['签约共建研究院','先挂个牌子再说']],
+ ['见面抉择','教授提出人才待遇要求不低。',['政策范围内全力保障','觉得太贵，搁置']]],
+ fx:[{cap:5,exp:5,net:3},{cap:1}]},
+{id:'poor',i:'❤️',n:'走访困难户',place:'偏远山村',who:'spouse',stages:[
+ ['打听情况','老两口住着漏雨的土坯房，儿子在外打工。',['当场联系民政救助','记录情况回去研究']],
+ ['引荐帮扶','帮扶干部和村干部都来了，危房改造排上日程。',['盯紧进度，定期回访','交办下去就不管了']],
+ ['见面抉择','老人塞给你一篮鸡蛋，怎么推都推不掉。',['婉拒心意，留下慰问金','收下鸡蛋，回赠米面']]],
+ fx:[{loyal:7,clean:3,happy:3},{loyal:3}]}
+];
+function panelVisit(){
+ensureV4();
+showSheet('<div class="kicker">寻访</div><h2>🧭 出发寻访</h2>'+
+ '<p>寻访分三步跨回合推进：打听→引荐→见面抉择，每步耗 1 次行动，路上可能有随机遭遇。本月行动剩 '+S.acts+' 次。</p>'+
+ '<div class="opts">'+VISITS.map(function(v){
+  var st=S.visits[v.id]||0;
+  return '<button class="opt" data-visit="'+v.id+'">'+v.i+' '+v.n+'<small>'+v.place+' · 进度 '+st+'/3'+(st>0?'（进行中）':'')+'</small></button>';
+ }).join('')+'</div>'+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-visit]'),function(btn){
+ btn.addEventListener('click',function(){
+  var v=VISITS.filter(function(x){return x.id===btn.getAttribute('data-visit');})[0];
+  showVisitStep(v);
+ });
+});
+}
+function showVisitStep(v){
+if(S.over){toast('仕途已落幕');return;}
+if(!spendAct())return;
+ensureV4();
+var stage=S.visits[v.id]||0;
+var st=v.stages[stage];
+var road='';
+if(Math.random()<0.3){
+ var enc=pick([
+  '路上遇到堵车，你下车帮忙疏导，交警向你敬礼。',
+  '半路下起雨，路边小店老板硬塞给你一把伞。',
+  '司机走错了路，你顺路看了个计划外的点位，反而发现真问题。',
+  '手机没信号，你和群众聊了一路，听到不少真话。']);
+ road='<p style="color:#8a7a55">🛣️ '+enc+'</p>';
+ log('🧭 寻访路上：'+enc);
+}
+showSheet('<div class="kicker">寻访 · 第'+(stage+1)+'步/共3步</div>'+whoRow(v.who)+
+ '<h2>'+v.i+' '+v.n+' · '+st[0]+'</h2><p>📍 '+v.place+'<br>'+st[1]+'</p>'+road+
+ '<div class="opts">'+st[2].map(function(o,i){
+  return '<button class="opt" data-vs="'+i+'">'+o+'</button>';}).join('')+'</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-vs]'),function(btn){
+ btn.addEventListener('click',function(){
+  var ix=+btn.getAttribute('data-vs');
+  if(stage<2){
+   S.visits[v.id]=stage+1;
+   var sum=applyDelta(ix===0?{loyal:1,exp:1}:{cap:1});
+   log('🧭 寻访「'+v.n+'」推进到第'+(stage+2)+'步。'+(sum?'（'+sum+'）':''),'good');
+   hideSheet();afterChange();toast('🧭 寻访推进，下回合继续');
+  }else{
+   S.visits[v.id]=0;
+   var fx=v.fx[ix]||v.fx[0];
+   var sum2=applyDelta(fx);
+   if(!S.memory)S.memory=[];
+   S.memory.push({kind:'helped',place:v.place,person:PEOPLE[v.who].name,turn:S.turn});
+   log('🧭 寻访「'+v.n+'」完成：'+st[2][ix]+'。'+(sum2?'（'+sum2+'）':''),'gold');
+   hideSheet();afterChange();toast('🧭 寻访完成');
+   maybeEvent(0.2);
+  }
+ });
+});
+}
+
 S=load();
+if(S)ensureV4();
 if(S&&!S.over){render();toast('已恢复进度：第 '+S.turn+' 回合 · '+RANKS[S.rank]);}
 else if(S&&S.over){render();}
 else{showStart();}
@@ -1893,5 +2679,5 @@ else{showStart();}
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v2 listening on port ' + port);
+ console.log('qingyun modern career sim v4 listening on port ' + port);
 });
