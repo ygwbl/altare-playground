@@ -93,7 +93,7 @@ const PAGE = `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>青云之路 · 现代仕途模拟</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -328,6 +328,42 @@ img{max-width:100%}
 .dangerpt{display:inline-block;background:#fdecea;border:1.5px solid #e8a09a;color:#8f1d22;border-radius:10px;padding:6px 10px;margin:3px;font-size:13px;font-weight:700;animation:blink 1.1s infinite}
 @keyframes blink{50%{opacity:.45}}
 .reportimg{width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(60,45,20,.25)}
+
+/* ===== v8 体验修复：Dock固定/地图/微信会话 ===== */
+body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.wrap{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.dock{position:fixed;left:0;right:0;bottom:0;transform:none;width:min(560px,100%);margin:0 auto;z-index:60;
+ border:none;border-top:1px solid rgba(190,165,105,.6);border-radius:20px 20px 0 0;
+ background:rgba(255,253,247,.88);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+ box-shadow:0 -10px 30px rgba(60,45,20,.20);padding:8px 4px calc(7px + env(safe-area-inset-bottom))}
+.sheet{max-height:94dvh}
+.sheet .opts:last-child{position:sticky;bottom:-2px;z-index:6;padding:12px 0 2px;
+ background:linear-gradient(180deg,rgba(255,253,247,0),#fffdf7 26%)}
+.sheet.navy .opts:last-child{background:linear-gradient(180deg,rgba(18,38,63,0),#1a3355 26%)}
+.mapwrap{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px rgba(30,50,80,.28);border:1px solid #c9d6e2;background:#bcd7ea}
+.map3d{width:100%;height:auto;aspect-ratio:720/520;display:block;border-radius:0;touch-action:none;cursor:grab;background:#bcd7ea}
+.maptools{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}
+.maptools button{border:1px solid rgba(255,255,255,.75);background:rgba(20,40,66,.55);color:#fff;border-radius:99px;
+ padding:5px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;backdrop-filter:blur(6px)}
+.maptools button:active{background:rgba(168,30,36,.75)}
+.wxlist{margin-top:10px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e8e2d2}
+.wxrow{display:flex;align-items:center;gap:11px;width:100%;border:none;background:#fff;font-family:inherit;
+ padding:12px 13px;cursor:pointer;text-align:left;border-bottom:1px solid #f0ead8;position:relative}
+.wxrow:last-child{border-bottom:none}
+.wxrow:active{background:#f6f1e2}
+.wxrow .wic{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+ font-size:23px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.16)}
+.wxrow .wmain{flex:1;min-width:0}
+.wxrow .wname{font-size:15.5px;font-weight:800;color:#26303a;display:flex;justify-content:space-between;align-items:baseline}
+.wxrow .wtime{font-size:11px;color:#a3987d;font-weight:600;white-space:nowrap;margin-left:8px}
+.wxrow .wprev{font-size:13px;color:#8a7f68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.wxrow .wbdg{position:absolute;top:8px;left:47px;background:#e02b20;color:#fff;font-size:10.5px;font-weight:800;
+ border-radius:99px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 5px}
+.wxchat{background:#ededed;border-radius:16px;padding:12px 12px 6px;margin-top:10px;max-height:52dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wxsys{text-align:center;font-size:11.5px;color:#9a9a9a;margin:8px 0}
+.wxback{display:inline-flex;align-items:center;gap:4px;border:none;background:none;font-family:inherit;
+ font-size:15px;font-weight:800;color:#1d3a5f;cursor:pointer;padding:2px 0}
+@media (max-width:400px){.dock .ic{width:35px;height:35px}.wxrow .wname{font-size:15px}}
 </style>
 </head>
 <body>
@@ -618,8 +654,8 @@ S.log.unshift({t:curYear()+'年'+curMonth()+'月',m:msg,c:cls||''});
 if(S.log.length>70)S.log.length=70;
 }
 function history(msg){S.history.push({y:curYear(),m:msg});}
-function save(){try{localStorage.setItem('qingyun-save-v7',JSON.stringify(S));}catch(e){}}
-function load(){try{var s=localStorage.getItem('qingyun-save-v7')||localStorage.getItem('qingyun-save-v6')||localStorage.getItem('qingyun-save-v5');return s?JSON.parse(s):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem('qingyun-save-v8',JSON.stringify(S));}catch(e){}}
+function load(){try{var s=localStorage.getItem('qingyun-save-v8')||localStorage.getItem('qingyun-save-v7')||localStorage.getItem('qingyun-save-v6')||localStorage.getItem('qingyun-save-v5');return s?JSON.parse(s):null;}catch(e){return null;}}
 
 var ACTIONS=[
 {id:'material',i:'📝',n:'写材料搞业务',d:'能力↑ 经验↑，领导看在眼里',
@@ -1274,8 +1310,31 @@ var SEASONS={1:'岁末年初',2:'春节前后',3:'春耕备耕时节',4:'清明�
 function rndName(){return pick(SURNAMES)+pick(GIVEN);}
 function rndPlace(){return pick(PLACE_A)+pick(PLACE_B);}
 function rndPerson(){return rndName()+'（'+pick(ROLES)+'）';}
+var TPL_FALLBACK={person:'一位群众',place:'辖区',season:'日常工作',issue:'群众反映的问题',work:'重点工作',proj:'重点项目',people:'多',days:'7',times:'3',amt:'200',area:'100',num:'多'};
 function fillTpl(tpl,ctx){
-return tpl.replace(/\{(\w+)\}/g,function(m,k){return ctx[k]!=null?ctx[k]:m;});
+return String(tpl==null?'':tpl).replace(/\{(\w+)\}/g,function(m,k){
+ var v=ctx?ctx[k]:null;
+ if(v==null||v===''||(typeof v==='number'&&!isFinite(v)))v=TPL_FALLBACK[k];
+ return v==null?'相关事项':String(v);
+});
+}
+function cleanText(t){
+var out=String(t==null?'':t);
+out=out.replace(/\{(\w+)\}/g,function(m,k){return TPL_FALLBACK[k]||'相关事项';});
+out=out.replace(/\bundefined\b/g,'相关情况').replace(/\bNaN\b/g,'若干')
+ .replace(/\[object Object\]/g,'相关事项').replace(/\bnull\b/g,'');
+return out;
+}
+function badText(t){
+return /\{\w+\}/.test(t)||/\bundefined\b/.test(t)||/\bNaN\b/.test(t)||/\[object Object\]/.test(t);
+}
+function cleanEvent(ev){
+if(!ev)return ev;
+ev.t=cleanText(ev.t);ev.d=cleanText(ev.d);
+if(ev.o)ev.o=ev.o.map(function(o){
+ var c=o.slice();c[0]=cleanText(c[0]);if(c[2]!=null)c[2]=cleanText(c[2]);return c;
+});
+return ev;
 }
 var SKELETONS=[
 {id:'xf',i:'📣',cat:'信访',t:['{place}群众反映{issue}','{person}上门反映问题','{place}信访件交办'],d:['{season}，{place}{people}名群众联名反映{issue}，情绪比较激动，要求{days}天内给答复。','{person}带着材料来到办公室，反映{issue}，说已经跑了{times}趟。'],o:[
@@ -1423,6 +1482,7 @@ while(tries<10){
  var sevR=Math.random(),sev=sevR<0.35?0.7:(sevR<0.8?1:1.5);
  var sevName=sev<1?'（小事一桩）':(sev>1?'（情况紧急）':'');
  var title=fillTpl(pick(sk.t),ctx),body=fillTpl(pick(sk.d),ctx)+sevName;
+ if(badText(title)||badText(body))continue;
  var fp=title+'|'+ctx.place+'|'+ctx.person+'|'+ctx.amt;
  if(S.fp.indexOf(fp)>=0)continue;
 if(!S.fpT)S.fpT=[];if(S.fpT.indexOf(title)>=0)continue;S.fpT.push(title);if(S.fpT.length>500)S.fpT.splice(0,S.fpT.length-500);
@@ -1438,11 +1498,15 @@ if(!S.fpT)S.fpT=[];if(S.fpT.indexOf(title)>=0)continue;S.fpT.push(title);if(S.fp
     if(Math.random()<0.5){txt+=' 没想到还带来了意外之喜，群众自发宣传你的好。';delta.loyal=(delta.loyal||0)+2;}
     else{txt+=' 只是过程一波三折，你累得够呛。';delta.health=(delta.health||0)-2;}
    }
-   return [o.t,delta,txt];
+   return [fillTpl(o.t,ctx),delta,fillTpl(txt,ctx)];
   })};
+ if(ev&&(badText(ev.t)||badText(ev.d)))continue;
  break;
 }
-return ev;
+if(!ev)ev={id:'genfb'+S.turn,i:'📌',t:'辖区日常工作调度',d:'日常工作千头万绪，你逐项梳理了本周重点，盯紧落实。',gen:true,memKind:'generic',
+ memPlace:S.city||'江州市',memPerson:'基层干部',
+ o:[['逐项盯办落实',{exe:3,exp:2},'重点工作推进有序。'],['开会统一思想',{loyal:2,cap:1},'大家劲往一处使。']]};
+return cleanEvent(ev);
 }
 function genFollowUp(){
 var mi=Math.floor(Math.random()*S.memory.length);var m=S.memory[mi];if(!m)return null;
@@ -1488,6 +1552,7 @@ S.usedEv[ev.id]=S.turn;
 showEvent(ev);
 }
 function showEvent(ev){
+ev=cleanEvent(ev);
 showSheet('<div class="kicker">突发事件 · '+curYear()+'年'+curMonth()+'月</div>'+
  '<h2>'+ev.i+' '+ev.t+'</h2>'+(ev.who?whoRow(ev.who):'')+'<p>'+ev.d+'</p>'+
  '<div class="opts">'+ev.o.map(function(o,i){
@@ -1543,7 +1608,7 @@ else if(S.st.clean<30)S.babi=clamp(S.babi+2,0,100);
 else if(S.st.clean<45)S.babi=clamp(S.babi+1,0,100);
 if(babiBefore>=20&&S.babi<babiBefore)log('🪷 廉洁自守，旧账的隐患在慢慢消散，廉政风险下降。','good');
 S.lastPay={y:curYear(),m:curMonth(),salary:Math.round(salaryM*100)/100,route:routeM,spouse:0.55,living:Math.round(living*100)/100,fin:Math.round(fin*100)/100,net:Math.round(net*100)/100};
-S.wxBadge=ri(1,4);
+S.wxSceneTurn=0;if(typeof wxEnsureScene==='function')wxEnsureScene();
 factionMonthly();
 secretaryMonthly();
 if(typeof v5Monthly==='function')v5Monthly();
@@ -2116,7 +2181,7 @@ if(busy)return;
 showSheet('<div class="kicker">确认</div><h2>重新开始？</h2><p>当前仕途进度将被清除，从科员重新来过。</p>'+
  '<div class="opts"><button class="opt primary" id="cfRestart">确认重开</button>'+
  '<button class="opt" id="cfCancel" style="text-align:center">继续当前仕途</button></div>');
-$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v7');localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
+$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v8');localStorage.removeItem('qingyun-save-v7');localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
 $('cfCancel').addEventListener('click',hideSheet);
 });
 $('resignBtn').addEventListener('click',function(){
@@ -2566,16 +2631,405 @@ showSheet('<div class="kicker">银行短信</div><h2>🏦 工资条</h2>'+
 bindClose();
 }
 
-// ---------- 3D地图（Canvas伪3D等距）+ 寻访 ----------
+// ---------- 3D地图 v8 精致重做（Canvas 等距沙盘）+ 寻访 ----------
 var mapAnim=null,mapPan={x:0,y:0},mapFocus=null,mapDrag=null;
-function iso(x,y){return [(x-y)*0.86+250+mapPan.x,(x+y)*0.42-38+mapPan.y];}
+var mapZoom=1,mapLayer='gdp',mapDay='day',mapTarget=null,mapPointers={};
+var MAPW=720,MAPH=520;
+function mapSeed(seed){var x=Math.sin(seed*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function isoP(x,y){
+ var z=1.22*mapZoom;
+ return [MAPW/2+((x-y)*0.86-32)*z+mapPan.x, 96+((x+y)*0.42-70)*z+mapPan.y];
+}
+function iso(x,y){return isoP(x,y);}
+function mapPalette(){
+ var m=curMonth();
+ var season=(m>=11||m<=2)?'winter':(m<=5?'spring':(m<=8?'summer':'autumn'));
+ var P={season:season};
+ if(mapDay==='night'){
+  P.sky=['#0b1830','#16294a','#27406b'];P.ground=['#22391f','#2c4a28','#38552f'];
+  P.band=['#2a4526','#33522c','#3c5c31','#2f4d2a'];P.mtn=['#2b3c55','#3a4f6e','#546b8c'];
+  P.river='#3f7fb8';P.riverHi='#9fd0f5';P.tree='#2f5c33';P.field=['#3a5527','#465f2c','#54682f'];
+  P.road='#5a6678';P.roadLine='#ffd678';P.labelBg='rgba(13,26,46,0.82)';P.labelTx='#f2e7c9';
+  P.title='#f5d98b';P.sub='#c9d4e6';P.winLit=0.85;P.dark=0.45;
+ }else if(mapDay==='dusk'){
+  P.sky=['#f7b267','#f4845f','#c65d7b'];P.ground=['#7fae56','#93bc60','#a9c46e'];
+  P.band=['#86b25a','#97bd63','#a8c46e','#8fb45e'];P.mtn=['#7a6a8f','#97839f','#b79bb0'];
+  P.river='#5b93c4';P.riverHi='#ffd9a8';P.tree='#4a7d3a';P.field=['#c9a94e','#b7c25e','#d9b45b'];
+  P.road='#8d8578';P.roadLine='#fff3d6';P.labelBg='rgba(255,248,232,0.92)';P.labelTx='#4a2c14';
+  P.title='#7d161c';P.sub='#6b4a2e';P.winLit=0.55;P.dark=0.82;
+ }else{
+  P.sky=['#a8d4f0','#cde9f7','#eaf6e3'];P.ground=['#8fbf63','#a4cc72','#bcd98a'];
+  P.band=['#93c267','#a6cf76','#b7d98a','#9cc96e'];P.mtn=['#7d9bb5','#9db8cc','#c3d5e2'];
+  P.river='#4a90c9';P.riverHi='#cfeaff';P.tree='#3e7d3a';P.field=['#d9c25e','#a9c46e','#e3d27a'];
+  P.road='#9a9484';P.roadLine='#ffffff';P.labelBg='rgba(255,253,247,0.94)';P.labelTx='#33301f';
+  P.title='#7d161c';P.sub='#5c5340';P.winLit=0.12;P.dark=1;
+ }
+ if(season==='winter'&&mapDay==='day'){P.ground=['#cfe0c8','#dde9d2','#e9f0dc'];P.band=['#d4e4ca','#e0ecd4','#eaf2de','#d9e8cd'];}
+ if(season==='autumn'){P.tree=mapDay==='night'?'#5c4a26':'#c47b2a';P.field=['#d9a441','#c98f3a','#e3b45b'];}
+ if(season==='spring'&&mapDay==='day'){P.tree='#5da24e';}
+ return P;
+}
+function shade(hex,f){
+ var n=parseInt(hex.slice(1),16);
+ var r=Math.min(255,Math.round((n>>16&255)*f)),g=Math.min(255,Math.round((n>>8&255)*f)),b=Math.min(255,Math.round((n&255)*f));
+ return 'rgb('+r+','+g+','+b+')';
+}
+var BLD_COLORS=['#e8eef4','#f2e3c9','#dfe8f2','#f5d9c9','#e6e0f0','#d8ecd8','#f7ecd2','#ccd9e8'];
+var ROOF_COLORS=['#8a4a3a','#5a6e85','#a85f3a','#4a5d7a','#7a8a99','#b0526b'];
+function drawBuilding(ctx,bx,by,bw,bh,ci,i,P,t){
+ var z=1.22*mapZoom;
+ var col=BLD_COLORS[Math.floor(mapSeed(ci*31+i*7)*BLD_COLORS.length)];
+ var roof=ROOF_COLORS[Math.floor(mapSeed(ci*17+i*13)*ROOF_COLORS.length)];
+ var dx=bw*0.5,dy=bw*0.26;
+ // 左面
+ ctx.fillStyle=shade(col,0.72*P.dark);
+ ctx.beginPath();ctx.moveTo(bx-dx,by-dy);ctx.lineTo(bx,by);ctx.lineTo(bx,by-bh);ctx.lineTo(bx-dx,by-dy-bh);ctx.closePath();ctx.fill();
+ // 右面
+ ctx.fillStyle=shade(col,0.92*P.dark);
+ ctx.beginPath();ctx.moveTo(bx+dx,by-dy);ctx.lineTo(bx,by);ctx.lineTo(bx,by-bh);ctx.lineTo(bx+dx,by-dy-bh);ctx.closePath();ctx.fill();
+ // 屋顶
+ ctx.fillStyle=shade(roof,P.dark);
+ ctx.beginPath();ctx.moveTo(bx-dx,by-dy-bh);ctx.lineTo(bx,by-bh);ctx.lineTo(bx+dx,by-dy-bh);ctx.lineTo(bx,by-2*dy-bh);ctx.closePath();ctx.fill();
+ // 窗户
+ var cols=Math.max(1,Math.round(bw/7)),rows=Math.max(1,Math.floor(bh/11));
+ for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+  var lit=mapSeed(ci*101+i*37+r*11+c*5)<P.winLit;
+  var wx=bx+2+c*(dx-4)/Math.max(1,cols)+(r%2)*0.6;
+  var wy=by-bh+5+r*10-(wx-bx)*0.5;
+  if(wy>by-4)continue;
+  ctx.fillStyle=lit?'rgba(255,214,120,0.98)':(mapDay==='night'?'rgba(70,90,120,0.8)':'rgba(90,130,170,0.75)');
+  ctx.fillRect(wx,wy,Math.max(1.6,2.4*z),Math.max(2,3.2*z));
+ }
+}
+function pill(ctx,x,y,w,h,r){
+ ctx.beginPath();
+ ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+ ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+ ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+ ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function drawMapScene(ctx,t,cur){
+ var P=mapPalette();
+ var z=1.22*mapZoom;
+ // 天空
+ var g=ctx.createLinearGradient(0,0,0,MAPH);
+ g.addColorStop(0,P.sky[0]);g.addColorStop(0.55,P.sky[1]);g.addColorStop(1,P.sky[2]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,MAPW,MAPH);
+ // 日/月
+ if(mapDay==='night'){
+  ctx.fillStyle='#f5ecd2';ctx.beginPath();ctx.arc(640,58,20,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=P.sky[0];ctx.beginPath();ctx.arc(652,50,17,0,Math.PI*2);ctx.fill();
+  for(var si=0;si<70;si++){
+   ctx.fillStyle='rgba(255,255,255,'+(0.35+0.6*mapSeed(si*3)*Math.abs(Math.sin(t/900+si)))+')';
+   ctx.fillRect(mapSeed(si*7)*MAPW,mapSeed(si*11)*170,1.8,1.8);
+  }
+ }else{
+  var sunX=mapDay==='dusk'?120:636,sunY=mapDay==='dusk'?150:62;
+  var sg=ctx.createRadialGradient(sunX,sunY,4,sunX,sunY,66);
+  sg.addColorStop(0,mapDay==='dusk'?'rgba(255,170,90,0.95)':'rgba(255,240,170,0.95)');
+  sg.addColorStop(1,'rgba(255,220,140,0)');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sunX,sunY,66,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=mapDay==='dusk'?'#ff9a4d':'#ffe89a';
+  ctx.beginPath();ctx.arc(sunX,sunY,mapDay==='dusk'?26:21,0,Math.PI*2);ctx.fill();
+ }
+ // 云层
+ for(var ci2=0;ci2<7;ci2++){
+  var cx=((mapSeed(ci2*13)*900+t/(90+ci2*22))%(MAPW+260))-130;
+  var cy=26+mapSeed(ci2*17)*96,cs=0.7+mapSeed(ci2*19)*0.9;
+  ctx.fillStyle=mapDay==='night'?'rgba(40,58,88,0.75)':(mapDay==='dusk'?'rgba(255,205,180,0.85)':'rgba(255,255,255,0.88)');
+  [[0,0,34],[30,4,26],[-32,5,24],[8,-11,24]].forEach(function(o){
+   ctx.beginPath();ctx.ellipse(cx+o[0]*cs,cy+o[1]*cs,o[2]*cs,o[2]*0.42*cs,0,0,Math.PI*2);ctx.fill();
+  });
+ }
+ // 远山
+ for(var layer=0;layer<2;layer++){
+  ctx.beginPath();
+  var baseY=196-layer*34;
+  ctx.moveTo(-20,baseY);
+  for(var mx=0;mx<=12;mx++){
+   var px=-20+mx*(MAPW+40)/12;
+   var ph=44+mapSeed(layer*50+mx*7)*(layer?58:86);
+   ctx.lineTo(px-26,baseY);ctx.lineTo(px,baseY-ph);ctx.lineTo(px+26,baseY);
+  }
+  ctx.lineTo(MAPW+20,baseY);ctx.closePath();
+  ctx.fillStyle=P.mtn[layer];ctx.globalAlpha=layer?0.75:0.95;ctx.fill();ctx.globalAlpha=1;
+  // 雪顶
+  if(P.season==='winter'||layer===1){
+   ctx.fillStyle=mapDay==='night'?'rgba(220,232,248,0.85)':'rgba(255,255,255,0.92)';
+   for(var mx2=0;mx2<=12;mx2++){
+    var px2=-20+mx2*(MAPW+40)/12;
+    var ph2=44+mapSeed(layer*50+mx2*7)*(layer?58:86);
+    ctx.beginPath();ctx.moveTo(px2-9,baseY-ph2+15);ctx.lineTo(px2,baseY-ph2);ctx.lineTo(px2+9,baseY-ph2+15);
+    ctx.lineTo(px2+3,baseY-ph2+11);ctx.lineTo(px2,baseY-ph2+15);ctx.lineTo(px2-3,baseY-ph2+11);ctx.closePath();ctx.fill();
+   }
+  }
+ }
+ // 省界地面（分层地形）
+ var pts=[[48,42],[224,40],[368,52],[370,208],[362,292],[220,304],[58,306],[46,220]];
+ function provPath(){
+  ctx.beginPath();
+  pts.forEach(function(pt,i){var q=isoP(pt[0],pt[1]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});
+  ctx.closePath();
+ }
+ // 地面厚度（沙盘侧面）
+ var top0=isoP(58,306),top1=isoP(220,304),top2=isoP(362,292),top3=isoP(370,208);
+ ctx.fillStyle=shade('#8a6b4a',P.dark);
+ ctx.beginPath();ctx.moveTo(top0[0],top0[1]);ctx.lineTo(top1[0],top1[1]);ctx.lineTo(top2[0],top2[1]);ctx.lineTo(top3[0],top3[1]);
+ ctx.lineTo(top3[0],top3[1]+16*z);ctx.lineTo(top2[0],top2[1]+16*z);ctx.lineTo(top1[0],top1[1]+16*z);ctx.lineTo(top0[0],top0[1]+16*z);
+ ctx.closePath();ctx.fill();
+ provPath();
+ var gg=ctx.createLinearGradient(0,120,0,MAPH);
+ gg.addColorStop(0,P.ground[0]);gg.addColorStop(0.55,P.ground[1]);gg.addColorStop(1,P.ground[2]);
+ ctx.fillStyle=gg;ctx.fill();
+ ctx.save();provPath();ctx.clip();
+ // 地形色带
+ for(var b=0;b<7;b++){
+  ctx.fillStyle=P.band[b%P.band.length];ctx.globalAlpha=0.5;
+  ctx.beginPath();
+  var yb=110+b*62;
+  ctx.moveTo(-40,yb);
+  for(var bx2=0;bx2<=8;bx2++)ctx.lineTo(-40+bx2*(MAPW+80)/8,yb+Math.sin(bx2*1.4+b*2.1)*17);
+  ctx.lineTo(MAPW+40,yb+64);ctx.lineTo(-40,yb+64);ctx.closePath();ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ // 农田色块
+ for(var fi=0;fi<46;fi++){
+  var fx=60+mapSeed(fi*23)*300,fy=60+mapSeed(fi*29)*230;
+  var fq=isoP(fx,fy),fw=(16+mapSeed(fi*31)*30)*z,fh=fw*0.42;
+  ctx.fillStyle=P.field[fi%P.field.length];ctx.globalAlpha=0.55;
+  ctx.beginPath();ctx.moveTo(fq[0]-fw/2,fq[1]);ctx.lineTo(fq[0],fq[1]-fh/2);ctx.lineTo(fq[0]+fw/2,fq[1]);ctx.lineTo(fq[0],fq[1]+fh/2);ctx.closePath();ctx.fill();
+ }
+ ctx.globalAlpha=1;
+ // 湖泊
+ [[118,238,30],[316,86,24]].forEach(function(lk){
+  var lq=isoP(lk[0],lk[1]);
+  ctx.fillStyle=P.river;ctx.globalAlpha=0.85;
+  ctx.beginPath();ctx.ellipse(lq[0],lq[1],lk[2]*z,lk[2]*0.42*z,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=0.5;ctx.fillStyle=P.riverHi;
+  ctx.beginPath();ctx.ellipse(lq[0]-lk[2]*0.3*z,lq[1]-3*z,lk[2]*0.45*z,lk[2]*0.16*z,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+ });
+ // 江州江（蜿蜒+波光）
+ var river=[[6,206],[78,190],[140,198],[205,182],[262,172],[322,158],[396,164]];
+ function riverPath(off){
+  ctx.beginPath();
+  river.forEach(function(pt,i){
+   var q=isoP(pt[0],pt[1]+(off||0));
+   if(i===0)ctx.moveTo(q[0],q[1]);
+   else{
+    var pq=isoP(river[i-1][0],river[i-1][1]+(off||0));
+    ctx.quadraticCurveTo(pq[0],pq[1],(pq[0]+q[0])/2,(pq[1]+q[1])/2);
+   }
+  });
+ }
+ ctx.lineCap='round';ctx.lineJoin='round';
+ riverPath(0);ctx.strokeStyle=shade('#2e6ea8',P.dark);ctx.lineWidth=13*z;ctx.globalAlpha=0.55;ctx.stroke();
+ riverPath(0);ctx.strokeStyle=P.river;ctx.lineWidth=9*z;ctx.globalAlpha=0.95;ctx.stroke();
+ riverPath(-2);ctx.strokeStyle=P.riverHi;ctx.lineWidth=2.4*z;ctx.globalAlpha=0.85;
+ ctx.setLineDash([14*z,22*z]);ctx.lineDashOffset=-t/28;ctx.stroke();ctx.setLineDash([]);
+ ctx.globalAlpha=1;
+ // 道路网（省会辐射+环线）
+ var cap=cityByName('江州市');
+ var roads=[];
+ CITYDATA.forEach(function(c){if(!c.capital)roads.push([cap,c]);});
+ roads.push([CITYDATA[0],CITYDATA[1]],[CITYDATA[1],CITYDATA[2]],[CITYDATA[2],CITYDATA[3]],
+  [CITYDATA[4],CITYDATA[8]],[CITYDATA[8],CITYDATA[9]],[CITYDATA[9],CITYDATA[10]],[CITYDATA[10],CITYDATA[11]],
+  [CITYDATA[7],CITYDATA[11]]);
+ roads.forEach(function(rd){
+  var a=isoP(rd[0].cx,rd[0].cy),b2=isoP(rd[1].cx,rd[1].cy);
+  var mxp=(a[0]+b2[0])/2+(mapSeed(rd[0].cx+rd[1].cy)-0.5)*30*z;
+  var myp=(a[1]+b2[1])/2-8*z;
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(mxp,myp,b2[0],b2[1]);
+  ctx.strokeStyle=P.road;ctx.lineWidth=4.6*z;ctx.globalAlpha=0.9;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(mxp,myp,b2[0],b2[1]);
+  ctx.strokeStyle=P.roadLine;ctx.lineWidth=1.3*z;ctx.setLineDash([7*z,8*z]);ctx.globalAlpha=0.95;ctx.stroke();ctx.setLineDash([]);
+  ctx.globalAlpha=1;
+ });
+ // 车流光点
+ for(var vi=0;vi<34;vi++){
+  var rd2=roads[vi%roads.length];
+  var tt=((t/(5200+vi*170))+mapSeed(vi*7))%1;
+  var a2=isoP(rd2[0].cx,rd2[0].cy),b3=isoP(rd2[1].cx,rd2[1].cy);
+  var mxq=(a2[0]+b3[0])/2+(mapSeed(rd2[0].cx+rd2[1].cy)-0.5)*30*z;
+  var myq=(a2[1]+b3[1])/2-8*z;
+  var vx=(1-tt)*(1-tt)*a2[0]+2*(1-tt)*tt*mxq+tt*tt*b3[0];
+  var vy=(1-tt)*(1-tt)*a2[1]+2*(1-tt)*tt*myq+tt*tt*b3[1];
+  ctx.fillStyle=mapDay==='day'?(vi%3?'#ffffff':'#e05252'):'#ffd678';
+  ctx.beginPath();ctx.arc(vx,vy,2.1*z,0,Math.PI*2);ctx.fill();
+  if(mapDay!=='day'){ctx.fillStyle='rgba(255,214,120,0.35)';ctx.beginPath();ctx.arc(vx,vy,5*z,0,Math.PI*2);ctx.fill();}
+ }
+ // 绿化树木
+ for(var ti=0;ti<150;ti++){
+  var tx=54+mapSeed(ti*37)*308,ty=48+mapSeed(ti*41)*250;
+  var tq=isoP(tx,ty),ts=(2.6+mapSeed(ti*43)*3.4)*z;
+  ctx.fillStyle=shade('#6b4a2a',P.dark);ctx.fillRect(tq[0]-0.8*z,tq[1]-ts*0.7,1.6*z,ts*0.7);
+  ctx.fillStyle=P.tree;
+  ctx.beginPath();ctx.arc(tq[0],tq[1]-ts,ts,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(tq[0]-ts*0.6,tq[1]-ts*0.55,ts*0.66,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(tq[0]+ts*0.6,tq[1]-ts*0.55,ts*0.66,0,Math.PI*2);ctx.fill();
+  if(P.season==='spring'&&mapDay==='day'&&ti%5===0){
+   ctx.fillStyle='rgba(248,180,205,0.95)';
+   ctx.beginPath();ctx.arc(tq[0],tq[1]-ts*1.25,ts*0.55,0,Math.PI*2);ctx.fill();
+  }
+  if(P.season==='winter'){
+   ctx.fillStyle='rgba(255,255,255,0.9)';
+   ctx.beginPath();ctx.arc(tq[0],tq[1]-ts*1.3,ts*0.5,0,Math.PI*2);ctx.fill();
+  }
+ }
+ ctx.restore();
+ provPath();ctx.strokeStyle='#a81e24';ctx.lineWidth=3;ctx.stroke();
+ provPath();ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=1;ctx.stroke();
+ // 数据热力光圈
+ var cities=CITYDATA.slice().sort(function(a,b){return (a.cx+a.cy)-(b.cx+b.cy);});
+ cities.forEach(function(c,ci3){
+  var base=isoP(c.cx,c.cy);
+  var val=mapLayer==='gdp'?c.gdp/11860:(mapLayer==='petition'?0.25+mapSeed(ci3*53)*0.75:0.3+mapSeed(ci3*59)*0.7);
+  var hr=(26+val*44)*z;
+  var hg=ctx.createRadialGradient(base[0],base[1],2,base[0],base[1],hr);
+  var hc=mapLayer==='gdp'?'255,190,60':(mapLayer==='petition'?'240,70,50':'70,200,160');
+  hg.addColorStop(0,'rgba('+hc+','+(0.34*val+0.08)+')');hg.addColorStop(1,'rgba('+hc+',0)');
+  ctx.fillStyle=hg;
+  ctx.beginPath();ctx.ellipse(base[0],base[1],hr,hr*0.46,0,0,Math.PI*2);ctx.fill();
+ });
+ // 城市建筑群
+ cities.forEach(function(c,ci){
+  var base=isoP(c.cx,c.cy);
+  // 城市地基
+  ctx.fillStyle=mapDay==='night'?'rgba(30,44,66,0.55)':'rgba(240,238,228,0.65)';
+  ctx.beginPath();ctx.ellipse(base[0],base[1]+3*z,(34+c.gdp/260)*z,(15+c.gdp/560)*z,0,0,Math.PI*2);ctx.fill();
+  var nB=9+Math.round(c.gdp/850);
+  var blist=[];
+  for(var i=0;i<nB;i++){
+   var ang=mapSeed(ci*31+i*7)*Math.PI*2;
+   var rad=(0.25+mapSeed(ci*17+i*11)*0.75)*(30+c.gdp/300);
+   blist.push({x:base[0]+Math.cos(ang)*rad*z,y:base[1]+Math.sin(ang)*rad*0.42*z,i:i});
+  }
+  blist.sort(function(a,b){return a.y-b.y;});
+  blist.forEach(function(bl){
+   var bw=(8+mapSeed(ci*13+bl.i*3)*10)*z;
+   var bh=(13+mapSeed(ci*19+bl.i*5)*42)*(0.5+c.gdp/8200)*z;
+   if(c.capital&&bl.i===0)bh*=1.9;
+   drawBuilding(ctx,bl.x,bl.y,bw,bh,ci,bl.i,P,t);
+  });
+  // 政府大楼（红顶+国旗）
+  var gw=17*z,gh=(c.capital?40:27)*z;
+  drawBuilding(ctx,base[0],base[1]+2*z,gw,gh,ci,99,P,t);
+  ctx.fillStyle='#a81e24';
+  ctx.beginPath();
+  ctx.moveTo(base[0]-gw*0.62,base[1]+2*z-gw*0.32-gh);ctx.lineTo(base[0],base[1]+2*z-gh);
+  ctx.lineTo(base[0]+gw*0.62,base[1]+2*z-gw*0.32-gh);ctx.lineTo(base[0],base[1]+2*z-gw*0.64-gh);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle=mapDay==='night'?'#c9d4e6':'#5c5340';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(base[0],base[1]+2*z-gw*0.32-gh);ctx.lineTo(base[0],base[1]-14*z-gw*0.32-gh);ctx.stroke();
+  var wave=Math.sin(t/240+ci)*2.4*z;
+  ctx.fillStyle='#e02b20';
+  ctx.beginPath();
+  ctx.moveTo(base[0],base[1]-14*z-gw*0.32-gh);
+  ctx.quadraticCurveTo(base[0]+6*z,base[1]-13*z-gw*0.32-gh+wave,base[0]+12*z,base[1]-11.5*z-gw*0.32-gh+wave);
+  ctx.lineTo(base[0],base[1]-8.5*z-gw*0.32-gh);ctx.closePath();ctx.fill();
+  // 任职地光柱
+  if(c.name===cur){
+   var pulse=0.5+0.5*Math.sin(t/320);
+   var lg=ctx.createLinearGradient(base[0],base[1]-150*z,base[0],base[1]);
+   lg.addColorStop(0,'rgba(255,90,60,0)');lg.addColorStop(1,'rgba(255,90,60,'+(0.32+0.3*pulse)+')');
+   ctx.fillStyle=lg;ctx.fillRect(base[0]-6*z,base[1]-150*z,12*z,150*z);
+   ctx.beginPath();ctx.ellipse(base[0],base[1]+5*z,(30+9*pulse)*z,(12+3.5*pulse)*z,0,0,Math.PI*2);
+   ctx.strokeStyle='#ff5040';ctx.lineWidth=2.6;ctx.stroke();
+   ctx.beginPath();ctx.ellipse(base[0],base[1]+5*z,17*z,7*z,0,0,Math.PI*2);
+   ctx.strokeStyle='rgba(255,214,120,0.95)';ctx.lineWidth=2;ctx.stroke();
+  }
+  if(c.name===mapFocus&&c.name!==cur){
+   ctx.beginPath();ctx.ellipse(base[0],base[1]+5*z,27*z,11*z,0,0,Math.PI*2);
+   ctx.strokeStyle='#1d6fb8';ctx.lineWidth=2.6;ctx.stroke();
+  }
+ });
+ // 项目工地塔吊（任职地）
+ if(typeof S!=='undefined'&&S&&S.projects){
+  var homeC=cityByName(cur),hb=isoP(homeC.cx,homeC.cy);
+  S.projects.forEach(function(p,pi){
+   if(p.stage!=='build'&&p.stage!=='accept')return;
+   var px=hb[0]+(-44+pi*44)*z,py=hb[1]+20*z;
+   ctx.strokeStyle='#e08a1e';ctx.lineWidth=2.6;
+   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py-46*z);ctx.lineTo(px+28*z,py-46*z);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(px,py-46*z);ctx.lineTo(px-12*z,py-40*z);ctx.stroke();
+   var hookY=py-(30+Math.sin(t/700+pi)*5)*z;
+   ctx.beginPath();ctx.moveTo(px+23*z,py-46*z);ctx.lineTo(px+23*z,hookY);ctx.stroke();
+   ctx.fillStyle='#8a5a10';ctx.fillRect(px+18*z,hookY,10*z,7*z);
+   ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(px-16*z,py+4*z,36*z,6*z);
+   ctx.fillStyle='#ffb020';ctx.fillRect(px-16*z,py+4*z,36*z*Math.min(1,p.progress/100),6*z);
+   ctx.font='bold '+Math.round(11*z)+'px sans-serif';ctx.textAlign='center';
+   ctx.fillStyle=mapDay==='night'?'#ffd678':'#8a5a10';
+   ctx.fillText(p.icon+Math.round(p.progress)+'%',px+2*z,py+22*z);
+  });
+  (S.projDone||[]).slice(-3).forEach(function(p,pi){
+   ctx.fillStyle=mapDay==='night'?'#ffd678':'#c9a13b';
+   ctx.font=Math.round(17*z)+'px sans-serif';ctx.textAlign='center';
+   var hb2=isoP(homeC.cx,homeC.cy);
+   ctx.fillText('★',hb2[0]+(38+pi*22)*z,hb2[1]-8*z);
+  });
+ }
+ // 城市名牌（引线+圆角底）
+ cities.forEach(function(c){
+  var base=isoP(c.cx,c.cy);
+  var label=(c.capital?'★ ':'')+c.name;
+  ctx.font='bold 13.5px sans-serif';
+  var tw=ctx.measureText?ctx.measureText(label).width:label.length*14;
+  var lw=tw+16,lh=21;
+  var lx=base[0]-lw/2,ly=base[1]+16*z;
+  ctx.strokeStyle=mapDay==='night'?'rgba(245,217,139,0.8)':'rgba(125,22,28,0.65)';
+  ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(base[0],base[1]+7*z);ctx.lineTo(base[0],ly);ctx.stroke();
+  ctx.fillStyle=P.labelBg;pill(ctx,lx,ly,lw,lh,10);ctx.fill();
+  ctx.strokeStyle=c.name===cur?'#e02b20':(mapDay==='night'?'rgba(245,217,139,0.6)':'rgba(190,165,105,0.9)');
+  ctx.lineWidth=c.name===cur?2:1;pill(ctx,lx,ly,lw,lh,10);ctx.stroke();
+  ctx.fillStyle=c.name===cur?'#c0161d':P.labelTx;ctx.textAlign='center';
+  ctx.fillText(label,base[0],ly+15);
+ });
+ // 标题 / 图例 / 指北针 / 比例尺
+ ctx.textAlign='left';
+ ctx.font='900 19px sans-serif';ctx.fillStyle=P.title;
+ ctx.fillText('江州省 · 3D沙盘',16,30);
+ ctx.font='12px sans-serif';ctx.fillStyle=P.sub;
+ var layerName=mapLayer==='gdp'?'经济体量':(mapLayer==='petition'?'信访热度':'生态环保');
+ var dayName=mapDay==='day'?'白天':(mapDay==='dusk'?'黄昏':'夜晚');
+ ctx.fillText(curYear()+'年'+curMonth()+'月 · '+dayName+' · 图层：'+layerName+' · ◆任职地 '+cur,16,50);
+ // 图例
+ var lgx=16,lgy=MAPH-64;
+ ctx.fillStyle=mapDay==='night'?'rgba(13,26,46,0.78)':'rgba(255,253,247,0.88)';
+ pill(ctx,lgx,lgy,168,52,10);ctx.fill();
+ ctx.font='11.5px sans-serif';ctx.fillStyle=P.labelTx;
+ ctx.fillStyle='#a81e24';ctx.fillRect(lgx+10,lgy+9,14,10);
+ ctx.fillStyle=P.labelTx;ctx.fillText('政府大楼',lgx+30,lgy+18);
+ ctx.fillStyle=P.river;ctx.fillRect(lgx+92,lgy+9,14,10);
+ ctx.fillStyle=P.labelTx;ctx.fillText('江州江',lgx+112,lgy+18);
+ ctx.fillStyle='#e08a1e';ctx.fillRect(lgx+10,lgy+29,14,10);
+ ctx.fillStyle=P.labelTx;ctx.fillText('在建项目',lgx+30,lgy+38);
+ ctx.fillStyle=P.tree;ctx.beginPath();ctx.arc(lgx+99,lgy+34,6,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=P.labelTx;ctx.fillText('生态绿化',lgx+112,lgy+38);
+ // 比例尺
+ ctx.strokeStyle=P.labelTx;ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(MAPW-132,MAPH-22);ctx.lineTo(MAPW-72,MAPH-22);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(MAPW-132,MAPH-27);ctx.lineTo(MAPW-132,MAPH-17);
+ ctx.moveTo(MAPW-72,MAPH-27);ctx.lineTo(MAPW-72,MAPH-17);ctx.stroke();
+ ctx.font='11px sans-serif';ctx.fillStyle=P.labelTx;ctx.textAlign='center';
+ ctx.fillText('50 km',MAPW-102,MAPH-30);
+ // 指北针
+ var nx=MAPW-38,ny=MAPH-52;
+ ctx.fillStyle=mapDay==='night'?'rgba(13,26,46,0.78)':'rgba(255,253,247,0.88)';
+ ctx.beginPath();ctx.arc(nx,ny,21,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#c0161d';
+ ctx.beginPath();ctx.moveTo(nx,ny-16);ctx.lineTo(nx+6,ny+4);ctx.lineTo(nx,ny);ctx.lineTo(nx-6,ny+4);ctx.closePath();ctx.fill();
+ ctx.fillStyle=P.labelTx;ctx.font='bold 11px sans-serif';ctx.fillText('北',nx,ny+17);
+ ctx.textAlign='left';
+}
 function panelMap(){
 ensureV4();
 var cur=S.city||'江州市';
-mapFocus=cur;mapPan={x:0,y:0};
+mapFocus=cur;mapPan={x:0,y:0};mapZoom=1;mapTarget=null;mapPointers={};
 showSheet('<div class="kicker">江州省 · 3D地图</div><h2>🗺️ 全省一盘棋</h2>'+
- '<p>现任职于 <b>'+esc(cur)+'</b> · '+esc(S.unit)+'。拖动平移，点城市聚焦看简介，建筑高低对应经济体量，'+(curMonth()>=11||curMonth()<=2?'冬日暮色':'昼光')+'光影随月份变化。</p>'+
- '<canvas id="map3d" class="map3d" width="520" height="400"></canvas>'+
+ '<p>现任职于 <b>'+esc(cur)+'</b> · '+esc(S.unit)+'。拖动平移、双指或滚轮缩放，点城市镜头飞入看简介；建筑高低对应经济体量，右上角可切换数据图层与昼夜。</p>'+
+ '<div class="mapwrap"><canvas id="map3d" class="map3d" width="720" height="520"></canvas>'+
+ '<div class="maptools"><button id="mapLayerBtn">图层·经济</button><button id="mapDayBtn">☀️ 白天</button><button id="mapResetBtn">复位</button></div></div>'+
  '<div class="cityinfo" id="cityInfo3d"></div>'+
  '<div class="opts"><button class="opt" id="mapVisit">🧭 出发寻访<small>夜访群众、拜访企业、跑省城厅局…</small></button>'+
  '<button class="opt" id="map2d">🗂️ 查看2D行政区划图</button></div>'+panelClose());
@@ -2586,133 +3040,93 @@ function setInfo(n){
 }
 setInfo(cur);
 var cv=$('map3d'),ctx=cv.getContext('2d');
-function seeded(seed){var x=Math.sin(seed*127.1)*43758.5453;return x-Math.floor(x);}
-function drawMap(t){
- if(!document.body.contains(cv)){cancelAnimationFrame(mapAnim);return;}
- var night=(curMonth()>=11||curMonth()<=2);
- var g=ctx.createLinearGradient(0,0,0,400);
- if(night){g.addColorStop(0,'#1c2b45');g.addColorStop(1,'#31456b');}
- else{g.addColorStop(0,'#cfe5f2');g.addColorStop(0.55,'#e8f0d8');g.addColorStop(1,'#f3ead2');}
- ctx.fillStyle=g;ctx.fillRect(0,0,520,400);
- // 省界地面
- var pts=[[48,42],[224,40],[368,52],[370,208],[362,292],[220,304],[58,306],[46,220]];
- ctx.beginPath();
- pts.forEach(function(pt,i){var q=iso(pt[0],pt[1]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});
- ctx.closePath();
- ctx.fillStyle=night?'#2c3d2a':'#d9e8c4';ctx.fill();
- ctx.strokeStyle='#a81e24';ctx.lineWidth=3;ctx.stroke();
- // 河流
- ctx.beginPath();
- [[14,196],[120,188],[215,192],[320,168],[392,170]].forEach(function(pt,i){
-  var q=iso(pt[0],pt[1]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});
- ctx.strokeStyle=night?'#7fb2dd':'#5b93c4';ctx.lineWidth=6;ctx.lineCap='round';ctx.globalAlpha=0.75;ctx.stroke();ctx.globalAlpha=1;
- // 城市建筑群（按y排序远近）
- var cities=CITYDATA.slice().sort(function(a,b){return (a.cx+a.cy)-(b.cx+b.cy);});
- cities.forEach(function(c,ci){
-  var base=iso(c.cx,c.cy);
-  var nB=6+Math.round(c.gdp/1400);
-  for(var i=0;i<nB;i++){
-   var bx=base[0]+(seeded(ci*31+i*7)-0.5)*64;
-   var by=base[1]+(seeded(ci*17+i*11)-0.5)*26;
-   var bw=7+seeded(ci*13+i*3)*9;
-   var bh=(10+seeded(ci*19+i*5)*34)*(0.55+c.gdp/9000);
-   var shade=night?0.55:1;
-   // 左面/右面/顶面
-   ctx.fillStyle='rgb('+Math.round(120*shade)+','+Math.round(140*shade)+','+Math.round(165*shade)+')';
-   ctx.beginPath();ctx.moveTo(bx-bw/2,by);ctx.lineTo(bx,by+bw*0.28);ctx.lineTo(bx,by+bw*0.28-bh);ctx.lineTo(bx-bw/2,by-bh);ctx.closePath();ctx.fill();
-   ctx.fillStyle='rgb('+Math.round(165*shade)+','+Math.round(185*shade)+','+Math.round(205*shade)+')';
-   ctx.beginPath();ctx.moveTo(bx+bw/2,by);ctx.lineTo(bx,by+bw*0.28);ctx.lineTo(bx,by+bw*0.28-bh);ctx.lineTo(bx+bw/2,by-bh);ctx.closePath();ctx.fill();
-   ctx.fillStyle=night?'#54677f':'#e8eef4';
-   ctx.beginPath();ctx.moveTo(bx-bw/2,by-bh);ctx.lineTo(bx,by+bw*0.28-bh);ctx.lineTo(bx+bw/2,by-bh);ctx.lineTo(bx,by-bw*0.28-bh);ctx.closePath();ctx.fill();
-   if(night){ctx.fillStyle='rgba(255,214,120,0.95)';
-    for(var wnd=0;wnd<3;wnd++){if(seeded(ci*41+i*7+wnd)>0.45)
-     ctx.fillRect(bx-2+seeded(wnd+i)*4,by-bh+4+wnd*7,2,2.6);}}
-  }
-  if(c.name===cur){
-   var pulse=0.5+0.5*Math.sin(t/320);
-   var lg=ctx.createLinearGradient(base[0],base[1]-120,base[0],base[1]);
-   lg.addColorStop(0,'rgba(255,80,60,0)');lg.addColorStop(1,'rgba(255,80,60,'+(0.35+0.3*pulse)+')');
-   ctx.fillStyle=lg;ctx.fillRect(base[0]-5,base[1]-120,10,120);
-   ctx.beginPath();ctx.ellipse(base[0],base[1]+4,26+8*pulse,10+3*pulse,0,0,Math.PI*2);
-   ctx.strokeStyle='#ff5040';ctx.lineWidth=2.5;ctx.stroke();
-  }
-  ctx.font='bold 13px sans-serif';ctx.textAlign='center';
-  ctx.fillStyle=night?'#f2e7c9':'#33301f';
-  ctx.fillText((c.capital?'★':'')+c.name,base[0],base[1]+26);
-  if(c.name===mapFocus&&c.name!==cur){
-   ctx.beginPath();ctx.ellipse(base[0],base[1]+4,24,9,0,0,Math.PI*2);
-   ctx.strokeStyle='#1d6fb8';ctx.lineWidth=2.5;ctx.stroke();
-  }
- });
- // v5 项目工地/地标标记
- if(typeof S!=='undefined'&&S&&S.projects){
-  var homeC=cityByName(cur),hb=iso(homeC.cx,homeC.cy);
-  S.projects.forEach(function(p,pi){
-   var px=hb[0]-34+pi*34,py=hb[1]+14;
-   if(p.stage==='build'||p.stage==='accept'){
-    ctx.strokeStyle='#e08a1e';ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py-38);ctx.lineTo(px+22,py-38);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(px+18,py-38);ctx.lineTo(px+18,py-24);ctx.stroke();
-    ctx.fillStyle='#8a5a10';ctx.fillRect(px+14,py-24,8,6);
-    ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(px-13,py+3,30,5);
-    ctx.fillStyle='#ffb020';ctx.fillRect(px-13,py+3,30*Math.min(1,p.progress/100),5);
-    ctx.font='10px sans-serif';ctx.textAlign='center';
-    ctx.fillStyle=night?'#ffd678':'#8a5a10';
-    ctx.fillText(p.icon+Math.round(p.progress)+'%',px+2,py+18);
-   }
-  });
-  (S.projDone||[]).slice(-3).forEach(function(p,pi){
-   var lx=hb[0]+30+pi*20,ly=hb[1]-6;
-   ctx.fillStyle=night?'#ffd678':'#c9a13b';
-   ctx.font='15px sans-serif';ctx.textAlign='center';
-   ctx.fillText('★',lx,ly);
-  });
+var dpr=Math.min(2.5,window.devicePixelRatio||1);
+cv.width=MAPW*dpr;cv.height=MAPH*dpr;
+function frame(t){
+ if(!document.body.contains(cv)){cancelAnimationFrame(mapAnim);mapAnim=null;return;}
+ if(mapTarget){
+  mapPan.x+=(mapTarget.x-mapPan.x)*0.14;
+  mapPan.y+=(mapTarget.y-mapPan.y)*0.14;
+  mapZoom+=(mapTarget.z-mapZoom)*0.14;
+  if(Math.abs(mapTarget.x-mapPan.x)<0.6&&Math.abs(mapTarget.z-mapZoom)<0.01)mapTarget=null;
  }
- // 车流光点
- for(var i2=0;i2<26;i2++){
-  var tt=((t/9000)+seeded(i2*7))%1;
-  var rx=14+tt*378,ry=196-Math.sin(tt*Math.PI)*22;
-  var q2=iso(rx,ry);
-  ctx.fillStyle=night?'#ffd678':'rgba(255,255,255,0.9)';
-  ctx.beginPath();ctx.arc(q2[0],q2[1],1.8,0,Math.PI*2);ctx.fill();
- }
- ctx.font='bold 15px sans-serif';ctx.textAlign='left';
- ctx.fillStyle=night?'#f5d98b':'#7d161c';
- ctx.fillText('江州省 · 3D沙盘',14,24);
- ctx.font='11px sans-serif';ctx.fillStyle=night?'#c9d4e6':'#5c5340';
- ctx.fillText(curYear()+'年'+curMonth()+'月 · ◆现任职地 '+cur,14,42);
- mapAnim=requestAnimationFrame(drawMap);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ drawMapScene(ctx,t||0,cur);
+ mapAnim=requestAnimationFrame(frame);
 }
-mapAnim=requestAnimationFrame(drawMap);
+mapAnim=requestAnimationFrame(frame);
 function cvPos(e){
  var r=cv.getBoundingClientRect();
- var cx=(e.touches&&e.touches[0])?e.touches[0].clientX:e.clientX;
- var cy=(e.touches&&e.touches[0])?e.touches[0].clientY:e.clientY;
- return [(cx-r.left)/r.width*520,(cy-r.top)/r.height*400];
+ return [(e.clientX-r.left)/r.width*MAPW,(e.clientY-r.top)/r.height*MAPH];
 }
-cv.addEventListener('pointerdown',function(e){mapDrag={p:cvPos(e),pan:{x:mapPan.x,y:mapPan.y},moved:false};});
+cv.addEventListener('pointerdown',function(e){
+ cv.setPointerCapture(e.pointerId);
+ mapPointers[e.pointerId]=cvPos(e);
+ var ids=Object.keys(mapPointers);
+ if(ids.length===1)mapDrag={p:cvPos(e),pan:{x:mapPan.x,y:mapPan.y},moved:false};
+ else if(ids.length===2){
+  var a=mapPointers[ids[0]],b=mapPointers[ids[1]];
+  mapDrag={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),zoom:mapZoom,moved:true};
+ }
+ mapTarget=null;
+});
 cv.addEventListener('pointermove',function(e){
- if(!mapDrag)return;var p=cvPos(e);
+ if(!mapPointers[e.pointerId])return;
+ mapPointers[e.pointerId]=cvPos(e);
+ var ids=Object.keys(mapPointers);
+ if(ids.length===2&&mapDrag&&mapDrag.pinch){
+  var a=mapPointers[ids[0]],b=mapPointers[ids[1]];
+  var d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  mapZoom=Math.max(0.65,Math.min(2.6,mapDrag.zoom*d/mapDrag.pinch));
+  return;
+ }
+ if(!mapDrag||!mapDrag.p)return;
+ var p=cvPos(e);
  var dx=p[0]-mapDrag.p[0],dy=p[1]-mapDrag.p[1];
  if(Math.abs(dx)+Math.abs(dy)>6)mapDrag.moved=true;
  mapPan.x=mapDrag.pan.x+dx;mapPan.y=mapDrag.pan.y+dy;
 });
-cv.addEventListener('pointerup',function(e){
- if(mapDrag&&!mapDrag.moved){
-  var p=cvPos(e),best=null,bd=1e9;
-  CITYDATA.forEach(function(c){
-   var q=iso(c.cx,c.cy);var d=(q[0]-p[0])*(q[0]-p[0])+(q[1]-p[1])*(q[1]-p[1]);
-   if(d<bd){bd=d;best=c;}
-  });
-  if(best&&bd<5200){mapFocus=best.name;setInfo(best.name);
-   mapPan.x+=(260-iso(best.cx,best.cy)[0])*0.35;
-   mapPan.y+=(190-iso(best.cx,best.cy)[1])*0.35;}
+function endPointer(e){
+ var wasDrag=mapDrag;
+ delete mapPointers[e.pointerId];
+ if(Object.keys(mapPointers).length===0){
+  if(wasDrag&&wasDrag.p&&!wasDrag.moved){
+   var p=cvPos(e),best=null,bd=1e9;
+   CITYDATA.forEach(function(c){
+    var q=isoP(c.cx,c.cy);var d=(q[0]-p[0])*(q[0]-p[0])+(q[1]-p[1])*(q[1]-p[1]);
+    if(d<bd){bd=d;best=c;}
+   });
+   if(best&&bd<9000){
+    mapFocus=best.name;setInfo(best.name);
+    var q2=isoP(best.cx,best.cy);
+    mapTarget={x:mapPan.x+(MAPW/2-q2[0])*0.55,y:mapPan.y+(MAPH/2-40-q2[1])*0.55,
+     z:Math.max(mapZoom,1.35)};
+   }
+  }
+  mapDrag=null;
  }
- mapDrag=null;
+}
+cv.addEventListener('pointerup',endPointer);
+cv.addEventListener('pointercancel',endPointer);
+cv.addEventListener('wheel',function(e){
+ e.preventDefault();
+ mapZoom=Math.max(0.65,Math.min(2.6,mapZoom*(e.deltaY<0?1.12:0.89)));
+ mapTarget=null;
+},{passive:false});
+$('mapLayerBtn').addEventListener('click',function(){
+ mapLayer=mapLayer==='gdp'?'petition':(mapLayer==='petition'?'eco':'gdp');
+ this.textContent='图层·'+(mapLayer==='gdp'?'经济':(mapLayer==='petition'?'信访':'环保'));
 });
-$('mapVisit').addEventListener('click',function(){cancelAnimationFrame(mapAnim);panelVisit();});
+$('mapDayBtn').addEventListener('click',function(){
+ mapDay=mapDay==='day'?'dusk':(mapDay==='dusk'?'night':'day');
+ this.textContent=mapDay==='day'?'☀️ 白天':(mapDay==='dusk'?'🌇 黄昏':'🌙 夜晚');
+});
+$('mapResetBtn').addEventListener('click',function(){
+ mapTarget={x:0,y:0,z:1};mapFocus=cur;setInfo(cur);
+});
+$('mapVisit').addEventListener('click',function(){cancelAnimationFrame(mapAnim);mapAnim=null;panelVisit();});
 $('map2d').addEventListener('click',function(){
- cancelAnimationFrame(mapAnim);
+ cancelAnimationFrame(mapAnim);mapAnim=null;
  showSheet('<div class="kicker">江州省地图</div><h2>🗂️ 行政区划图</h2>'+
   '<div class="mapbox">'+mapSVG(cur,true)+'</div>'+
   '<div class="cityinfo" id="cityInfo"><b>'+cur+'</b><br>'+cityBrief(cur)+'</div>'+panelClose());
@@ -2864,11 +3278,12 @@ if(S.wxUrgent===undefined)S.wxUrgent=null;
 if(S.budgetDue===undefined)S.budgetDue=false;
 if(!S.committee)S.committee=null;
 }
-function pushWx(who,msg){
+function pushWx(who,msg,conv){
 ensureV5();
+var c=conv||(who==='spouse'?'family':(who==='discipline'?'discipline':'work'));
+if(typeof wxPushMsg==='function')wxPushMsg(c,who,msg);
 S.wxFeed.unshift({who:who,msg:msg,t:curYear()+'年'+curMonth()+'月'});
 if(S.wxFeed.length>24)S.wxFeed.length=24;
-S.wxBadge=(S.wxBadge||0)+1;
 }
 function projPromoBonus(){
 ensureV5();
@@ -3373,63 +3788,213 @@ drawCommittee();
 function panelCommittee(){
 showCommittee(pick(['重大项目上马','人事调整方案','财政预算安排','土地出让计划','招商优惠政策','民生工程排序']),null,ri(4,12));
 }
-// ---------- 工作群深化（覆盖 v4 panelWechat） ----------
+// ---------- 微信会话拆分 v8（工作群/家庭群/领导私聊/老同学/纪委提醒） ----------
+var WXCONVS=[
+{id:'work',name:'工作推进群',icon:'💼',color:'#1d6fb8',sub:'领导与同事 · 工作消息'},
+{id:'family',name:'相亲相爱一家人',icon:'🏠',color:'#b0526b',sub:'配偶 · 孩子 · 父母'},
+{id:'leader',name:'赵国梁',icon:'🧑‍💼',color:'#1d3a5f',sub:'直属领导 · 私聊'},
+{id:'classmate',name:'老同学陈小军',icon:'🎓',color:'#2e8b6e',sub:'大学室友 · 私聊'},
+{id:'discipline',name:'江州纪委监委',icon:'🛡️',color:'#333f4e',sub:'廉政提醒 · 公众号'}
+];
+var WXSCENE_CONV={leader:'leader',org:'work',rival:'work',spouse:'family',elder:'leader',discipline:'discipline'};
+var WXEXTRA=[
+{conv:'family',who:'spouse',msg:'周末孩子家长会，你能去吗？老师点名想见见你。',opts:[
+ ['回：我去，提前把工作排开',{rS:5,happy:4,child:3},'孩子高兴得蹦起来。'],
+ ['回：你先去，我尽量赶到',{rS:1,happy:1},'配偶回：好吧。'],
+ ['回：工作忙，你去吧',{rS:-4,happy:-3,child:-2},'孩子有点失落。']]},
+{conv:'family',who:'spouse',msg:'爸妈说想来城里住几天，看看孩子。',opts:[
+ ['回：好啊，我去接他们',{rS:4,happy:5},'一家人热热闹闹。'],
+ ['回：住酒店吧，家里挤',{rS:-2,happy:-1,money:-0.3},'爸妈有点见外。'],
+ ['回：等忙完这阵再说',{rS:-3,happy:-2},'电话那头沉默了。']]},
+{conv:'classmate',who:'classmate',msg:'老同学，听说你现在混得不错啊！周末同学聚会，来不来？',opts:[
+ ['回：去！好久没聚了',{net:3,happy:3},'老同学情谊还在。'],
+ ['回：看工作安排，尽量到',{net:1},'对方回：等你消息。'],
+ ['回：忙，就不去了',{net:-2},'群里安静了。']]},
+{conv:'classmate',who:'classmate',msg:'兄弟，我公司想投个标，你那边能不能帮忙说句话？',opts:[
+ ['回：按规矩走流程，我帮你问政策',{clean:3,net:1},'老同学表示理解。'],
+ ['回：这事我不方便插手',{clean:2,net:-2},'对方回了个「哦」。'],
+ ['回：行，我打个招呼',{net:3,babi:5,clean:-3},'人情欠下了，把柄也留下了。']]},
+{conv:'discipline',who:'discipline',msg:'【廉政提醒】严禁违规收送名贵特产和礼品礼金，严禁违规吃喝。',opts:[
+ ['回复：收到，坚决执行',{rJ:4,clean:2},'廉政意识在线。'],
+ ['转发到工作群并强调',{rJ:5,loyal:2},'传导到位。'],
+ ['只看不回',{rJ:-1},'无事发生。']]}
+];
+function wxConvDef(id){for(var i=0;i<WXCONVS.length;i++)if(WXCONVS[i].id===id)return WXCONVS[i];return WXCONVS[0];}
+function wxTimeLabel(turn){
+ var y=2026+Math.floor((turn-1)/12),m=((turn-1)%12)+1;
+ return y+'年'+m+'月';
+}
+function ensureWx(){
+ ensureV5();
+ if(!S.wxConvs){
+  S.wxConvs={};
+  WXCONVS.forEach(function(c){S.wxConvs[c.id]={msgs:[],unread:0};});
+  // 迁移旧 wxFeed（新→旧存储）到工作群，恢复时间正序
+  var feed=(S.wxFeed||[]).slice().reverse();
+  feed.forEach(function(f){
+   S.wxConvs.work.msgs.push({who:f.who,msg:f.msg,t:f.t||wxTimeLabel(S.turn),turn:S.turn});
+  });
+  // 各会话种子消息
+  S.wxConvs.family.msgs.push({who:'spouse',msg:'路上注意安全，到了报个平安。',t:wxTimeLabel(S.turn),turn:S.turn});
+  S.wxConvs.leader.msgs.push({who:'leader',msg:'最近状态不错，继续保持，有困难直接跟我说。',t:wxTimeLabel(S.turn),turn:S.turn});
+  S.wxConvs.classmate.msgs.push({who:'classmate',msg:'老同学，好久不见！有空聚聚。',t:wxTimeLabel(S.turn),turn:S.turn});
+  S.wxConvs.discipline.msgs.push({who:'discipline',msg:'【廉政提醒】请广大党员干部严守纪律规矩，筑牢廉洁防线。',t:wxTimeLabel(S.turn),turn:S.turn});
+  if(!S.wxConvs.work.msgs.length)
+   S.wxConvs.work.msgs.push({who:'org',msg:'各位同志，本月重点工作已下发，请抓好落实。',t:wxTimeLabel(S.turn),turn:S.turn});
+  S.wxBadge=0;
+ }
+ if(S.wxSceneTurn==null)S.wxSceneTurn=0;
+ wxSyncBadge();
+}
+function wxSyncBadge(){
+ if(!S||!S.wxConvs)return;
+ var n=0;
+ WXCONVS.forEach(function(c){n+=S.wxConvs[c.id].unread||0;});
+ S.wxBadge=n;
+}
+function wxPushMsg(conv,who,msg){
+ if(!S)return;
+ ensureWx();
+ var box=S.wxConvs[conv]||S.wxConvs.work;
+ box.msgs.push({who:who,msg:msg,t:wxTimeLabel(S.turn),turn:S.turn});
+ if(box.msgs.length>60)box.msgs.splice(0,box.msgs.length-60);
+ box.unread=(box.unread||0)+1;
+ wxSyncBadge();
+}
+function wxWhoInfo(who){
+ if(who==='classmate')return {name:'陈小军',title:'老同学',color:'#2e8b6e'};
+ if(who==='me')return {name:S.name,title:'我',color:'#07c160'};
+ return PEOPLE[who]||PEOPLE.leader;
+}
+function wxAvatar(who,size){
+ if(who==='classmate'||who==='me'){
+  var info=wxWhoInfo(who);
+  return '<span class="avwrap" style="width:'+size+'px;height:'+size+'px;background:'+info.color+
+   ';font-size:'+Math.round(size*0.42)+'px">'+esc(info.name.charAt(0))+'</span>';
+ }
+ return avatarHTML(who,size);
+}
+function wxEnsureScene(){
+ ensureWx();
+ if(S.wxSceneTurn===S.turn&&S.wxScene)return S.wxScene;
+ var useExtra=Math.random()<0.4;
+ var scene,conv;
+ if(useExtra){
+  scene=pick(WXEXTRA);conv=scene.conv;
+ }else{
+  scene=pick(WXSCENES);conv=WXSCENE_CONV[scene.who]||'work';
+ }
+ S.wxScene={conv:conv,who:scene.who,msg:scene.msg,opts:scene.opts,answered:false};
+ S.wxSceneTurn=S.turn;
+ wxPushMsg(conv,scene.who,scene.msg);
+ save();
+ return S.wxScene;
+}
 function panelWechat(){
-ensureV5();
-var scene=pick(WXSCENES);
-var pp=PEOPLE[scene.who];
-S.wxBadge=0;save();
-var feed=S.wxFeed.slice(0,6).map(function(f){
- var fp=PEOPLE[f.who]||PEOPLE.leader;
- return '<div class="wxmsg">'+avatarHTML(f.who,36)+'<div><div class="wxname">'+fp.name+' · '+f.t+'</div>'+
-  '<div class="wxbubble">'+esc(f.msg.replace('@你','@'+S.name))+'</div></div></div>';
-}).join('');
-var urgent=S.wxUrgent&&!S.wxUrgent.done?
- '<div class="wxmsg">'+avatarHTML('leader',38)+'<div><div class="wxname">'+PEOPLE.leader.name+' · 催办</div>'+
- '<div class="wxbubble">'+esc(S.wxUrgent.msg.replace('@你','@'+S.name))+'</div></div></div>'+
- '<div class="opts" style="margin-top:6px"><button class="opt" id="wxUrgentReply">⚡ 立即回复汇报<small>领导好感↑ 执行力↑</small></button></div>':'';
-showSheet('<div class="kicker">微信</div><h2>💬 工作推进群</h2>'+
- '<div class="wx"><div class="wxhead">'+curYear()+'年'+curMonth()+'月 · 群成员 '+ri(28,96)+' 人</div>'+urgent+feed+
- '<div class="wxmsg">'+avatarHTML(scene.who,38)+'<div><div class="wxname">'+pp.name+' · '+pp.title+'</div>'+
- '<div class="wxbubble">'+esc(scene.msg.replace('@你','@'+S.name))+'</div></div></div></div>'+
- '<p style="margin-top:10px;font-size:12.5px;color:#8a7a55">你怎么回复？红包互动也在下面（不耗行动）。</p>'+
- '<div class="opts">'+scene.opts.map(function(o,i){
-  return '<button class="opt" data-wx="'+i+'">'+o[0]+'</button>';}).join('')+
- '<button class="opt" id="wxRedGrab">🧧 抢群红包<small>手气红包，金额随机</small></button>'+
- '<button class="opt" id="wxRedSend">🧧 发个大红包活跃气氛（2万元）<small>人脉↑，但大额红包埋把柄</small></button>'+
- '</div>'+panelClose());
-bindClose();
-var ur=$('wxUrgentReply');
-if(ur)ur.addEventListener('click',function(){
- S.wxUrgent.done=true;var who=S.wxUrgent.who;S.wxUrgent=null;
- var s=applyDelta({rL:4,exe:2});
- log('📱 秒回领导催办并汇报进展，领导回了个大拇指。'+(s?'（'+s+'）':''),'good');
- hideSheet();afterChange();toast('⚡ 已回复催办');
-});
-Array.prototype.forEach.call(document.querySelectorAll('[data-wx]'),function(btn){
- btn.addEventListener('click',function(){
-  var o=scene.opts[+btn.getAttribute('data-wx')];
-  var sum=applyDelta(o[1]);
-  log('💬 微信回复：'+o[2]+(sum?'（'+sum+'）':''),'good');
-  hideSheet();afterChange();toast('💬 '+o[2]);
+ ensureWx();
+ var scene=wxEnsureScene();
+ var rows=WXCONVS.map(function(c){
+  var box=S.wxConvs[c.id];
+  var last=box.msgs[box.msgs.length-1];
+  var prev=last?((last.who==='me'?'我：':wxWhoInfo(last.who).name+'：')+last.msg.replace('@你','@'+S.name)):'暂无消息';
+  var nm=c.id==='leader'?PEOPLE.leader.name:c.name;
+  return '<button class="wxrow" data-conv="'+c.id+'">'+
+   '<span class="wic" style="background:'+c.color+'">'+c.icon+'</span>'+
+   (box.unread?'<span class="wbdg">'+box.unread+'</span>':'')+
+   '<span class="wmain"><span class="wname">'+esc(nm)+'<span class="wtime">'+(last?esc(last.t):'')+'</span></span>'+
+   '<span class="wprev">'+esc(prev)+'</span></span></button>';
+ }).join('');
+ showSheet('<div class="kicker">微信</div><h2>💬 消息</h2>'+
+  '<p style="font-size:13px;color:#8a7a55">工作归工作，家庭归家庭——家属不会出现在工作群里。</p>'+
+  '<div class="wxlist">'+rows+'</div>'+panelClose());
+ bindClose();
+ Array.prototype.forEach.call(document.querySelectorAll('[data-conv]'),function(btn){
+  btn.addEventListener('click',function(){panelWxConv(btn.getAttribute('data-conv'));});
  });
-});
-$('wxRedGrab').addEventListener('click',function(){
- var amt=Math.round((0.01+Math.random()*0.6)*100)/100;
- var big=Math.random()<0.12;
- if(big){amt=ri(2,6);var s1=applyDelta({money:amt,babi:ri(3,6)});
-  log('🧧 抢到企业老板的大红包 '+amt+' 万元，群里都看见了……'+(s1?'（'+s1+'）':''),'bad');
-  hideSheet();afterChange();toast('🧧 大红包 '+amt+' 万，有点烫手');return;}
- var s2=applyDelta({money:amt,happy:1});
- log('🧧 抢到红包 '+amt+' 万元，手气不错。'+(s2?'（'+s2+'）':''),'good');
- hideSheet();afterChange();toast('🧧 抢到 '+amt+' 万元');
-});
-$('wxRedSend').addEventListener('click',function(){
- if(S.money<2){toast('资金不够发大红包');return;}
- var s=applyDelta({money:-2,net:4,babi:ri(2,4),rR:2});
- log('🧧 你在群里发了个大红包，群里瞬间沸腾，纪委的同志也在群里。'+(s?'（'+s+'）':''),'gold');
- hideSheet();afterChange();toast('🧧 红包已发，群里沸腾');
-});
+}
+function panelWxConv(convId){
+ ensureWx();
+ var scene=wxEnsureScene();
+ var def=wxConvDef(convId);
+ var box=S.wxConvs[convId];
+ box.unread=0;wxSyncBadge();save();
+ var msgs=box.msgs.slice().sort(function(a,b){return (a.turn||0)-(b.turn||0);});
+ var html=msgs.map(function(m){
+  var info=wxWhoInfo(m.who);
+  var me=m.who==='me';
+  return '<div class="wxmsg'+(me?' me':'')+'">'+wxAvatar(m.who,38)+
+   '<div><div class="wxname">'+esc(info.name)+(me?'':' · '+esc(info.title))+' · '+esc(m.t||'')+'</div>'+
+   '<div class="wxbubble">'+esc(String(m.msg).replace('@你','@'+S.name))+'</div></div></div>';
+ }).join('');
+ var extra='';
+ if(convId==='work'&&S.wxUrgent&&!S.wxUrgent.done){
+  extra+='<div class="opts" style="margin-top:8px"><button class="opt" id="wxUrgentReply">⚡ 立即回复领导催办<small>领导好感↑ 执行力↑</small></button></div>';
+ }
+ if(scene&&scene.conv===convId&&!scene.answered){
+  extra+='<p style="margin-top:12px;font-size:12.5px;color:#8a7a55">你怎么回复？（不耗行动）</p><div class="opts">'+
+   scene.opts.map(function(o,i){return '<button class="opt" data-wx="'+i+'">'+esc(o[0])+'</button>';}).join('')+'</div>';
+ }
+ if(convId==='work'){
+  extra+='<div class="opts"><button class="opt" id="wxRedGrab">🧧 抢工作群红包<small>手气红包，金额随机</small></button>'+
+   '<button class="opt" id="wxRedSend">🧧 发个大红包活跃气氛（2万元）<small>人脉↑，但大额红包埋把柄</small></button></div>';
+ }
+ if(convId==='family'){
+  extra+='<div class="opts"><button class="opt" id="wxFamRed">🧧 给家人发个红包（0.2万元）<small>家庭幸福↑ 配偶感情↑</small></button></div>';
+ }
+ var title=convId==='leader'?PEOPLE.leader.name:def.name;
+ showSheet('<button class="wxback" id="wxBack">‹ 消息</button>'+
+  '<div class="kicker" style="margin-top:6px">微信 · '+esc(def.sub)+'</div><h2>'+def.icon+' '+esc(title)+'</h2>'+
+  '<div class="wxchat" id="wxChat">'+html+'</div>'+extra+panelClose());
+ bindClose();
+ var chat=$('wxChat');
+ if(chat)chat.scrollTop=chat.scrollHeight;
+ var sheet=$('sheet');
+ if(sheet)sheet.scrollTop=sheet.scrollHeight;
+ $('wxBack').addEventListener('click',function(){panelWechat();});
+ var ur=$('wxUrgentReply');
+ if(ur)ur.addEventListener('click',function(){
+  S.wxUrgent.done=true;S.wxUrgent=null;
+  box.msgs.push({who:'me',msg:'收到，马上汇报进展。',t:wxTimeLabel(S.turn),turn:S.turn});
+  var s=applyDelta({rL:4,exe:2});
+  log('📱 秒回领导催办并汇报进展，领导回了个大拇指。'+(s?'（'+s+'）':''),'good');
+  save();render();toast('⚡ 已回复催办');panelWxConv(convId);
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('[data-wx]'),function(btn){
+  btn.addEventListener('click',function(){
+   var o=scene.opts[+btn.getAttribute('data-wx')];
+   scene.answered=true;
+   box.msgs.push({who:'me',msg:o[0].replace(/^回：/,''),t:wxTimeLabel(S.turn),turn:S.turn});
+   var sum=applyDelta(o[1]);
+   log('💬 微信回复（'+def.name+'）：'+o[2]+(sum?'（'+sum+'）':''),'good');
+   save();render();toast('💬 '+o[2]);panelWxConv(convId);
+  });
+ });
+ var grab=$('wxRedGrab');
+ if(grab)grab.addEventListener('click',function(){
+  var amt=Math.round((0.01+Math.random()*0.6)*100)/100;
+  var big=Math.random()<0.12;
+  if(big){amt=ri(2,6);var s1=applyDelta({money:amt,babi:ri(3,6)});
+   log('🧧 抢到企业老板的大红包 '+amt+' 万元，群里都看见了……'+(s1?'（'+s1+'）':''),'bad');
+   save();render();toast('🧧 大红包 '+amt+' 万，有点烫手');panelWxConv(convId);return;}
+  var s2=applyDelta({money:amt,happy:1});
+  log('🧧 抢到红包 '+amt+' 万元，手气不错。'+(s2?'（'+s2+'）':''),'good');
+  save();render();toast('🧧 抢到 '+amt+' 万元');panelWxConv(convId);
+ });
+ var send=$('wxRedSend');
+ if(send)send.addEventListener('click',function(){
+  if(S.money<2){toast('资金不够发大红包');return;}
+  var s=applyDelta({money:-2,net:4,babi:ri(2,4),rR:2});
+  log('🧧 你在工作群发了个大红包，群里瞬间沸腾，纪委的同志也在群里。'+(s?'（'+s+'）':''),'gold');
+  save();render();toast('🧧 红包已发，群里沸腾');panelWxConv(convId);
+ });
+ var fam=$('wxFamRed');
+ if(fam)fam.addEventListener('click',function(){
+  if(S.money<0.2){toast('资金不够');return;}
+  box.msgs.push({who:'me',msg:'🧧 红包：给家人的心意',t:wxTimeLabel(S.turn),turn:S.turn});
+  var s=applyDelta({money:-0.2,happy:4,rS:3});
+  log('🧧 你在家庭群发了个红包，家人很开心。'+(s?'（'+s+'）':''),'good');
+  save();render();toast('🧧 家人收到红包啦');panelWxConv(convId);
+ });
 }
 
 
@@ -5280,5 +5845,5 @@ else{showStart();}
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v7 listening on port ' + port);
+ console.log('qingyun modern career sim v8 listening on port ' + port);
 });
