@@ -24,6 +24,62 @@ app.post('/api/score', (req, res) => {
  if (scores.length > 100) scores.length = 100;
  res.json({ ok: true, rank: scores.indexOf(entry) + 1, scores: scores.slice(0, 10) });
 });
+
+// ===== v7 同服竞争赛季（自然月赛季，内存存储，重启清零）=====
+const seasonStore = {}; // seasonKey -> { name: entry }
+function seasonKeyOf(d) {
+ const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit' }).format(d);
+ return p.slice(0, 7); // YYYY-MM
+}
+function seasonList(key) {
+ const m = seasonStore[key] || {};
+ return Object.values(m).sort((a, b) => b.score - a.score).slice(0, 20);
+}
+app.get('/api/season', (req, res) => {
+ const now = new Date();
+ const key = seasonKeyOf(now);
+ const prev = seasonKeyOf(new Date(now.getTime() - 32 * 864e5));
+ const prevList = seasonList(prev);
+ const bj = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
+ const end = new Date(bj.getFullYear(), bj.getMonth() + 1, 1);
+ res.json({
+   season: key,
+   endsInDays: Math.max(0, Math.ceil((end - bj) / 864e5)),
+   list: seasonList(key),
+   championPrev: prevList.length ? prevList[0] : null,
+   note: '赛季榜为服务端内存存储，服务重启后清零'
+ });
+});
+app.post('/api/season', (req, res) => {
+ const b = req.body || {};
+ const name = String(b.name || '无名玩家').replace(/[<>&"']/g, '').trim().slice(0, 12) || '无名玩家';
+ const score = Math.floor(Number(b.score));
+ if (!Number.isFinite(score) || score < 0 || score > 10000000) {
+   return res.status(400).json({ ok: false, error: 'bad score' });
+ }
+ const rank = Math.max(0, Math.min(10, Math.floor(Number(b.rank) || 0)));
+ const turn = Math.max(0, Math.min(100000, Math.floor(Number(b.turn) || 0)));
+ const ending = String(b.ending || '').replace(/[<>&"']/g, '').trim().slice(0, 24);
+ const key = seasonKeyOf(new Date());
+ if (!seasonStore[key]) seasonStore[key] = {};
+ const old = seasonStore[key][name];
+ // 防刷：同名只保留最高分，低分上报不覆盖
+ if (!old || score >= old.score) {
+   seasonStore[key][name] = { name, score, rank, turn, ending, at: Date.now() };
+ }
+ const names = Object.keys(seasonStore[key]);
+ if (names.length > 500) { // 防灌水：只留前 500 名
+   const keep = seasonList(key).concat(
+     Object.values(seasonStore[key]).sort((a, c) => c.score - a.score).slice(20, 500));
+   seasonStore[key] = {};
+   keep.forEach(e => { seasonStore[key][e.name] = e; });
+ }
+ const list = seasonList(key);
+ const mine = seasonStore[key][name];
+ const full = Object.values(seasonStore[key]).sort((a, c) => c.score - a.score);
+ res.json({ ok: true, season: key, rank: full.indexOf(mine) + 1, best: mine.score, list });
+});
+
 app.get('/api/health', (req, res) => {
  res.json({ ok: true, uptime: process.uptime(), time: new Date().toISOString() });
 });
@@ -252,6 +308,26 @@ img{max-width:100%}
 .achdesc{font-size:11px;color:#8a7a55;line-height:1.45;margin-top:2px}
 .achdate{font-size:10.5px;color:#b97a10;margin-top:3px;font-weight:700}
 @media (max-width:400px){.achgrid{grid-template-columns:repeat(2,1fr)}.dock .ic{width:36px;height:36px;font-size:19px}.dock .lb{font-size:9.5px}}
+
+/* ===== v7 赛季/饭局/抢险/直播/暗访/深夜电话/战报 ===== */
+.seasonrow{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px dashed #e3d5ae;font-size:14px}
+.seasonrow.me{background:#fdf0c4;border-radius:8px;font-weight:800;padding-left:8px;padding-right:8px}
+.seatwrap{text-align:center;margin:8px 0}
+.livebox{background:linear-gradient(160deg,#2b1055,#7597de);border-radius:16px;color:#fff;padding:14px;position:relative;overflow:hidden}
+.livebox .livebadge{background:#e02b20;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:800}
+.danmu{height:118px;overflow:hidden;position:relative;margin-top:10px;font-size:13px}
+.danmu div{position:absolute;white-space:nowrap;background:rgba(0,0,0,.35);border-radius:99px;padding:2px 12px;animation:dm 7s linear infinite}
+@keyframes dm{from{left:105%}to{left:-70%}}
+.callbox{background:linear-gradient(170deg,#1c2733,#0d141c);border-radius:20px;color:#fff;text-align:center;padding:26px 16px 20px}
+.callbox .cname{font-size:24px;font-weight:800;margin-top:12px;letter-spacing:2px}
+.callbox .csub{opacity:.75;font-size:13px;margin-top:4px}
+.callbtns{display:flex;justify-content:space-around;margin-top:24px}
+.callbtns button{border:none;width:66px;height:66px;border-radius:50%;font-size:27px;cursor:pointer;color:#fff}
+.rescuebar{height:16px;background:#e8dfc8;border-radius:99px;overflow:hidden;margin:6px 0}
+.rescuebar i{display:block;height:100%;background:linear-gradient(90deg,#e8a13a,#c0161d);transition:width .6s}
+.dangerpt{display:inline-block;background:#fdecea;border:1.5px solid #e8a09a;color:#8f1d22;border-radius:10px;padding:6px 10px;margin:3px;font-size:13px;font-weight:700;animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.45}}
+.reportimg{width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(60,45,20,.25)}
 </style>
 </head>
 <body>
@@ -272,6 +348,12 @@ img{max-width:100%}
      <button data-panel="opinion">📣 舆情</button>
      <button data-panel="patrol">🔍 巡视</button>
      <button data-panel="achieve">🎖️ 成就</button>
+     <button data-panel="season">🏟️ 赛季</button>
+     <button data-panel="banquet">🍶 饭局</button>
+     <button data-panel="rescue">🚨 抢险</button>
+     <button data-panel="live">📱 直播助农</button>
+     <button data-panel="undercover">🕵️ 暗访</button>
+     <button data-panel="report">🖼️ 战报</button>
    </div>
  </div>
  <div class="profile">
@@ -536,8 +618,8 @@ S.log.unshift({t:curYear()+'年'+curMonth()+'月',m:msg,c:cls||''});
 if(S.log.length>70)S.log.length=70;
 }
 function history(msg){S.history.push({y:curYear(),m:msg});}
-function save(){try{localStorage.setItem('qingyun-save-v6',JSON.stringify(S));}catch(e){}}
-function load(){try{var s=localStorage.getItem('qingyun-save-v6')||localStorage.getItem('qingyun-save-v5');return s?JSON.parse(s):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem('qingyun-save-v7',JSON.stringify(S));}catch(e){}}
+function load(){try{var s=localStorage.getItem('qingyun-save-v7')||localStorage.getItem('qingyun-save-v6')||localStorage.getItem('qingyun-save-v5');return s?JSON.parse(s):null;}catch(e){return null;}}
 
 var ACTIONS=[
 {id:'material',i:'📝',n:'写材料搞业务',d:'能力↑ 经验↑，领导看在眼里',
@@ -2017,6 +2099,12 @@ btn.addEventListener('click',function(){
  else if(p==='opinion')panelOpinion();
  else if(p==='patrol')panelPatrol();
  else if(p==='achieve')panelAchieve();
+ else if(p==='season')panelSeason();
+ else if(p==='banquet')panelBanquet();
+ else if(p==='rescue')panelRescue();
+ else if(p==='live')panelLive();
+ else if(p==='undercover')panelUndercover();
+ else if(p==='report')panelReport();
  else if(S.over)toast('仕途已落幕');
  else if(p==='money')panelMoney();
  else if(p==='life')panelLife();
@@ -2028,7 +2116,7 @@ if(busy)return;
 showSheet('<div class="kicker">确认</div><h2>重新开始？</h2><p>当前仕途进度将被清除，从科员重新来过。</p>'+
  '<div class="opts"><button class="opt primary" id="cfRestart">确认重开</button>'+
  '<button class="opt" id="cfCancel" style="text-align:center">继续当前仕途</button></div>');
-$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
+$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v7');localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
 $('cfCancel').addEventListener('click',hideSheet);
 });
 $('resignBtn').addEventListener('click',function(){
@@ -4327,8 +4415,862 @@ endGame=function(cause,extra){
  checkAchievements();
 };
 
+
+// ===== v7: 同服赛季 / 二周目继承 / 战报 / 饭局 / 抢险 / 直播助农 / 暗访 / 深夜电话 =====
+var RIVAL_NAMES=[['孙浩然','同事对手'],['吴启明','选调生同期'],['郑雅琴','组织部新星'],['何建军','基层实干派'],['罗子豪','背景深厚派']];
+function ensureV7(){
+if(!S)return;
+if(!S.rivals){
+ S.rivals=RIVAL_NAMES.map(function(r,i){
+  return {name:r[0],tag:r[1],score:ri(500,1500)+i*ri(0,300),pace:ri(55,115),rank:0,fac:pick(['sec','gov','local','air'])};
+ });
+}
+if(!S.season7)S.season7={reported:-1,reportedTurn:0,firstViceDept:null};
+if(S.gen==null)S.gen=1;
+if(!S.chronicle)S.chronicle=[];
+if(S.banquetN==null)S.banquetN=0;
+if(S.liveN==null)S.liveN=0;
+if(S.underN==null)S.underN=0;
+if(S.nightN==null)S.nightN=0;
+if(S.rescue===undefined)S.rescue=null;
+if(S.nightPending===undefined)S.nightPending=null;
+if(S.rescueDone==null)S.rescueDone=0;
+}
+function rivalRank(r){return clamp(Math.floor(r.score/1500),0,10);}
+function mySeasonScore(){return finalScore();}
+function reportSeason(force){
+if(!S)return;
+ensureV7();
+var sc=mySeasonScore();
+if(!force&&sc<=S.season7.reported&&S.turn===S.season7.reportedTurn)return;
+S.season7.reported=Math.max(S.season7.reported,sc);
+S.season7.reportedTurn=S.turn;
+fetch('/api/season',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({name:S.name,score:sc,rank:S.rank,turn:S.turn,
+  ending:S.over?endingOf(S.cause).t:''})}).catch(function(){});
+}
+function seasonDaysLeft(){
+var now=new Date();
+var bj=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Shanghai'}));
+var end=new Date(bj.getFullYear(),bj.getMonth()+1,1);
+return Math.max(0,Math.ceil((end-bj)/864e5));
+}
+function panelSeason(){
+ensureV7();
+reportSeason(true);
+var sc=mySeasonScore();
+var rivals=S.rivals.slice().sort(function(a,b){return b.score-a.score;});
+var rivalRows=rivals.map(function(r){
+ var rr=rivalRank(r);
+ return '<div class="seasonrow"><span>'+(rr>S.rank?'🔺':(rr<S.rank?'🔻':'▪️'))+' '+esc(r.name)+' <small style="color:#8a7a55">'+esc(r.tag)+'</small></span>'+
+  '<span>'+RANKS[rr]+' · '+Math.round(r.score)+' 分</span></div>';
+}).join('');
+var fd=S.season7.firstViceDept;
+showSheet('<div class="kicker">同服竞争 · 自然月赛季</div><h2>🏟️ 赛季冲榜</h2>'+
+ '<p>本赛季还剩 <b>'+seasonDaysLeft()+'</b> 天。你的当前仕途评分 <b>'+sc+' 分</b>（'+RANKS[S.rank]+' · 第 '+S.turn+' 回合），已自动上报赛季榜。同名只保留最高分，刷分无效；赛季榜为服务端内存存储，服务重启后清零。</p>'+
+ '<div class="delta"><b>🎯 冲榜里程碑</b><br>'+
+ (fd?('本局「先上副厅」已被 <b>'+esc(fd)+'</b> 拿下。'):'本局尚无人晋升副厅级（副市长），「先上副厅」里程碑虚位以待——影子对手们也在冲。')+
+ '<br>下一目标：'+(S.rank>=10?'守住省长宝座，冲赛季总冠军':('晋升'+RANKS[S.rank+1]+'，评分再涨约 1500 分'))+'</div>'+
+ '<h3 style="margin:12px 0 4px">👥 影子对手（与你同台竞争同一批岗位）</h3>'+rivalRows+
+ '<div class="seasonrow me"><span>⭐ '+esc(S.name)+'（你）</span><span>'+RANKS[S.rank]+' · '+sc+' 分</span></div>'+
+ '<h3 style="margin:14px 0 4px">🏆 本赛季全服榜单</h3>'+
+ '<div id="seasonList"><p style="color:#8a7a55">加载中…</p></div>'+
+ '<div class="opts"><button class="opt" id="seasonRefresh" style="text-align:center">🔄 刷新榜单</button></div>'+
+ panelClose());
+bindClose();
+function loadList(){
+ fetch('/api/season').then(function(r){return r.json();}).then(function(d){
+  var el=$('seasonList');if(!el)return;
+  var list=d.list||[];
+  var html='';
+  if(d.championPrev)html+='<p style="font-size:13px;color:#8a6d1f">👑 上赛季冠军：<b>'+esc(d.championPrev.name)+'</b>（'+d.championPrev.score+' 分）</p>';
+  if(!list.length){el.innerHTML=html+'<p style="color:#8a7a55">本赛季还没有人上榜，你的成绩马上就来。</p>';return;}
+  var myIx=-1;
+  list.forEach(function(e,i){if(e.name===S.name)myIx=i;});
+  html+=list.map(function(e,i){
+   var medals=['🥇','🥈','🥉'];
+   return '<div class="seasonrow'+(e.name===S.name?' me':'')+'"><span>'+(medals[i]||(i+1)+'.')+' '+esc(e.name)+
+    ' <small style="color:#8a7a55">'+RANKS[clamp(e.rank||0,0,10)]+(e.ending?' · '+esc(e.ending):'')+'</small></span><b>'+e.score+' 分</b></div>';
+  }).join('');
+  if(myIx>0)html+='<p style="font-size:13px;margin-top:8px">你排第 <b>'+(myIx+1)+'</b> 名，距上一名 <b>'+esc(list[myIx-1].name)+'</b> 还差 <b>'+(list[myIx-1].score-list[myIx].score)+'</b> 分。</p>';
+  else if(myIx===0)html+='<p style="font-size:13px;margin-top:8px">👑 你暂居本赛季榜首，守住！</p>';
+  else html+='<p style="font-size:13px;margin-top:8px">你尚未进入前 20，继续升官涨分。</p>';
+  el.innerHTML=html;
+ }).catch(function(){
+  var el=$('seasonList');if(el)el.innerHTML='<p style="color:#8a7a55">赛季榜暂时连不上，影子对手榜照常可看。</p>';
+ });
+}
+setTimeout(loadList,550);
+var rb=$('seasonRefresh');
+if(rb)rb.addEventListener('click',function(){reportSeason(true);loadList();toast('已上报最新评分并刷新');});
+}
+function v7Monthly(){
+ensureV7();
+if(S.over)return;
+// 影子对手推进
+S.rivals.forEach(function(r){
+ var before=rivalRank(r);
+ r.score+=r.pace*(0.65+Math.random()*0.75);
+ var after=rivalRank(r);
+ if(after>before){
+  log('👥 影子对手 '+r.name+' 晋升'+RANKS[after]+'，同台竞争压力+1。',after>S.rank?'bad':'');
+  if(after>=7&&!S.season7.firstViceDept){
+   S.season7.firstViceDept=r.name;
+   log('🏟️ 里程碑：'+r.name+' 率先晋升副厅级，拿下本局「先上副厅」。','bad');
+   pushWx('rival','不好意思，先走一步了。副厅的岗位，咱们下轮再争。');
+  }
+ }
+});
+if(S.rank>=7&&!S.season7.firstViceDept){
+ S.season7.firstViceDept=S.name;
+ log('🏟️ 里程碑：你率先晋升副厅级，拿下本局「先上副厅」！','gold');
+}
+reportSeason(false);
+// 抢险触发（季节+随机）
+if(!S.rescue&&S.rank>=2){
+ var m=curMonth(),p=0,kind=null;
+ if(m>=6&&m<=8){p=0.13;kind='flood';}
+ else if(m===12||m===1){p=0.06;kind='fire';}
+ else if(m>=3&&m<=5){p=0.05;kind='fire';}
+ if(Math.random()<0.018){p=1;kind='quake';}
+ if(kind&&Math.random()<p)startRescue(kind);
+}
+// 深夜电话排队（由 maybeEvent 弹出）
+if(!S.nightPending&&Math.random()<0.2){
+ S.nightPending=pick(NIGHT_CALLS).id;
+}
+}
+function v7RenderExtra(){
+if(!S)return;
+ensureV7();
+var mc=$('modeCard');if(!mc)return;
+var lines=[];
+if(S.rescue)lines.push('🚨 抢险进行中：'+S.rescue.title+'（险情 '+Math.round(S.rescue.sev)+'）<button class="chip" id="rescueGo" style="padding:4px 14px;font-size:12.5px">指挥调度 →</button>');
+if(S.nightPending)lines.push('📞 深夜来电未接：'+nightCallById(S.nightPending).who+'<button class="chip" id="nightGo" style="padding:4px 14px;font-size:12.5px">查看来电 →</button>');
+var ahead=S.rivals.filter(function(r){return rivalRank(r)>S.rank;}).length;
+if(ahead>=2)lines.push('🏟️ 已有 '+ahead+' 名影子对手职级超过你，赛季榜告急。');
+if(!lines.length)return;
+if(mc.style.display==='none'){mc.style.display='block';mc.innerHTML='<h2>📌 当前要务</h2>';}
+if(mc.innerHTML.indexOf('抢险进行中')<0&&mc.innerHTML.indexOf('深夜来电')<0&&mc.innerHTML.indexOf('影子对手职级')<0){
+ mc.innerHTML+='<div style="font-size:13.5px;line-height:2.1">'+lines.join('<br>')+'</div>';
+}
+var rg=$('rescueGo');if(rg)rg.addEventListener('click',function(){if(!busy)panelRescue();});
+var ng=$('nightGo');if(ng)ng.addEventListener('click',function(){if(!busy)showNightCall();});
+}
+
+// ---------- 战报分享 ----------
+function drawReportCard(cb){
+ensureV7();
+var c=document.createElement('canvas');c.width=750;c.height=1125;
+var x=c.getContext('2d');
+var g=x.createLinearGradient(0,0,0,1125);
+g.addColorStop(0,'#7d161c');g.addColorStop(0.32,'#a81e24');g.addColorStop(0.34,'#fffdf7');g.addColorStop(1,'#f3ead2');
+x.fillStyle=g;x.fillRect(0,0,750,1125);
+x.strokeStyle='#d9b45b';x.lineWidth=6;x.strokeRect(18,18,714,1089);
+x.fillStyle='#ffd9a8';x.textAlign='center';
+x.font='700 30px "PingFang SC","Microsoft YaHei",sans-serif';
+x.fillText('江 州 省 · 仕 途 战 报',375,72);
+x.fillStyle='#fff';x.font='800 64px "PingFang SC","Microsoft YaHei",sans-serif';
+x.fillText('青 云 之 路',375,150);
+x.font='700 27px "PingFang SC","Microsoft YaHei",sans-serif';x.fillStyle='#ffe9c4';
+x.fillText(S.over?endingOf(S.cause).t:('现任 · '+RANKS[S.rank]),375,205);
+function body(img){
+ // 立绘
+ x.save();
+ x.beginPath();x.arc(375,345,92,0,Math.PI*2);x.clip();
+ if(img){x.drawImage(img,283,253,184,184);}
+ else{x.fillStyle='#1d3a5f';x.fillRect(283,253,184,184);
+  x.fillStyle='#f5d98b';x.font='800 84px sans-serif';x.fillText(S.name.charAt(0),375,378);}
+ x.restore();
+ x.strokeStyle='#d9b45b';x.lineWidth=5;
+ x.beginPath();x.arc(375,345,92,0,Math.PI*2);x.stroke();
+ x.fillStyle='#26303a';x.font='800 46px "PingFang SC","Microsoft YaHei",sans-serif';
+ x.fillText(S.name,375,505);
+ x.font='700 28px "PingFang SC","Microsoft YaHei",sans-serif';x.fillStyle='#a81e24';
+ x.fillText(RANKS[S.rank]+'（'+GRADES[S.rank]+'）· '+esc(S.unit).slice(0,22),375,552);
+ x.fillStyle='#6b6252';x.font='400 25px "PingFang SC","Microsoft YaHei",sans-serif';
+ x.fillText(S.age+' 岁 · 仕途第 '+S.turn+' 回合 · 第 '+S.gen+' 代'+(S.traits&&S.traits.length?' · '+S.traits.map(function(id){var t=traitById(id);return t?t.n.replace(/^[^ ]+ /,''):'';}).join(' '):''),375,595);
+ x.fillStyle='#1d3a5f';x.font='800 58px sans-serif';
+ x.fillText(finalScore()+' 分',375,672);
+ // 属性条
+ var keys=[['cap','能力'],['exe','执行'],['exp','经验'],['grit','魄力'],['clean','廉洁'],['loyal','忠诚'],['amb','野心'],['health','健康']];
+ keys.forEach(function(k,i){
+  var col=i%4,row=Math.floor(i/4);
+  var bx=70+col*165,by=712+row*74;
+  x.fillStyle='#6b6252';x.font='700 22px sans-serif';x.textAlign='left';
+  x.fillText(k[1]+' '+Math.round(S.st[k[0]]),bx,by);
+  x.fillStyle='#e8dfc8';x.fillRect(bx,by+10,140,12);
+  x.fillStyle=k[0]==='clean'?'#2e8b6e':'#a81e24';
+  x.fillRect(bx,by+10,140*clamp(S.st[k[0]],0,100)/100,12);
+ });
+ x.textAlign='center';
+ // 任职年表
+ x.fillStyle='#7d161c';x.font='800 27px "PingFang SC","Microsoft YaHei",sans-serif';
+ x.fillText('— 任 职 年 表 —',375,902);
+ x.fillStyle='#4a4234';x.font='400 23px "PingFang SC","Microsoft YaHei",sans-serif';
+ var hist=S.history.slice(-4);
+ hist.forEach(function(h,i){
+  var t=h.y+'年 · '+h.m;if(t.length>30)t=t.slice(0,30)+'…';
+  x.fillText(t,375,942+i*34);
+ });
+ // 二维码占位 + 地址
+ var qx=596,qy=966,qs=104,cell=qs/12;
+ x.fillStyle='#fff';x.fillRect(qx-8,qy-8,qs+16,qs+16);
+ x.fillStyle='#26303a';
+ for(var i2=0;i2<12;i2++)for(var j2=0;j2<12;j2++){
+  var seed=Math.sin((i2*31+j2*17+7)*127.1)*43758.5453;
+  if(seed-Math.floor(seed)>0.52)x.fillRect(qx+i2*cell,qy+j2*cell,cell-1,cell-1);
+ }
+ x.fillRect(qx,qy,cell*3,cell*3);x.fillRect(qx+qs-cell*3,qy,cell*3,cell*3);x.fillRect(qx,qy+qs-cell*3,cell*3,cell*3);
+ x.fillStyle='#6b6252';x.font='400 21px sans-serif';x.textAlign='left';
+ x.fillText('扫码同台竞技（示意）',70,1006);
+ x.fillText('sxltx-container.go.altare.global',70,1042);
+ x.fillText('纯属虚构 · 江州省为虚构省份',70,1078);
+ cb(c.toDataURL('image/png'));
+}
+var img=new Image();
+img.crossOrigin='anonymous';
+img.onload=function(){body(img);};
+img.onerror=function(){body(null);};
+img.src=IMG+'hero.jpg';
+}
+function panelReport(){
+ensureV7();
+showSheet('<div class="kicker">战报分享</div><h2>🖼️ 仕途战报卡</h2>'+
+ '<p>正在绘制战报图（立绘、最高职务、任职年表、评分）…</p><div id="reportBox"></div>'+panelClose());
+bindClose();
+drawReportCard(function(url){
+ var box=$('reportBox');if(!box)return;
+ box.innerHTML='<img class="reportimg" src="'+url+'" alt="仕途战报">'+
+  '<div class="opts"><a class="opt primary" href="'+url+'" download="青云之路战报.png" '+
+  'style="display:block;text-align:center;text-decoration:none">⬇️ 下载战报图</a></div>'+
+  '<p style="font-size:12.5px;color:#8a7a55;text-align:center">手机上也可长按图片保存，发朋友圈晒仕途。</p>';
+});
+}
+
+// ---------- 二周目继承 ----------
+function inheritPreview(){
+ensureV7();
+return {
+ net:clamp(Math.round(35+S.net*0.4),0,95),
+ money:Math.max(15,Math.round(S.money*0.6*10)/10),
+ style:S.family6?Math.round(S.family6.style):60,
+ prestige:S.rank,
+ facMine:S.faction?S.faction.mine:null,
+ facFavor:S.faction?Math.round(S.faction.favor[S.faction.mine||'sec']):50
+};
+}
+function showInherit(){
+ensureV7();
+var p=inheritPreview();
+var facName=p.facMine?FACTIONS[p.facMine].n:'无派系';
+showSheet('<div class="kicker">二周目 · 家族传承</div><h2>👨‍👧 子女接棒</h2>'+
+ '<p>'+esc(S.name)+'的仕途落幕，但家族的故事还没结束。子女以<b>干部家庭</b>出身入职，继承上一代的积累：</p>'+
+ '<div class="factors">'+
+ '<div class="row"><span>🤝 人脉网络（继承 40%）</span><b class="plus">'+p.net+'</b></div>'+
+ '<div class="row"><span>💰 家产（继承 60%）</span><b class="plus">'+p.money+' 万</b></div>'+
+ '<div class="row"><span>🏮 家风</span><b class="plus">'+p.style+'</b></div>'+
+ '<div class="row"><span>♟️ 派系渊源</span><b class="plus">'+facName+'（好感 '+p.facFavor+'）</b></div>'+
+ '<div class="row"><span>🏛️ 家族声望（上一代最高 '+RANKS[S.rank]+'）</span><b class="plus">第 '+(S.gen+1)+' 代</b></div>'+
+ '<div class="row"><span>🎁 传承词条</span><b class="plus">背景深厚 · '+(p.style>=70?'清廉自守':'八面玲珑')+' · 基层历练</b></div>'+
+ '</div>'+
+ '<div class="field"><label>子女姓名</label><input id="childName" maxlength="8" value="'+esc(S.name.charAt(0))+'承志"></div>'+
+ '<div class="opts"><button class="opt primary" id="inheritGo">子女接棒，开启第 '+(S.gen+1)+' 代仕途 →</button>'+
+ '<button class="opt" id="inheritBack" style="text-align:center">再想想</button></div>');
+$('inheritBack').addEventListener('click',hideSheet);
+$('inheritGo').addEventListener('click',function(){
+ var nm=($('childName').value||'').trim()||(S.name.charAt(0)+'承志');
+ startChildGame(nm,p);
+});
+}
+function startChildGame(nm,p){
+var old=S;
+var talent=pick(TALENTS);
+var traits=['beijing2',p.style>=70?'qinglian2':'bamian2','jiceng'];
+S={name:nm,originName:'干部家庭',entryName:'选调生',talent:talent.id,
+ talentName:talent.n.replace(/^[^ ]+ /,''),
+ age:24,turn:1,acts:2,rank:0,monthsInRank:0,
+ unit:'江州省江州市青溪区委办公室',city:'江州市',flags:{},route:ROUTES.organ,routeName:'党委机关',
+ st:{cap:48,exe:45,exp:32,grit:42,clean:p.style>=70?86:78,loyal:58,amb:52,health:88},
+ net:p.net,money:p.money,babi:0,child:10,happy:68,degree:0,
+ finance:'none',lifeStyle:1,house:0,coolUntil:0,deferUntil:0,
+ rel:{rL:58,rO:52,rR:40,rS:70,rM:68,rJ:55},
+ fatigue:{},usedEv:{},fp:[],skelLast:{},memory:[],log:[],history:[],over:false,cause:null,
+ faction:null,secretary:null,secCands:null,team:null,unity:60,visits:{},wxBadge:2,lastPay:null,docs:[],
+ mode:'standard',traits:traits,script:null,challenge:null,
+ gen:old.gen+1,
+ chronicle:(old.chronicle||[]).concat([
+  '第'+old.gen+'代 '+old.name+'：最高任'+RANKS[old.rank]+'，结局「'+endingOf(old.cause).t+'」，评分 '+finalScoreOf(old)+' 分'])
+};
+ensureV4();ensureV6();ensureV7();
+if(p.facMine&&S.faction){
+ S.faction.mine=p.facMine;
+ S.faction.favor[p.facMine]=clamp(p.facFavor,0,100);
+}
+if(S.family6)S.family6.style=p.style;
+traits.forEach(function(id){var t=traitById(id);if(t&&t.init)applyDelta(t.init);});
+S.net=p.net;S.money=p.money; // 继承数值与清单明示一致
+history('第'+S.gen+'代接棒：'+nm+'以选调生身份入职，家族声望加持');
+log('👨‍👧 '+nm+' 接过上一代的接力棒。父亲/母亲最高任'+RANKS[old.rank]+'，老领导们都念旧情，人脉与家风一并继承。','gold');
+log('📜 家族大事记：'+S.chronicle.join('；'));
+hideSheet();save();render();
+toast('第 '+S.gen+' 代仕途开始！');
+}
+function finalScoreOf(o){
+var keep=S;S=o;var v=finalScore();S=keep;return v;
+}
+
+// ---------- 饭局座次敬酒 ----------
+function banquetSVG(){
+var seats=[['主宾\n赵国梁',200,52,'#a81e24'],['副宾\n周文斌',292,86,'#1d3a5f'],
+ ['企业家\n钱总',318,168,'#b97a10'],['同事\n孙浩然',262,232,'#7a4a21'],
+ ['秘书\n小陈',138,232,'#2e8b6e'],['下属\n小刘',82,168,'#5b93c4'],
+ ['陪客\n老吴',108,86,'#8a5a10']];
+var h='<svg viewBox="0 0 400 290" style="width:100%;height:auto" role="img" aria-label="饭局圆桌座次图">';
+h+='<circle cx="200" cy="150" r="86" fill="#f8ecd2" stroke="#c9a45c" stroke-width="4"/>';
+h+='<circle cx="200" cy="150" r="40" fill="#fffdf7" stroke="#e3d5ae" stroke-width="2"/>';
+h+='<text x="200" y="146" font-size="15" font-weight="800" fill="#7d161c" text-anchor="middle">江州大酒店</text>';
+h+='<text x="200" y="168" font-size="12" fill="#8a7a55" text-anchor="middle">牡丹厅 · 圆桌</text>';
+seats.forEach(function(s){
+ var lines=s[0].split('\n');
+ h+='<circle cx="'+s[1]+'" cy="'+s[2]+'" r="30" fill="'+s[3]+'"/>';
+ h+='<text x="'+s[1]+'" y="'+(s[2]-3)+'" font-size="12.5" font-weight="800" fill="#fff" text-anchor="middle">'+lines[0]+'</text>';
+ h+='<text x="'+s[1]+'" y="'+(s[2]+14)+'" font-size="11.5" fill="#ffe9c4" text-anchor="middle">'+lines[1]+'</text>';
+});
+h+='<circle cx="200" cy="248" r="30" fill="#fff" stroke="#a81e24" stroke-width="3" stroke-dasharray="5 4"/>';
+h+='<text x="200" y="245" font-size="12.5" font-weight="800" fill="#a81e24" text-anchor="middle">你的</text>';
+h+='<text x="200" y="260" font-size="11.5" fill="#a81e24" text-anchor="middle">位置？</text>';
+h+='</svg>';
+return h;
+}
+function panelBanquet(){
+ensureV7();
+if(S.over){toast('仕途已落幕');return;}
+if(!spendAct())return;
+S.banquetN++;
+var state={score:0,drunk:0};
+var jiu=S.talent==='jiu'||hasTrait('jiuliang');
+showSheet('<div class="kicker">饭局规矩 · 第 '+S.banquetN+' 局</div><h2>🍶 今晚这局，你坐哪？</h2>'+
+ '<div class="seatwrap">'+banquetSVG()+'</div>'+
+ '<p>主宾是直属领导赵国梁，副宾组织部长周文斌，企业家钱总做东想谈项目，同事孙浩然也在。座次就是政治——你选哪个位置？</p>'+
+ '<div class="opts">'+
+ '<button class="opt" data-seat="main">🪑 坐主陪位（正对主宾，负责全场节奏）</button>'+
+ '<button class="opt" data-seat="sub">🪑 坐副陪位（主宾左手边，贴身服务）</button>'+
+ '<button class="opt" data-seat="last">🪑 坐末座（靠门上菜位，低调倒酒）</button>'+
+ '<button class="opt" data-seat="boss">🪑 抢坐主宾旁边的高位（显眼）</button>'+
+ '</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-seat]'),function(b){
+ b.addEventListener('click',function(){
+  var seat=b.getAttribute('data-seat');
+  if(seat==='main'){state.score+=2;toast('主陪位：你负责控场，领导很放心');}
+  else if(seat==='sub'){state.score+=1;toast('副陪位：贴身服务领导，稳妥');}
+  else if(seat==='last'){state.score+=0;toast('末座：低调，但存在感也低');}
+  else{state.score-=2;toast('⚠️ 抢了高位，周文斌脸色不太好看');}
+  banquetToast(state,jiu);
+ });
+});
+}
+function banquetToast(state,jiu){
+showSheet('<div class="kicker">饭局规矩 · 敬酒顺序</div><h2>🍶 第一杯，先敬谁？</h2>'+
+ '<p>酒过一巡，轮到你敬酒了。顺序错了，整晚白忙。'+(jiu?'你酒量好，心里有底。':'你酒量一般，悠着点。')+'</p>'+
+ '<div class="opts">'+
+ '<button class="opt" data-t="leader">🥂 先敬主宾赵国梁，再敬周文斌</button>'+
+ '<button class="opt" data-t="boss">🥂 先敬做东的钱总（人家请客）</button>'+
+ '<button class="opt" data-t="rival">🥂 先敬孙浩然（同僚先干为敬）</button>'+
+ '<button class="opt" data-t="all">🥂 举杯敬全场，一杯全带过</button>'+
+ '</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-t]'),function(b){
+ b.addEventListener('click',function(){
+  var t=b.getAttribute('data-t');
+  if(t==='leader'){state.score+=2;state.drunk+=1;toast('规矩到位，赵国梁笑着干了');}
+  else if(t==='boss'){state.score-=1;state.drunk+=1;toast('⚠️ 先敬企业家，领导们笑容淡了');}
+  else if(t==='rival'){state.score-=2;state.drunk+=1;toast('⚠️ 越过领导先敬同僚，失礼了');}
+  else{state.score+=0;toast('全场一杯，省事但没重点');}
+  banquetFinale(state,jiu);
+ });
+});
+}
+function banquetFinale(state,jiu){
+showSheet('<div class="kicker">饭局规矩 · 收尾</div><h2>🍶 酒到酣处，钱总凑过来</h2>'+
+ '<p>钱总低声说：「领导，项目的事还得您多关照。今晚我买单，再给您备了点『土特产』放车里了。」赵国梁已经有点上头，还在举杯。</p>'+
+ '<div class="opts">'+
+ '<button class="opt" data-f="block">🛡️ 替领导挡酒，土特产坚决退回</button>'+
+ '<button class="opt" data-f="drink">🍶 自己干了这杯，陪领导尽兴，土特产不收</button>'+
+ '<button class="opt" data-f="take">🎁 笑纳土特产，项目的事好说</button>'+
+ '<button class="opt" data-f="leave">🚪 借口家里有事，提前离席</button>'+
+ '</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-f]'),function(b){
+ b.addEventListener('click',function(){
+  var f=b.getAttribute('data-f'),d,txt;
+  var drunkHurt=jiu?0:-3;
+  if(f==='block'){state.score+=2;d={rL:5,rO:3,net:4,clean:2,health:drunkHurt};
+   txt='你替领导挡下三杯，又当面退回土特产。赵国梁拍着你的肩：「懂规矩，守底线，好同志。」';}
+  else if(f==='drink'){state.score+=1;state.drunk+=2;d={rL:4,net:5,health:jiu?-1:-5};
+   txt='你陪领导喝到尽兴，土特产没收。领导记住了你的酒量和分寸。';}
+  else if(f==='take'){state.score-=1;d={net:6,money:3,babi:ri(5,8),clean:-4};
+   txt='土特产里是两瓶名酒和一张购物卡。钱总笑得意味深长——把柄就这么留下了。';}
+  else{d={rL:-2,net:-2,health:2,happy:3};
+   txt='你提前离席，领导有点扫兴，但胃和家人都得到了照顾。';}
+  if(state.score>=4){d.net=(d.net||0)+3;d.rL=(d.rL||0)+2;
+   txt+=' 整场座次敬酒无可挑剔，你成了圈子里「懂规矩」的人。';}
+  if(state.score<=-2){d.rO=(d.rO||0)-3;d.net=(d.net||0)-2;
+   txt+=' 座次敬酒接连失礼，散席时周文斌意味深长地看了你一眼。';}
+  var mishap=false;
+  if(!jiu&&state.drunk>=2&&Math.random()<0.3){
+   mishap=true;d.health=(d.health||0)-4;d.rL=(d.rL||0)-3;
+   txt+=' 你喝多了，席间说了几句不该说的话，第二天追悔莫及。';
+  }
+  var sum=applyDelta(d);
+  log('🍶 饭局应酬（规矩分 '+state.score+'）：'+txt+(sum?'（'+sum+'）':''),mishap?'bad':'good');
+  save();render();
+  showResult('饭局散场','🍶 规矩分 '+state.score,txt,sum);
+  checkFatal();
+ });
+});
+}
+
+// ---------- 抢险指挥调度 ----------
+var RESCUE_KINDS={
+ flood:{i:'🌊',t:'防汛抢险',unit:'水位',pts:['青溪河堤防段','低洼棚户区','水库溢洪道'],
+  teams:'消防救援、武警官兵、医疗队、物资车队'},
+ fire:{i:'🔥',t:'火灾扑救',unit:'火势',pts:['老旧小区火场','化工仓库','山林火线'],
+  teams:'消防支队、森林消防、医疗队、供水保障车'},
+ quake:{i:'🏚️',t:'抗震救灾',unit:'险情',pts:['倒塌民房废墟','受损学校','断路的山村'],
+  teams:'消防搜救、武警、医疗队、工程抢险队'}
+};
+function startRescue(kind){
+var k=RESCUE_KINDS[kind];
+S.rescue={kind:kind,title:k.t,sev:ri(45,72),step:0,score:0,
+ city:S.city||'江州市',pts:k.pts.slice()};
+log('🚨 '+k.i+' '+S.rescue.city+'发生险情：'+k.t+'！'+k.unit+'指数 '+S.rescue.sev+'，指挥部已成立，等你调度。','bad');
+pushWx('leader','险情就是命令，你牵头指挥调度，我马上到现场。');
+save();
+}
+function panelRescue(){
+ensureV7();
+if(!S.rescue){
+ showSheet('<div class="kicker">应急指挥</div><h2>🚨 抢险指挥调度</h2>'+
+  '<p>当前辖区无重大险情。汛期（6–8月）防汛、冬春防火、地震随机触发，届时地图上险情点闪烁，你来调度'+
+  '消防/武警/医疗/物资队伍。已成功处置险情 <b>'+S.rescueDone+'</b> 次。</p>'+
+  '<div class="opts"><button class="opt" id="rescueDrill">🧯 组织一次应急演练（耗1行动）</button></div>'+panelClose());
+ bindClose();
+ $('rescueDrill').addEventListener('click',function(){
+  if(!spendAct())return;
+  var sum=applyDelta({exe:ri(2,4),loyal:2,health:-1});
+  log('🧯 应急演练完成，队伍拉得出、打得响。'+(sum?'（'+sum+'）':''),'good');
+  hideSheet();afterChange();toast('演练完成，执行力提升');
+ });
+ return;
+}
+var r=S.rescue,k=RESCUE_KINDS[r.kind];
+var pts=r.pts.map(function(p){return '<span class="dangerpt">'+k.i+' '+esc(p)+'</span>';}).join('');
+showSheet('<div class="kicker">应急指挥部 · 第 '+(r.step+1)+'/3 步决策</div>'+
+ '<h2>'+k.i+' '+r.title+' · '+esc(r.city)+'</h2>'+
+ mapSVG(r.city,false)+
+ '<div style="text-align:center;margin-top:6px">'+pts+'</div>'+
+ '<p>'+k.unit+'指数 <b>'+Math.round(r.sev)+'</b>/100（越低越安全）。可调度力量：'+k.teams+'。怎么部署？</p>'+
+ '<div class="rescuebar"><i style="width:'+clamp(r.sev,0,100)+'%"></i></div>'+
+ '<div class="opts">'+
+ '<button class="opt" data-r="focus">🎯 集中力量保重点（主攻最危险点位）</button>'+
+ '<button class="opt" data-r="spread">🧭 分兵把口（各点位均衡布防）</button>'+
+ '<button class="opt" data-r="evac">🏃 先疏散群众，再处置险情</button>'+
+ '<button class="opt" data-r="help">📞 请求上级增援（慢，但力量足）</button>'+
+ '<button class="opt" data-r="front">🦺 亲临一线靠前指挥（涨口碑，伤身体）</button>'+
+ '</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-r]'),function(b){
+ b.addEventListener('click',function(){rescueStep(b.getAttribute('data-r'));});
+});
+}
+function rescueStep(choice){
+var r=S.rescue,k=RESCUE_KINDS[r.kind];
+var eff=0,txt='',d={};
+if(choice==='focus'){eff=ri(14,24)+(S.st.exe-50)*0.12;r.score+=2;
+ txt='主力压到最危险点位，险情被遏制住势头。';}
+else if(choice==='spread'){eff=ri(10,18);r.score+=1;
+ txt='各点位均衡布防，没有一处失守，但推进偏慢。';}
+else if(choice==='evac'){eff=ri(6,12);r.score+=3;d.loyal=3;
+ txt='群众全部安全转移，零伤亡。险情还在，但人命保住了——这是最大的政绩。';}
+else if(choice==='help'){eff=r.step>=1?ri(20,30):ri(2,6);r.score+=1;d.rL=2;
+ txt=r.step>=1?'上级增援赶到，专业力量接管，处置提速。':'增援还在路上，你只能先顶住。';}
+else if(choice==='front'){eff=ri(16,26)+(S.st.grit-50)*0.1;r.score+=3;
+ d.health=-ri(3,6);d.loyal=4;d.rL=3;
+ txt='你穿着雨靴站在堤坝/火场一线，镜头记录下这一幕，队伍士气大振。';}
+var surge=Math.random()<0.3?ri(6,14):0;
+r.sev=clamp(r.sev-eff+surge,0,100);
+r.step++;
+if(surge)txt+=' 但'+k.unit+'突然反扑，指数回升 '+surge+'。';
+log('🚨 '+r.title+'第'+r.step+'步：'+txt+'（'+k.unit+'指数 '+Math.round(r.sev)+'）',surge?'bad':'good');
+var sum=applyDelta(d);
+save();render();
+if(r.sev<=15||r.step>=3){finishRescue(txt,sum);return;}
+showResult('指挥调度','🚨 第 '+r.step+' 步完成',txt+'<br>'+k.unit+'指数现为 <b>'+Math.round(r.sev)+'</b>，还需继续决策。',sum,
+ function(){panelRescue();});
+}
+function finishRescue(lastTxt,lastSum){
+var r=S.rescue,k=RESCUE_KINDS[r.kind];
+var win=r.sev<=35;
+S.rescue=null;
+var d,txt;
+if(win){
+ S.rescueDone++;
+ d={loyal:ri(4,7),amb:3,rL:4,exp:3};
+ txt=r.title+'处置成功，'+k.unit+'指数压到 '+Math.round(r.sev)+'，群众安全转移，无人员伤亡。';
+}else{
+ d={amb:-4,rL:-5,loyal:-3};
+ txt=r.title+'处置不力，'+k.unit+'指数仍高达 '+Math.round(r.sev)+'，造成较大损失，上级启动问责调查。';
+ if(Math.random()<0.6)seedOpinion(true);
+}
+var sum=applyDelta(d);
+log((win?'✅':'⚠️')+' '+txt+(sum?'（'+sum+'）':''),win?'gold':'bad');
+history(r.title+(win?'处置成功':'处置不力被问责'));
+save();render();
+showResult('抢险结束',(win?'✅ ':'⚠️ ')+r.title,lastTxt+'<br><br>'+txt,
+ (lastSum?lastSum+'；':'')+sum,
+ function(){
+  showNews(esc(S.name)+(win?'靠前指挥，':'坐镇指挥，')+r.title+(win?'取得决定性胜利':'仍在紧张进行'),
+   '江州新闻 · 应急一线',null);
+ });
+checkFatal();
+}
+
+// ---------- 直播助农带货 ----------
+var LIVE_PRODUCTS=[
+ {n:'🍊 赣南脐橙',base:39,story:'果农老周种了二十年橙子，今年丰收却愁销路'},
+ {n:'🍵 高山云雾茶',base:128,story:'海拔八百米的茶园，采茶阿姨们凌晨四点上山'},
+ {n:'🍯 土蜂蜜',base:89,story:'深山养蜂人老李，一年只取两次蜜'},
+ {n:'🥓 农家腊肉',base:68,story:'村民自家熏制的腊肉，柴火香十足'},
+ {n:'🌰 板栗',base:29,story:'村集体板栗林，今年产量翻番'}
+];
+function panelLive(){
+ensureV7();
+if(S.over){toast('仕途已落幕');return;}
+if(S.rank<2){toast('直播助农至少副科长牵头，先升一级再来');return;}
+showSheet('<div class="kicker">直播助农</div><h2>📱 选品上架</h2>'+
+ '<p>县长/局长亲自下场直播带货，帮农户打开销路。选一款农产品（耗 1 行动）：</p>'+
+ '<div class="opts">'+LIVE_PRODUCTS.map(function(p,i){
+  return '<button class="opt" data-prod="'+i+'">'+p.n+'<small style="display:block;color:#8a7a55;font-weight:400">'+p.story+'</small></button>';
+ }).join('')+'</div>'+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-prod]'),function(b){
+ b.addEventListener('click',function(){
+  if(!spendAct())return;
+  livePrice(LIVE_PRODUCTS[+b.getAttribute('data-prod')]);
+ });
+});
+}
+function livePrice(p){
+showSheet('<div class="kicker">直播助农 · 定价</div><h2>'+p.n+'</h2>'+
+ '<p>市场参考价约 '+p.base+' 元。定价策略？</p>'+
+ '<div class="opts">'+
+ '<button class="opt" data-price="0.8">💸 补贴价 '+Math.round(p.base*0.8)+' 元（走量，农户薄利）</button>'+
+ '<button class="opt" data-price="1">⚖️ 平价 '+p.base+' 元（农户与消费者双赢）</button>'+
+ '<button class="opt" data-price="1.3">💎 品牌价 '+Math.round(p.base*1.3)+' 元（溢价，考验口碑）</button>'+
+ '</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-price]'),function(b){
+ b.addEventListener('click',function(){
+  liveTalk(p,parseFloat(b.getAttribute('data-price')));
+ });
+});
+}
+function liveTalk(p,mul){
+showSheet('<div class="kicker">直播助农 · 话术</div><h2>🎤 开播了，你怎么介绍？</h2>'+
+ '<p>'+p.story+'。直播间涌入观众，弹幕开始滚动……</p>'+
+ '<div class="opts">'+
+ '<button class="opt" data-talk="plain">🌾 朴实介绍：产地、规格、吃法，实话实说</button>'+
+ '<button class="opt" data-talk="story">❤️ 讲故事：把农户的故事讲给大家听</button>'+
+ '<button class="opt" data-talk="slogan">📣 喊口号：家人们冲啊，错过等一年！</button>'+
+ '</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-talk]'),function(b){
+ b.addEventListener('click',function(){liveResult(p,mul,b.getAttribute('data-talk'));});
+});
+}
+function liveResult(p,mul,talk){
+S.liveN++;
+var pop=(S.opinion?S.opinion.public:55);
+var base=ri(800,3000)*(1+S.rank*0.25)*(0.7+S.net/160);
+var talkMul=talk==='story'?1.45:(talk==='slogan'?1.15:1.0);
+var priceMul=mul<1?1.5:(mul>1?0.55:1.0);
+var orders=Math.round(base*talkMul*priceMul*(0.75+pop/220));
+var sales=Math.round(orders*p.base*mul/10000*10)/10;
+var likes=ri(2,18)*1000+orders;
+var danmus=talk==='story'?
+ ['听哭了，下单支持','这才是助农直播','果农不容易','已拍两箱','领导好亲民','品质看着不错']:
+ (talk==='slogan'?
+ ['冲冲冲','真的假的这么便宜','已下单','别喊了上链接','家人们给力']:
+ ['看着挺实在','价格公道','拍了','支持本地农产品','发货快点哈']);
+var dm=danmus.map(function(t,i){
+ return '<div style="top:'+(i*19)+'px;animation-delay:'+(i*0.9)+'s">'+t+'</div>';
+}).join('');
+var flip=Math.random()<(mul>1?0.24:0.12);
+var d={loyal:ri(3,6),net:2,exp:2};
+var txt='直播 2 小时，'+orders.toLocaleString()+' 单，销售额约 '+sales+' 万元，农户增收实实在在。';
+if(mul<1){d.loyal+=2;txt+=' 补贴价让利消费者，口碑爆棚。';}
+if(talk==='story'){d.loyal+=2;txt+=' 故事打动了网友，直播间上了同城热榜。';}
+if(flip){
+ d.loyal-=4;d.amb-=2;
+ txt+=' 但翻车了：'+pick(['价格标错被网友截图质疑','个别包裹品质不佳，投诉涌入评论区','库存超卖，发货延迟被骂上热搜'])+'，舆情开始发酵。';
+}
+var sum=applyDelta(d);
+log('📱 直播助农「'+p.n+'」：'+txt+(sum?'（'+sum+'）':''),flip?'bad':'gold');
+if(flip)seedOpinion(true);
+save();render();
+showSheet('<div class="kicker">直播助农 · 结算</div>'+
+ '<div class="livebox"><span class="livebadge">● 直播回放</span> '+
+ '<span style="font-size:13px">'+esc(S.name)+'的助农直播间 · ❤️ '+likes.toLocaleString()+'</span>'+
+ '<div style="display:flex;gap:12px;align-items:center;margin-top:10px">'+avatarHTML('hero',64,S.name)+
+ '<div><div style="font-size:19px;font-weight:800">'+p.n+'</div>'+
+ '<div style="font-size:13px;opacity:.9">🛒 '+orders.toLocaleString()+' 单 · 销售额约 '+sales+' 万元</div></div></div>'+
+ '<div class="danmu">'+dm+'</div></div>'+
+ '<p style="margin-top:12px">'+txt+'</p>'+
+ (sum?'<div class="delta">'+esc(sum)+'</div>':'')+
+ '<div class="opts"><button class="opt primary" id="liveOk">下播，收工</button></div>');
+$('liveOk').addEventListener('click',hideSheet);
+checkFatal();
+}
+
+// ---------- 暗访微服 ----------
+var UNDER_PLACES=[
+ {n:'🏛️ 政务大厅',issue:'窗口工作人员玩手机、群众排长队，咨询台空无一人'},
+ {n:'🍚 学校食堂',issue:'后厨卫生堪忧，留样记录是补填的，学生反映饭菜有异味'},
+ {n:'🏥 乡镇卫生院',issue:'药品过期未清理，值班医生不在岗，输液室人满为患'},
+ {n:'🏗️ 在建工地',issue:'工人未戴安全帽，塔吊检测牌过期，扬尘治理形同虚设'},
+ {n:'🥬 菜市场',issue:'缺斤短两普遍，消防通道被摊位堵死，价格牌形同虚设'}
+];
+function underSeverity(){
+var sev=ri(1,3);
+if(S.budget&&S.budget.alloc.minsheng<22)sev++;
+if(S.projects&&S.projects.some(function(p){return p.problem||(p.quality!=null&&p.quality<45);}))sev++;
+if(S.opinion&&S.opinion.public<45)sev++;
+return clamp(sev,1,5);
+}
+function panelUndercover(){
+ensureV7();
+if(S.over){toast('仕途已落幕');return;}
+if(S.rank<3){toast('暗访督查至少副局长带队，先升一级');return;}
+showSheet('<div class="kicker">暗访微服</div><h2>🕵️ 不打招呼，直插一线</h2>'+
+ '<p>明察看盆景，暗访看真相。选一个点位（耗 1 行动）：</p>'+
+ '<div class="opts">'+UNDER_PLACES.map(function(p,i){
+  return '<button class="opt" data-up="'+i+'">'+p.n+'</button>';
+ }).join('')+'</div>'+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-up]'),function(b){
+ b.addEventListener('click',function(){
+  if(!spendAct())return;
+  underIdentity(UNDER_PLACES[+b.getAttribute('data-up')]);
+ });
+});
+}
+function underIdentity(place){
+showSheet('<div class="kicker">暗访微服 · '+place.n+'</div><h2>🎭 你扮成谁？</h2>'+
+ '<p>职级越高越容易被认出来（你现在是'+RANKS[S.rank]+'）。伪装身份：</p>'+
+ '<div class="opts">'+
+ '<button class="opt" data-id="citizen">🧑 普通群众（最自然，问话要技巧）</button>'+
+ '<button class="opt" data-id="reporter">📰 记者（对方紧张，但可能打草惊蛇）</button>'+
+ '<button class="opt" data-id="biz">💼 企业家（谈合作套话，看吃拿卡要）</button>'+
+ '</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-id]'),function(b){
+ b.addEventListener('click',function(){
+  underResult(place,b.getAttribute('data-id'));
+ });
+});
+}
+function underResult(place,identity){
+S.underN++;
+var sev=underSeverity();
+var recogP=0.12+S.rank*0.045+(identity==='reporter'?0.15:0)-(identity==='citizen'?0.05:0);
+var recognized=Math.random()<recogP;
+var sevTxt=['','轻微','一般','较重','严重','触目惊心'][sev];
+showSheet('<div class="kicker">暗访实录 · '+place.n+'</div>'+
+ '<h2>🔍 发现问题（'+sevTxt+'）</h2>'+
+ '<p>你以'+({citizen:'普通群众',reporter:'记者',biz:'企业家'}[identity])+'身份暗访，发现：'+place.issue+'。'+
+ (sev>=4?'问题比想象中严重得多，民生投入/项目质量的短板全暴露了。':'')+
+ (recognized?'<br><b>⚠️ 有人认出了你，消息正在往上通报，现场负责人小跑着赶来。</b>':'<br>全程没人认出你，第一手情况摸得清清楚楚。')+
+ '</p><p>怎么处置？</p>'+
+ '<div class="opts">'+
+ '<button class="opt" data-ud="spot">📢 当场亮明身份，现场办公整改</button>'+
+ '<button class="opt" data-ud="record">📋 记录在案，回去督办销号</button>'+
+ '<button class="opt" data-ud="hint">🤫 私下提醒负责人，给个改正机会</button>'+
+ '</div>');
+Array.prototype.forEach.call(document.querySelectorAll('[data-ud]'),function(b){
+ b.addEventListener('click',function(){
+  var how=b.getAttribute('data-ud'),d,txt;
+  if(how==='spot'){
+   d={loyal:3+sev,grit:3,amb:2,net:-2};
+   txt='你当场亮明身份，负责人满头大汗，问题连夜整改。群众拍手叫好，暗访视频上了本地新闻。';
+   if(recognized){d.loyal+=1;txt+=' 既然被认出来了，索性把声势做足。';}
+  }else if(how==='record'){
+   d={exe:3,loyal:2+Math.floor(sev/2),cap:2};
+   txt='你把问题逐条记录，回去后以督查通报形式交办销号，不搞突然袭击，但整改不打折。';
+  }else{
+   d={net:3,rR:2,loyal:-1};
+   if(sev>=4){d.babi=ri(3,6);d.clean=-3;
+    txt='问题这么严重你还私下提醒，负责人感激涕零——但这份「人情」成了隐患，群众知道了会怎么想？';}
+   else txt='你私下点醒负责人，对方连夜整改，还欠你一个人情。';
+  }
+  var sum=applyDelta(d);
+  log('🕵️ 暗访'+place.n+'（问题'+sevTxt+'）：'+txt+(sum?'（'+sum+'）':''),'gold');
+  save();render();
+  showResult('暗访结束','🕵️ '+place.n,txt,sum);
+  checkFatal();
+ });
+});
+}
+
+// ---------- 深夜电话 ----------
+var NIGHT_CALLS=[
+ {id:'leader',who:'赵国梁',sub:'直属领导 · 移动电话',key:'leader',
+  desc:'「睡了吗？明天省里调研的汇报材料，有个数据我越想越不对，你现在核一下，天亮前发我。」'},
+ {id:'biz',who:'钱总',sub:'企业家 · 陌生号码',key:'rival',
+  desc:'「领导，这么晚打扰您。项目审批卡在环保那关了，您看能不能打个招呼？事成之后必有重谢。」'},
+ {id:'disc',who:'高铁军',sub:'纪委监委 · 座机',key:'discipline',
+  desc:'「我是纪委高铁军。明天上午九点，请你到纪委谈话室，就有关问题说明情况。不要有思想负担，如实说。」'},
+ {id:'family',who:'林小梅',sub:'配偶 · 移动电话',key:'spouse',
+  desc:'「你爸半夜胸口疼，我已经叫了救护车，你赶紧来市医院！」'},
+ {id:'tip',who:'未知号码',sub:'举报人线报',key:'elder',
+  desc:'「领导，我实名举报：你们单位采购的设备价格虚高一倍，合同我都拍下来了。您管不管？」'},
+ {id:'mate',who:'老同学大刘',sub:'大学同学',key:'rival',
+  desc:'「老同学，我生意周转不开，能不能借我 20 万？下个月就还，咱俩这关系你还不放心？」'}
+];
+function nightCallById(id){
+for(var i=0;i<NIGHT_CALLS.length;i++)if(NIGHT_CALLS[i].id===id)return NIGHT_CALLS[i];
+return NIGHT_CALLS[0];
+}
+function showNightCall(){
+ensureV7();
+if(!S.nightPending)S.nightPending=pick(NIGHT_CALLS).id;
+var c=nightCallById(S.nightPending);
+showSheet('<div class="callbox">'+
+ '<div style="font-size:13px;opacity:.7">🌙 深夜 '+ri(23,23)+':'+ri(10,59)+' · 来电</div>'+
+ '<div style="margin-top:16px">'+avatarHTML(c.key,84)+'</div>'+
+ '<div class="cname">'+esc(c.who)+'</div>'+
+ '<div class="csub">'+esc(c.sub)+'</div>'+
+ '<div class="callbtns">'+
+ '<button id="callNo" style="background:#e02b20" title="挂断">📵</button>'+
+ '<button id="callSec" style="background:#8a7a55" title="秘书接">🧑‍💼</button>'+
+ '<button id="callYes" style="background:#07c160" title="接听">📞</button>'+
+ '</div>'+
+ '<div style="display:flex;justify-content:space-around;font-size:12px;opacity:.8;margin-top:6px">'+
+ '<span>挂断</span><span>秘书接</span><span>接听</span></div>'+
+ '</div>');
+$('callYes').addEventListener('click',function(){resolveNightCall(c,'answer');});
+$('callNo').addEventListener('click',function(){resolveNightCall(c,'hangup');});
+$('callSec').addEventListener('click',function(){resolveNightCall(c,'secretary');});
+}
+function resolveNightCall(c,how){
+S.nightPending=null;S.nightN++;
+var d={},txt='';
+if(how==='secretary'&&!S.secretary){
+ txt='你还没配秘书，电话响到自动挂断。';
+ how='hangup';
+}
+if(how==='answer'){
+ txt='你接起电话：'+c.desc+'<br>';
+ if(c.id==='leader'){d={rL:4,exe:2,health:-2};txt+='你连夜核对数据，凌晨把修正版发过去。领导回了个「辛苦了」，这份担当他记住了。';}
+ else if(c.id==='biz'){d={clean:2,net:-2};txt+='你明确拒绝打招呼：「按程序办，我帮你问进度，不帮你走后门。」钱总讪讪挂了电话。';}
+ else if(c.id==='disc'){d={rJ:3,clean:1,health:-2};txt+='你一夜没睡好，把经手事项在脑子里过了一遍——问心无愧，明天如实说明。';}
+ else if(c.id==='family'){d={happy:4,rS:4,health:-3,money:-2};txt+='你连夜赶到医院，父亲是心绞痛，虚惊一场。家人面前，官职什么都不是。';}
+ else if(c.id==='tip'){d={loyal:4,clean:3,grit:2};txt+='你记下线索，第二天转交纪委并要求保护举报人。采购黑幕被揭开，你立了功。';}
+ else{d={money:-3,happy:2,net:2};txt+='你借了 3 万应急（没敢多借），老同学千恩万谢。钱能不能回来，另说。';}
+}else if(how==='secretary'){
+ txt='秘书接了电话并妥善记录转达。<br>';
+ if(c.id==='leader'){d={rL:1,exe:1};txt+='领导交代的事秘书连夜办了，你睡了个好觉。';}
+ else if(c.id==='biz'){d={clean:2};txt+='秘书客气地挡了回去：「领导休息了，有事走正规渠道。」';}
+ else if(c.id==='disc'){d={rJ:-2};txt+='纪委的电话让秘书接，多少有点不妥，对方语气冷了下来。';}
+ else if(c.id==='family'){d={happy:-5,rS:-5};txt+='家人的急电被秘书转达时已经耽误了半小时，配偶非常生气。';}
+ else if(c.id==='tip'){d={loyal:1};txt+='秘书记下线索转交，你后续跟进处理。';}
+ else{d={net:-1};txt+='秘书说你休息了，老同学悻悻挂了电话。';}
+}else{
+ txt='你挂断了电话，翻身继续睡。<br>';
+ if(c.id==='leader'){d={rL:-5,amb:-2};txt+='第二天领导淡淡地问：「昨晚电话怎么没接？」气氛微妙。';}
+ else if(c.id==='biz'){d={clean:2,health:1};txt+='企业家的深夜电话，不接就是最好的拒绝。';}
+ else if(c.id==='disc'){d={rJ:-4,health:-2};txt+='纪委的电话你敢挂？一夜辗转反侧，明天主动去说明吧。';}
+ else if(c.id==='family'){d={happy:-8,rS:-6};txt+='早上才看到未接来电和短信，你心里咯噔一下——家人最需要你的时候，你不在。';}
+ else if(c.id==='tip'){d={loyal:-3};txt+='举报人转头把材料发到了网上，舆情发酵，你被动了。';seedOpinion(true);}
+ else{d={net:-2,happy:1};txt+='借钱的电话，不接也是一种回答。';}
+}
+var sum=applyDelta(d);
+log('📞 深夜来电（'+c.who+'）：'+txt.replace(/<br>/g,' ')+(sum?'（'+sum+'）':''),how==='hangup'&&c.id!=='biz'?'bad':'good');
+save();render();
+showResult('深夜电话','📞 '+c.who,txt,sum);
+checkFatal();
+}
+
+// ---------- v7 挂钩 ----------
+var _ensureV6=ensureV6;
+ensureV6=function(){_ensureV6();ensureV7();};
+var _v5Monthly7=v5Monthly;
+v5Monthly=function(){_v5Monthly7();v7Monthly();};
+var _render7=render;
+render=function(){_render7();v7RenderExtra();};
+var _maybeEvent7=maybeEvent;
+maybeEvent=function(p){
+ if(S&&!S.over&&!busy&&S.nightPending&&Math.random()<0.85){
+  setTimeout(function(){if(!busy&&!S.over&&S.nightPending)showNightCall();},400);
+  return;
+ }
+ _maybeEvent7(p);
+};
+var _showInspection7=showInspection;
+showInspection=function(){
+ _showInspection7();
+ try{
+  ensureV7();
+  var sheet=$('sheet');if(!sheet)return;
+  var target=S.rank+1;
+  var rows=S.rivals.slice().sort(function(a,b){return b.score-a.score;}).slice(0,3).map(function(r){
+   var rr=rivalRank(r);
+   var prob=clamp(Math.round(30+(r.score-mySeasonScore())/60+(rr-S.rank)*9),3,92);
+   return '<div class="row"><span>👥 '+esc(r.name)+'（'+RANKS[rr]+'）冲击'+LEVELS[target]+'</span><b class="'+(prob>=50?'minus':'plus')+'">约 '+prob+'%</b></div>';
+  }).join('');
+  var div=document.createElement('div');
+  div.innerHTML='<p style="margin-top:10px"><b>🏟️ 同台竞争对手考察概率对比</b>（岗位就这么多，谁上谁下看本事）</p><div class="factors">'+rows+'</div>';
+  var opts=sheet.querySelector('.opts');
+  if(opts)sheet.insertBefore(div,opts);else sheet.appendChild(div);
+ }catch(e){}
+};
+var _choosePost7=choosePost;
+choosePost=function(post,target,prob){
+ _choosePost7(post,target,prob);
+ ensureV7();
+ if(target>=7&&!S.season7.firstViceDept){
+  S.season7.firstViceDept=S.name;
+  log('🏟️ 里程碑：你率先晋升副厅级，拿下本局「先上副厅」！','gold');
+ }
+ reportSeason(true);
+};
+var _endGame7=endGame;
+endGame=function(cause,extra){
+ var wasOver=S&&S.over;
+ _endGame7(cause,extra);
+ if(wasOver||!S)return;
+ ensureV7();
+ reportSeason(true);
+ try{
+  var sheet=$('sheet');if(!sheet)return;
+  var opts=sheet.querySelector('.opts');if(!opts)return;
+  var b1=document.createElement('button');
+  b1.className='opt gold';b1.textContent='👨‍👧 子女接棒（二周目继承）';
+  b1.addEventListener('click',showInherit);
+  var b2=document.createElement('button');
+  b2.className='opt';b2.textContent='🖼️ 生成仕途战报卡';
+  b2.addEventListener('click',panelReport);
+  opts.appendChild(b1);opts.appendChild(b2);
+ }catch(e){}
+};
+var _tryShowAch7=tryShowAch;
+tryShowAch=function(){
+ _tryShowAch7();
+ try{
+  var ok=$('achOk');if(!ok||$('achReport'))return;
+  var b=document.createElement('button');
+  b.className='opt';b.id='achReport';b.textContent='🖼️ 生成战报卡晒一晒';
+  b.addEventListener('click',panelReport);
+  ok.parentNode.appendChild(b);
+ }catch(e){}
+};
+
 S=load();
-if(S){ensureV4();ensureV6();}
+if(S){ensureV4();ensureV6();ensureV7();}
 if(S&&!S.over){render();toast('已恢复进度：第 '+S.turn+' 回合 · '+RANKS[S.rank]);}
 else if(S&&S.over){render();}
 else{showStart();}
@@ -4338,5 +5280,5 @@ else{showStart();}
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v6 listening on port ' + port);
+ console.log('qingyun modern career sim v7 listening on port ' + port);
 });
