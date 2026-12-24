@@ -228,6 +228,30 @@ body{background:linear-gradient(180deg,#f6f0df,#efe6d0 40%,#e9dec6);padding-bott
 .facfill{height:100%;border-radius:99px;transition:width .6s}
 .projbar{height:10px;background:#ece5d3;border-radius:99px;overflow:hidden}
 .map3d{width:100%;height:auto;display:block;border-radius:14px;touch-action:none;cursor:grab;background:#dfe9d8}
+
+/* ===== v6 遮挡修复 ===== */
+html,body{overflow-x:hidden}
+body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.wrap{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.overlay{z-index:90}
+.sheet{max-height:94dvh;padding-bottom:calc(30px + env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet .opts{padding-bottom:4px}
+.opt{min-height:48px}
+.dock{z-index:60;bottom:calc(8px + env(safe-area-inset-bottom))}
+.dock button{min-height:56px;padding:4px 0 2px}
+.capsules{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.capsules::-webkit-scrollbar{display:none}
+.capsules button{flex:0 0 auto;min-width:78px;min-height:38px}
+.toast{z-index:120}
+img{max-width:100%}
+.apptable{word-break:break-word}
+.achgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.achcard{background:#f3ecda;border:1.5px solid #e3d5ae;border-radius:13px;padding:11px 7px;text-align:center;opacity:.62}
+.achcard.on{background:linear-gradient(170deg,#fff8e2,#fdf0c4);border-color:#d9b45b;opacity:1;box-shadow:0 5px 14px rgba(160,120,20,.18)}
+.achcard b{font-size:13.5px;color:#6b4d08}
+.achdesc{font-size:11px;color:#8a7a55;line-height:1.45;margin-top:2px}
+.achdate{font-size:10.5px;color:#b97a10;margin-top:3px;font-weight:700}
+@media (max-width:400px){.achgrid{grid-template-columns:repeat(2,1fr)}.dock .ic{width:36px;height:36px;font-size:19px}.dock .lb{font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -245,6 +269,9 @@ body{background:linear-gradient(180deg,#f6f0df,#efe6d0 40%,#e9dec6);padding-bott
      <button data-panel="budget">🧾 财政预算</button>
      <button data-panel="policies">📜 政策</button>
      <button data-panel="committee">🗳️ 常委会</button>
+     <button data-panel="opinion">📣 舆情</button>
+     <button data-panel="patrol">🔍 巡视</button>
+     <button data-panel="achieve">🎖️ 成就</button>
    </div>
  </div>
  <div class="profile">
@@ -253,6 +280,7 @@ body{background:linear-gradient(180deg,#f6f0df,#efe6d0 40%,#e9dec6);padding-bott
    <div class="meta" id="pMeta">—</div></div></div>
    <div class="promo" id="promoBox"></div>
  </div>
+ <div class="card" id="modeCard" style="display:none"></div>
  <div class="card">
    <h2>个人档案</h2>
    <div class="stats" id="stats"></div>
@@ -291,7 +319,7 @@ body{background:linear-gradient(180deg,#f6f0df,#efe6d0 40%,#e9dec6);padding-bott
  <button data-panel="family"><span class="ic" style="background:#b0526b">👨‍👩‍👧</span><span class="lb">家族</span></button>
  <button data-panel="life"><span class="ic" style="background:#7a5fb0">🏠</span><span class="lb">生活</span></button>
  <button data-panel="board"><span class="ic" style="background:#d9a41b">🏆</span><span class="lb">排行榜</span></button>
- <button data-panel="faction"><span class="ic" style="background:#333f4e">♟️</span><span class="lb">派系</span></button>
+ <button data-panel="achieve"><span class="ic" style="background:#8a5a10">🎖️</span><span class="lb">成就</span></button>
 </div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -508,8 +536,8 @@ S.log.unshift({t:curYear()+'年'+curMonth()+'月',m:msg,c:cls||''});
 if(S.log.length>70)S.log.length=70;
 }
 function history(msg){S.history.push({y:curYear(),m:msg});}
-function save(){try{localStorage.setItem('qingyun-save-v5',JSON.stringify(S));}catch(e){}}
-function load(){try{var s=localStorage.getItem('qingyun-save-v5');return s?JSON.parse(s):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem('qingyun-save-v6',JSON.stringify(S));}catch(e){}}
+function load(){try{var s=localStorage.getItem('qingyun-save-v6')||localStorage.getItem('qingyun-save-v5');return s?JSON.parse(s):null;}catch(e){return null;}}
 
 var ACTIONS=[
 {id:'material',i:'📝',n:'写材料搞业务',d:'能力↑ 经验↑，领导看在眼里',
@@ -1986,6 +2014,9 @@ btn.addEventListener('click',function(){
  else if(p==='budget')panelBudget();
  else if(p==='policies')panelPolicies();
  else if(p==='committee')panelCommittee();
+ else if(p==='opinion')panelOpinion();
+ else if(p==='patrol')panelPatrol();
+ else if(p==='achieve')panelAchieve();
  else if(S.over)toast('仕途已落幕');
  else if(p==='money')panelMoney();
  else if(p==='life')panelLife();
@@ -1997,7 +2028,7 @@ if(busy)return;
 showSheet('<div class="kicker">确认</div><h2>重新开始？</h2><p>当前仕途进度将被清除，从科员重新来过。</p>'+
  '<div class="opts"><button class="opt primary" id="cfRestart">确认重开</button>'+
  '<button class="opt" id="cfCancel" style="text-align:center">继续当前仕途</button></div>');
-$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v5');showStart();});
+$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
 $('cfCancel').addEventListener('click',hideSheet);
 });
 $('resignBtn').addEventListener('click',function(){
@@ -3313,8 +3344,991 @@ $('wxRedSend').addEventListener('click',function(){
 });
 }
 
+
+// ===== v6: 舆情 / 巡视 / 家族深化 / 成就图鉴 / 剧本挑战 / 构筑开局 =====
+var TRAITS=[
+{id:'biganzi',n:'✒️ 笔杆子',d:'能力+6，能力成长×1.6',init:{cap:6},mul:{cap:1.6}},
+{id:'jiuliang',n:'🍶 酒量好',d:'人脉+4，人脉成长×1.3',init:{net:4},mul:{net:1.3}},
+{id:'beijing2',n:'🏛️ 背景深厚',d:'人脉+10 野心+4 廉洁-3，考察概率+6%',init:{net:10,amb:4,clean:-3}},
+{id:'yewu',n:'🔧 业务骨干',d:'执行力+7 经验+5，经验成长×1.4',init:{exe:7,exp:5},mul:{exp:1.4}},
+{id:'qinglian2',n:'🪷 清廉自守',d:'廉洁+10，把柄累积×0.6',init:{clean:10},mul:{babi:0.6}},
+{id:'bamian2',n:'🌀 八面玲珑',d:'人脉+8，人脉/忠诚成长×1.4',init:{net:8},mul:{net:1.4,loyal:1.4}},
+{id:'zhixing',n:'🗣️ 直性子',d:'魄力+8 忠诚+5，人脉-5',init:{grit:8,loyal:5,net:-5}},
+{id:'tiruo',n:'🤒 体弱多病',d:'健康-18，健康衰减加快',init:{health:-18}},
+{id:'pinhan',n:'🌾 家境贫寒',d:'资金-6万，忠诚+6 魄力+4',init:{loyal:6,grit:4},money:-6},
+{id:'mingxiao',n:'🎓 名校毕业',d:'能力+9，自带一个学位',init:{cap:9},degree:1},
+{id:'jiceng',n:'🧱 基层历练',d:'经验+8 忠诚+6 执行力+4',init:{exp:8,loyal:6,exe:4}},
+{id:'guiren',n:'🍀 贵人相助',d:'老领导好感+15 领导好感+8 人脉+6',init:{rM:15,rL:8,net:6}},
+{id:'zhaohei',n:'🎯 招黑体质',d:'野心+5，但舆情种子概率大增',init:{amb:5}},
+{id:'licai2',n:'📈 理财高手',d:'能力+3，存款每月自动增值',init:{cap:3}},
+{id:'yanjiang',n:'🎤 演讲天才',d:'野心+6 人脉+5，舆情回应效果增强',init:{amb:6,net:5}},
+{id:'laoshi',n:'🐂 老实人',d:'廉洁+8 忠诚+8，野心-8',init:{clean:8,loyal:8,amb:-8}},
+{id:'jiyi',n:'🧠 记忆力强',d:'能力+5，经验成长×1.3',init:{cap:5},mul:{exp:1.3}},
+{id:'shoucang',n:'🏺 嗜好收藏',d:'家庭幸福+8 资金-5万，收藏圈子易沾把柄',init:{happy:8},money:-5}
+];
+function traitById(id){for(var i=0;i<TRAITS.length;i++)if(TRAITS[i].id===id)return TRAITS[i];return null;}
+function hasTrait(id){return !!(S&&S.traits&&S.traits.indexOf(id)>=0);}
+var SCRIPTS=[
+{id:'fupin',n:'🌾 扶贫县挂职',d:'挂职云山县副县长，2年内贫困发生率从12%降到2%以下',months:24,rank:5,unit:'丰原市云山县人民政府（挂职副县长）',city:'丰原市',
+ goal:'贫困发生率降至2%以下',start:20,target:100,unitName:'脱贫进度',fmt:function(v){return '贫困发生率约 '+(12-(v-20)/80*10.5).toFixed(1)+'%';},
+ acts:[['🏭 产业扶贫','引进扶贫车间与合作社',9,'exp'],['🚶 入户走访','逐户摸清致贫原因',7,'loyal'],['💰 争取资金','跑省市争取扶贫专项',8,'net'],['🛣️ 修路通水','基础设施补短板',8,'exe']],
+ evs:['贫困户老周的羊出栏了，合作社分红到户。','扶贫车间招工，留守妇女在家门口就业。','驻村工作队夜里还在核对扶贫手册。','山货直播间开播，土特产卖出了大山。']},
+{id:'kaifaqu',n:'🏭 开发区招商对赌',d:'任临港开发区管委会主任，3年引进投资50亿元，完不成主动辞职',months:36,rank:4,unit:'江州市临港经济开发区管委会',city:'江州市',
+ goal:'3年引进投资50亿元',start:0,target:50,unitName:'引进投资（亿元）',fmt:function(v){return '已引进 '+Math.round(v*10)/10+' 亿元';},
+ acts:[['✈️ 外出招商','拜访龙头企业谈落户',5,'net'],['📋 优化政策包','土地/税收/人才政策打包',4,'cap'],['💼 营商环境','一站式审批提速',4,'exe'],['🏗️ 项目落地','盯开工、盯投产',5,'grit']],
+ evs:['一家新能源企业来园区考察，厂房看得很仔细。','邻市开发区开出更低地价，招商团队连夜改方案。','园区新签约项目举行奠基仪式。','企业反映用电成本高，你协调了直购电试点。']},
+{id:'xinfang',n:'📣 信访局灭火',d:'任江州市信访局局长，1年化解120件信访积案',months:12,rank:4,unit:'江州市信访局',city:'江州市',
+ goal:'1年化解120件积案',start:0,target:120,unitName:'已化解积案（件）',fmt:function(v){return '已化解 '+Math.round(v)+' / 120 件';},
+ acts:[['🤝 领导接访','亲自接访疑难案件',11,'loyal'],['📌 包案化解','一人一策包案到底',10,'exe'],['🌱 源头治理','把矛盾化解在基层',9,'cap'],['🔍 督查督办','对责任单位挂牌督办',10,'grit']],
+ evs:['一位上访十年的老人终于签了息诉罢访协议。','信访大厅新装了便民座椅和饮水机。','重复信访量同比下降，省信访局通报表扬。','一封感谢信寄到局里，字迹工工整整。']},
+{id:'zhucun',n:'🏡 驻村第一书记',d:'驻安澜市枫桥村，2年村集体收入从30万翻倍到60万',months:24,rank:2,unit:'安澜市安澜县枫桥村（驻村第一书记）',city:'安澜市',
+ goal:'村集体收入翻倍至60万元',start:30,target:60,unitName:'村集体收入（万元）',fmt:function(v){return '村集体收入约 '+Math.round(v)+' 万元';},
+ acts:[['🍵 做强茶产业','品牌化运营村茶园',4,'exp'],['🏕️ 发展乡村旅游','民宿与采摘园',4,'cap'],['🧑‍🤝‍🧑 盘活闲置资产','老厂房出租增收',3,'exe'],['📱 直播带货','村书记亲自上镜卖山货',4,'amb']],
+ evs:['村里的茶叶上了电商平台，订单排到下个月。','返乡青年小林把民宿开了起来。','村民议事会上，大家一致同意修文化广场。','村集体分红大会，老人们笑得合不拢嘴。']}
+];
+var CHALLENGES=[
+{id:'speed',n:'⚡ 速通副厅',d:'10年（120回合）内晋升副厅级（副市长）'},
+{id:'cleanlife',n:'🪷 清廉一生',d:'全程廉洁度不低于90，坚持到退休/结局'},
+{id:'rich',n:'💰 闷声发财',d:'个人资金达到200万元且不落马'},
+{id:'lieflat',n:'🛋️ 躺平退休',d:'低调熬到60岁退休，退休时职级不超过科长'}
+];
+function scriptById(id){for(var i=0;i<SCRIPTS.length;i++)if(SCRIPTS[i].id===id)return SCRIPTS[i];return null;}
+function chalById(id){for(var i=0;i<CHALLENGES.length;i++)if(CHALLENGES[i].id===id)return CHALLENGES[i];return null;}
+function loadDex(){try{var d=localStorage.getItem('qingyun-dex-v6');if(d)return JSON.parse(d);}catch(e){}
+ return {ach:{},endings:{},posts:[],events:{},talentPoints:0,scriptWins:[],challengeWins:[]};}
+var DEX=loadDex();
+function saveDex(){try{localStorage.setItem('qingyun-dex-v6',JSON.stringify(DEX));}catch(e){}}
+function ensureV6(){
+if(!S)return;
+if(!S.mode)S.mode='standard';
+if(S.script===undefined)S.script=null;
+if(S.challenge===undefined)S.challenge=null;
+if(!S.traits)S.traits=[];
+if(!S.opinion)S.opinion={heat:12,media:50,public:55,active:null,reporter:{name:'苏晴',rel:50,met:0}};
+if(!S.patrol)S.patrol={next:S.turn+ri(36,60),active:null,rectify:[],rounds:0,cleanPass:0};
+if(!S.family6)S.family6={spouseCareer:55,childPath:null,childPending:false,spousePending:false,parentsHealth:75,style:60,parentSick:false};
+if(!S.stats6)S.stats6={opinionResolved:0,minClean:S.st.clean,patrolDone:0};
+if(S.stats6.minClean==null)S.stats6.minClean=S.st.clean;
+}
+var ENDING_DEX=['⛓️ 落马被查','🏥 病退离岗','💼 辞职下海 · 商海弄潮','🧳 辞职下海 · 从头再来','👑 主政一方 · 省长',
+'🪷 清廉公仆 · 一方青天','🏛️ 封疆大吏 · 功成身退','❤️ 百姓口碑 · 县太爷','📈 仕途稳健 · 中层骨干',
+'🍵 清流一生 · 问心无愧','💰 闷声发财 · 富足晚年','🛋️ 躺平科员 · 岁月静好','🌅 功成身退 · 平安是福'];
+function achCond(id){
+ensureV6();
+switch(id){
+case 'r1':return S.rank>=1;case 'r2':return S.rank>=2;case 'r3':return S.rank>=3;
+case 'r4':return S.rank>=4;case 'r5':return S.rank>=5;case 'r6':return S.rank>=6;
+case 'r7':return S.rank>=7;case 'r8':return S.rank>=8;case 'r9':return S.rank>=9;case 'r10':return S.rank>=10;
+case 'clean90':return S.st.clean>=90;case 'clean95':return S.st.clean>=95;
+case 'babi0':return S.turn>=120&&S.babi===0;
+case 'money100':return S.money>=100;case 'money300':return S.money>=300;
+case 'net80':return S.net>=80;case 'happy90':return S.happy>=90;case 'child85':return S.child>=85;
+case 'degree3':return (S.degree||0)>=3;
+case 'proj1':return S.projDone&&S.projDone.length>=1;
+case 'proj3':return S.projDone&&S.projDone.length>=3;
+case 'proj5':return S.projDone&&S.projDone.length>=5;
+case 'projlife':return !!(S.projDone&&S.projDone.some(function(p){return p.kind==='life';}));
+case 'faction':return !!(S.faction&&S.faction.mine);
+case 'fac80':return !!(S.faction&&S.faction.mine&&S.faction.favor[S.faction.mine]>=80);
+case 'sec85':return !!(S.secretary&&S.secretary.loyal>=85);
+case 'unity85':return S.unity>=85;
+case 'op1':return S.stats6.opinionResolved>=1;case 'op3':return S.stats6.opinionResolved>=3;
+case 'public85':return S.opinion.public>=85;
+case 'patrol1':return S.patrol.rounds>=1;case 'patrolclean':return S.patrol.cleanPass>=1;
+case 'style85':return S.family6.style>=85;
+case 'script1':return DEX.scriptWins.length>=1;case 'script4':return DEX.scriptWins.length>=4;
+case 'chal1':return DEX.challengeWins.length>=1;
+case 'lieflat':return S.age>=55&&S.rank<=1;
+case 'end3':return Object.keys(DEX.endings).length>=3;
+case 'end6':return Object.keys(DEX.endings).length>=6;
+case 'posts5':return DEX.posts.length>=5;
+case 'ev50':return Object.keys(DEX.events).length>=50;
+case 'policy3':return S.policies&&S.policies.length>=3;
+case 'debt30':return S.turn>60&&S.budget&&S.budget.debt<30;
+case 'minsheng':return !!(S.budget&&S.budget.alloc.minsheng>=35);
+case 'reporter80':return S.opinion.reporter.rel>=80;
+case 'spouse90':return S.rel.rS>=90;
+case 'health95':return S.st.health>=95;
+case 'amb90':return S.st.amb>=90;case 'loyal95':return S.st.loyal>=95;
+}
+return false;
+}
+var ACHS=[
+['r1','🎖️','初露锋芒','晋升副科长'],['r2','🎖️','独当一面','晋升科长'],['r3','🎖️','副处之门','晋升副局长'],
+['r4','🎖️','正处实职','晋升局长'],['r5','🎖️','县领导','晋升副县长'],['r6','🎖️','一县之长','晋升县长'],
+['r7','🏛️','副厅门槛','晋升副市长'],['r8','🏛️','主政一市','晋升市长'],['r9','🏛️','省部级后备','晋升副省长'],
+['r10','👑','封疆大吏','晋升省长'],
+['clean90','🪷','清廉标兵','廉洁度达到90'],['clean95','🪷','两袖清风','廉洁度达到95'],
+['babi0','🛡️','零把柄','仕途10年把柄为零'],
+['money100','💰','百万身家','个人资金达到100万'],['money300','💰','闷声发大财','个人资金达到300万'],
+['net80','🤝','八面来风','综合人脉达到80'],['happy90','🏠','家庭美满','家庭幸福达到90'],
+['child85','🎓','教子有方','子女成才达到85'],['degree3','📚','学霸干部','取得3个学位'],
+['proj1','🏗️','项目落地','建成第一个重大项目'],['proj3','🏗️','建设者','建成3个重大项目'],
+['proj5','🏙️','城市缔造者','建成5个重大项目'],['projlife','❤️','民生为本','建成一个民生工程'],
+['faction','♟️','站队入局','加入一个派系'],['fac80','♟️','派系红人','本派系好感达到80'],
+['sec85','🧑‍💼','得力秘书','秘书忠诚达到85'],['unity85','👥','班子团结','班子团结度达到85'],
+['op1','📣','舆情处置者','成功化解一次舆情'],['op3','📣','危机公关高手','成功化解3次舆情'],
+['public85','🌟','网民口碑','网民口碑达到85'],
+['patrol1','🔍','巡视过关','完成一轮巡视专项'],['patrolclean','🔍','巡视零问题','巡视只查出形式主义小问题'],
+['style85','🏮','清廉家风','家风值达到85'],
+['script1','🎬','剧本通关','通关任意一个剧本'],['script4','🎬','全剧本制霸','通关全部4个剧本'],
+['chal1','⚡','挑战达成','完成任意一个挑战'],
+['lieflat','🛋️','躺平达人','55岁仍是科员/副科'],
+['end3','📖','多面人生','收集3种结局'],['end6','📖','仕途百科','收集6种结局'],
+['posts5','🗺️','历任五岗','图鉴收集5个岗位'],['ev50','🎲','阅历丰富','图鉴触发50种事件'],
+['policy3','📜','政策组合拳','同时生效3项政策'],['debt30','💳','化债能手','债务率压到30%以下'],
+['minsheng','🏠','民生优先','民生预算占比达到35%'],['reporter80','📰','媒体之友','记者关系达到80'],
+['spouse90','💑','伉俪情深','配偶感情达到90'],['health95','💪','身体倍棒','健康达到95'],
+['amb90','👑','野心勃勃','野心达到90'],['loyal95','🚩','忠诚担当','忠诚达到95']
+];
+var pendingAch=[];
+function checkAchievements(){
+if(!S||S.over&&!S._finalAch)return;
+ACHS.forEach(function(a){
+ if(!DEX.ach[a[0]]&&achCond(a[0])){
+  DEX.ach[a[0]]=curYear()+'年'+curMonth()+'月';saveDex();
+  pendingAch.push(a);
+  log('🎖️ 成就解锁：「'+a[2]+'」——'+a[3],'gold');
+ }
+});
+tryShowAch();
+}
+function tryShowAch(){
+if(busy||!pendingAch.length)return;
+var ov=$('overlay');if(ov&&ov.classList.contains('show'))return;
+var a=pendingAch.shift();
+showSheet('<div class="kicker">成就解锁</div>'+
+ '<div class="reddoc" style="text-align:center"><div style="font-size:44px">'+a[1]+'</div>'+
+ '<div class="rd-title" style="color:#a81e24">🎖️ '+a[2]+'</div>'+
+ '<p style="text-indent:0;text-align:center">'+a[3]+'<br>特发此状，以资鼓励。</p>'+
+ '<div class="rd-sign">江州省组织部<span class="seal">江州省<br>组织部</span></div></div>'+
+ '<div class="opts"><button class="opt primary" id="achOk">收下奖状</button></div>');
+$('achOk').addEventListener('click',function(){hideSheet();});
+}
+
+// ---------- 舆情媒体 ----------
+function opinionTemp(h){return h<25?'平稳':(h<50?'关注':(h<75?'发酵':'沸腾'));}
+var OPINION_SEEDS=[
+['群众发帖','有网友发帖反映窗口办事「脸难看、事难办」，配图拍到了工作人员玩手机。'],
+['记者暗访','省台记者暗访发现个别单位午休时间大门紧闭，群众吃闭门羹。'],
+['自媒体爆料','本地自媒体爆料：某工程围挡占道半年没人管，评论区炸了锅。'],
+['直播问政','直播问政节目里，市民连线质问供暖温度不达标，镜头对准了你。'],
+['群众发帖','短视频平台上，一段「干部下乡摆拍」的视频被大量转发。'],
+['自媒体爆料','有博主整理「奇葩证明」清单，你辖区被点名两次。']
+];
+function seedOpinion(force){
+ensureV6();
+if(S.opinion.active)return false;
+var topic;
+var projProb=S.projects&&S.projects.some(function(p){return p.problem;});
+if(projProb&&Math.random()<0.6)topic=['项目舆情','在建项目被群众拍视频吐槽：施工扰民、进度拖沓，质疑「是不是烂尾了」。'];
+else if(S.budget&&S.budget.alloc.minsheng<22&&Math.random()<0.5)topic=['民生舆情','网友晒出排队办事的长队，吐槽民生投入不足，帖子热度攀升。'];
+else if(S.policies&&S.policies.length>=3&&Math.random()<0.4)topic=['政策争议','你出台的政策组合拳引发网上争议，有人叫好有人质疑「折腾」。'];
+else topic=pick(OPINION_SEEDS);
+var heat=ri(28,45)+(hasTrait('zhaohei')?10:0)-Math.round((S.opinion.reporter.rel-50)*0.15);
+S.opinion.active={stage:0,heat:clamp(heat,15,80),topic:topic[0],desc:topic[1],age:0,paused:false};
+S.opinion.heat=clamp(S.opinion.active.heat,0,100);
+log('📣 舆情出现：'+topic[0]+'——'+topic[1],'bad');
+pushWx('leader','网上有点声音，你关注一下，妥善处置，别发酵。');
+return true;
+}
+function opinionMonthly(){
+ensureV6();
+var o=S.opinion;
+o.media=clamp(o.media+(o.media>50?-0.4:0.4),0,100);
+o.public=clamp(o.public+(S.st.loyal>=70?0.5:-0.3),0,100);
+if(o.active){
+ var a=o.active;a.age++;
+ if(a.paused){
+  a.paused=false;a.heat-=18;
+  log('📣 调查结果公布，舆情热度回落，网友评价「态度还算诚恳」。','good');
+ }else{
+  a.heat=clamp(a.heat+ri(8,15),0,100);
+  if(a.heat>=75&&a.stage<3)a.stage=3;
+  else if(a.heat>=55&&a.stage<2)a.stage=2;
+  else if(a.heat>=38&&a.stage<1)a.stage=1;
+  if(a.stage>=2)log('🔥 舆情「'+a.topic+'」'+(a.stage>=3?'已惊动上级批示':'冲上本地热搜')+'，热度 '+Math.round(a.heat)+'，再不回应要出事。','bad');
+  if(a.stage>=3){
+   var ps=applyDelta({amb:-3,rL:-4,loyal:-2});
+   log('📄 上级对舆情作出批示，要求限期整改并报送情况。'+(ps?'（'+ps+'）':'') ,'bad');
+  }
+ }
+ o.heat=a.heat;
+ if(a.heat<15)resolveOpinion('舆情自然降温，关注度消退。');
+}else{
+ o.heat=clamp(o.heat-4,0,100);
+ var p=0.055+S.babi/600+(S.st.clean<60?0.04:0)+(hasTrait('zhaohei')?0.08:0)
+  +(S.budget&&S.budget.alloc.minsheng<22?0.04:0)
+  +(S.projects&&S.projects.some(function(x){return x.problem;})?0.05:0);
+ if(Math.random()<p)seedOpinion();
+}
+}
+function resolveOpinion(msg){
+var o=S.opinion;
+o.active=null;o.heat=clamp(o.heat-10,0,100);
+o.public=clamp(o.public+4,0,100);o.media=clamp(o.media+2,0,100);
+S.stats6.opinionResolved++;
+log('✅ '+msg+' 网民口碑回升。','good');
+checkAchievements();
+}
+function panelOpinion(){
+ensureV6();
+var o=S.opinion,a=o.active;
+var stageNames=['发现','发酵','上热搜','上级批示'];
+var head='<p>舆情热度 <b>'+Math.round(o.heat)+'</b>（温度：<b>'+opinionTemp(o.heat)+'</b>）· 媒体关系 <b>'+Math.round(o.media)+'</b> · 网民口碑 <b>'+Math.round(o.public)+'</b><br>'+
+ '长期跟踪你的记者：<b>'+o.reporter.name+'</b>（江州日报，关系 '+Math.round(o.reporter.rel)+'）· 已化解舆情 '+S.stats6.opinionResolved+' 次<br>回应舆情不耗行动，宣传与记者互动耗 1 次行动。本月行动剩 '+S.acts+' 次。</p>';
+var activeHtml='';
+if(a){
+ activeHtml='<div class="delta" style="background:#fdecec"><b>🔥 进行中舆情：'+a.topic+'</b>（阶段：'+stageNames[a.stage]+' · 热度 '+Math.round(a.heat)+'）<br>'+a.desc+'</div>'+
+ '<div class="opts">'+
+ '<button class="opt" data-op="open">📢 第一时间公开回应+整改<small>热度大降、口碑涨；把柄缠身时可能被追问露馅</small></button>'+
+ '<button class="opt" data-op="investigate">🔍 调查核实后回应<small>热度小降，下月公布结果再降一波</small></button>'+
+ '<button class="opt" data-op="cold">🧊 冷处理<small>不回应，可能自然降温，也可能发酵上热搜</small></button>'+
+ '<button class="opt" data-op="delete">🗑️ 删帖压热度<small>热度速降但埋把柄，35%被截图二次发酵</small></button>'+
+ '<button class="opt" data-op="blame">👉 甩锅下属<small>热度降，班子团结与忠诚受损，可能反噬</small></button>'+
+ '</div>';
+}else{
+ activeHtml='<div class="delta">当前无进行中舆情，网络一片祥和。主动宣传可以涨口碑与赏识。</div>';
+}
+showSheet('<div class="kicker">舆情媒体</div><h2>📣 舆情处置中心</h2>'+head+activeHtml+
+ '<div class="opts">'+
+ '<button class="opt" data-op="promo">📰 政绩宣传报道<small>耗行动：口碑↑ 领导赏识↑，过度包装有风险</small></button>'+
+ '<button class="opt" data-op="typical">🏅 典型经验推广<small>耗行动：组织部长好感↑ 口碑↑</small></button>'+
+ '<button class="opt" data-op="interview">🎙️ 接受记者专访<small>耗行动：选话术，记者关系与口碑双涨</small></button>'+
+ '<button class="opt" data-op="leak">🤫 给记者提供线索<small>耗行动：记者关系大涨，爆料杀伤力下降</small></button>'+
+ '<button class="opt" data-op="refuse">🚪 拒绝采访<small>耗行动：记者关系下降，下次爆料更狠</small></button>'+
+ '</div>'+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-op]'),function(btn){
+ btn.addEventListener('click',function(){
+  var m=btn.getAttribute('data-op');
+  if(m==='open'||m==='investigate'||m==='cold'||m==='delete'||m==='blame'){respondOpinion(m);return;}
+  if(S.over){toast('仕途已落幕');return;}
+  if(!spendAct())return;
+  var sum,msg;
+  if(m==='promo'){
+   if(Math.random()<0.18){sum=applyDelta({loyal:-3,amb:-2});o.public=clamp(o.public-6,0,100);
+    msg='📰 宣传稿过度包装被网友扒出数据注水，口碑受损';}
+   else{sum=applyDelta({loyal:3,rL:3,exp:2});o.public=clamp(o.public+5,0,100);o.media=clamp(o.media+3,0,100);
+    msg='📰 政绩宣传报道刊发，群众点赞，领导很满意';}
+  }else if(m==='typical'){
+   sum=applyDelta({rO:4,loyal:3,cap:2});o.public=clamp(o.public+4,0,100);
+   msg='🏅 你的工作经验被上级转发推广，成了典型';
+  }else if(m==='interview'){
+   var good=Math.random()<(hasTrait('yanjiang')?0.85:0.65);
+   if(good){sum=applyDelta({amb:3,net:3,loyal:2});o.reporter.rel=clamp(o.reporter.rel+8,0,100);o.public=clamp(o.public+6,0,100);
+    msg='🎙️ 专访对答如流，金句被剪成短视频传播';}
+   else{sum=applyDelta({amb:-2});o.reporter.rel=clamp(o.reporter.rel+3,0,100);o.public=clamp(o.public-3,0,100);
+    msg='🎙️ 专访时一句话说得不严谨，被断章取义传播';}
+  }else if(m==='leak'){
+   sum=applyDelta({net:2});o.reporter.rel=clamp(o.reporter.rel+12,0,100);o.media=clamp(o.media+5,0,100);
+   msg='🤫 你给'+o.reporter.name+'提供了一条有价值的线索，她记下了这份人情';
+  }else{
+   sum=applyDelta({amb:1});o.reporter.rel=clamp(o.reporter.rel-10,0,100);o.media=clamp(o.media-5,0,100);
+   msg='🚪 你拒绝了采访，'+o.reporter.name+'在笔记本上重重记了一笔';
+  }
+  o.reporter.met++;
+  log(msg+(sum?'（'+sum+'）':''),'good');
+  hideSheet();afterChange();toast(msg);
+ });
+});
+}
+function respondOpinion(m){
+ensureV6();
+var o=S.opinion,a=o.active;if(!a)return;
+var bonus=(hasTrait('yanjiang')?8:0)+Math.round((o.reporter.rel-50)*0.12);
+var sum,msg;
+if(m==='open'){
+ var drop=24+Math.round(S.st.loyal/5)+bonus;
+ a.heat-=drop;
+ if(S.babi>=55&&Math.random()<0.35){
+  a.heat+=22;sum=applyDelta({amb:-3,clean:-2});
+  msg='📢 你公开回应，但网友追问细节时露出破绽，热度反弹';
+ }else{
+  sum=applyDelta({loyal:3,rL:2});o.public=clamp(o.public+6,0,100);o.media=clamp(o.media+3,0,100);
+  msg='📢 第一时间公开回应并公布整改措施，网友评价「有担当」';
+ }
+}else if(m==='investigate'){
+ a.heat-=12+bonus;a.paused=true;
+ sum=applyDelta({exe:2});o.public=clamp(o.public+3,0,100);
+ msg='🔍 你宣布成立调查组核实，承诺一周内公布结果，舆情暂时稳住';
+}else if(m==='cold'){
+ if(Math.random()<0.42){a.heat-=20;msg='🧊 冷处理奏效，热点被其他新闻盖过，舆情降温';sum=applyDelta({amb:1});}
+ else{a.heat+=16;a.stage=Math.min(3,a.stage+1);msg='🧊 冷处理失败，舆情继续发酵，质疑「装聋作哑」';sum=applyDelta({loyal:-3,rL:-2});o.public=clamp(o.public-5,0,100);}
+}else if(m==='delete'){
+ a.heat-=30;
+ if(Math.random()<0.35){
+  a.heat+=48;a.stage=Math.min(3,a.stage+1);
+  sum=applyDelta({babi:6,loyal:-4});o.public=clamp(o.public-9,0,100);o.media=clamp(o.media-7,0,100);
+  msg='🗑️ 删帖被网友截图存档，「删帖实锤」二次发酵，热度爆表';
+ }else{
+  sum=applyDelta({babi:4});o.media=clamp(o.media-3,0,100);
+  msg='🗑️ 相关帖子被清理，热度迅速下降，但圈子里都心知肚明';
+ }
+}else{
+ a.heat-=18;S.unity=clamp(S.unity-8,0,100);
+ if(Math.random()<0.25){
+  a.heat+=26;sum=applyDelta({loyal:-5,net:-4});o.public=clamp(o.public-7,0,100);
+  msg='👉 被甩锅的下属站出来自证清白，舆论反噬到你身上';
+ }else{
+  sum=applyDelta({loyal:-4,amb:2});o.public=clamp(o.public-4,0,100);
+  msg='👉 责任推给了具体经办人，你暂时脱身，班子里却有了怨气';
+ }
+}
+a.heat=clamp(a.heat,0,100);o.heat=a.heat;
+log(msg+(sum?'（'+sum+'）':''),a.heat<15?'good':'bad');
+if(a.heat<15)resolveOpinion('舆情处置得当，热度消退。');
+hideSheet();afterChange();toast(msg);
+}
+// ---------- 巡视专项 ----------
+var PATROL_STEPS=[
+['动员会','省委巡视组进驻，召开巡视工作动员会，组长讲话意味深长。',
+ [['表态坚决配合','loyal:3','你表态全盘接受监督，组长微微点头。'],
+  ['汇报成绩为主','amb:2,loyal:-2','你大谈成绩，对问题轻描淡写，组长在本子上记了几笔。'],
+  ['私下打听巡视重点','babi:3,net:2','你托人打听巡视组的关注点，心里有了底，但也留下了痕迹。']]],
+['个别谈话','巡视组与你单独谈话，问到了几个敏感问题。',
+ [['如实汇报','clean:2,loyal:2','你如实汇报工作与问题，谈话氛围坦诚。'],
+  ['遮遮掩掩','babi:2,amb:-1','你避重就轻，巡视组明显不满意。'],
+  ['主动交代小问题','clean:4,babi:-6','你主动交代了几个小问题，组织认为态度端正。']]],
+['查阅资料','巡视组调阅近三年的会议记录、财务凭证与项目档案。',
+ [['全程配合调阅','exe:2,clean:1','资料齐全规范，巡视组查阅顺利。'],
+  ['连夜补台账','health:-3,exe:3','你连夜组织补齐台账，表面过关。'],
+  ['销毁敏感痕迹','babi:9,clean:-6','你让人处理了几份敏感材料——这是巡视大忌。']]],
+['下沉调研','巡视组不打招呼下沉到基层走访群众。',
+ [['陪同走访听真话','loyal:4,exp:2','群众反映的问题你当场认领整改。'],
+  ['提前打招呼布置','babi:5,loyal:-3','基层提前「统一口径」，群众却说了实话。'],
+  ['不干预、不陪同','clean:2,loyal:1','你严格遵守巡视纪律，不干扰调研。']]],
+['反馈意见','巡视组反馈意见，问题清单摆在桌上。',
+ [['全盘认领','loyal:3,clean:2','你全盘认领问题，表态立行立改。'],
+  ['部分申辩','amb:2,loyal:-2','你对部分问题提出申辩，巡视组保留意见。'],
+  ['强调客观原因','amb:-2,net:-2','你大谈客观困难，组长脸色沉了下来。']]],
+['整改落实','进入整改阶段，逐项销号、举一反三。',
+ [['真改实改','clean:4,loyal:3,exe:2','你挂牌督办逐项整改，群众看得见变化。'],
+  ['纸面整改','babi:4,clean:-3','整改报告写得漂亮，问题原地打转。'],
+  ['借机整肃队伍','grit:3,unity:-4','你借巡视东风整肃作风，队伍震动不小。']]]
+];
+function patrolIssues(){
+ensureV6();
+var issues=[];
+if(S.babi>=55)issues.push({t:'违规收受礼品礼金问题线索',sev:3});
+else if(S.babi>=32)issues.push({t:'公务接待与交往边界不够规范',sev:2});
+if(S.projects&&S.projects.some(function(p){return p.problem;}))issues.push({t:'重大项目推进不力、问题处置迟缓',sev:2});
+if(S.budget&&S.budget.debt>90)issues.push({t:'政府债务风险防控不到位',sev:2});
+if(S.budget&&S.budget.alloc.minsheng<22)issues.push({t:'民生领域短板突出、信访积压',sev:2});
+if(S.opinion.public<42)issues.push({t:'群众满意度不高、舆情处置被动',sev:1});
+if(!issues.length||(S.st.clean>=85&&S.babi<30)){
+ issues=[{t:'形式主义仍有表现：会议偏多、文风不实',sev:1},
+         {t:'台账资料规范化水平有待提升',sev:1}];
+}else{
+ issues.push({t:'形式主义、官僚主义问题仍需整治',sev:1});
+}
+return issues;
+}
+function patrolMonthly(){
+ensureV6();
+var p=S.patrol;
+p.rectify.forEach(function(r){
+ if(!r.done&&S.turn>r.due&&!r.warned){
+  r.warned=true;
+  var s=applyDelta({amb:-3,rO:-3});
+  log('📋 巡视整改事项「'+r.t+'」逾期未销号，被上级通报批评。'+(s?'（'+s+'）':'') ,'bad');
+ }
+});
+if(!p.active&&!S.over&&S.turn>=p.next){
+ p.active={step:0,risk:0,honest:0,issues:null};
+ log('🔍 省委巡视组进驻！为期数月的巡视专项开始，在「巡视」面板逐步应对。','gold');
+ pushWx('leader','巡视组到了，全力配合，实事求是。');
+ toast('🔍 巡视组进驻，打开巡视面板应对');
+}
+}
+function panelPatrol(){
+ensureV6();
+var p=S.patrol;
+var rectHtml='';
+if(p.rectify.length){
+ rectHtml='<div class="delta"><b>📋 整改清单</b><br>'+p.rectify.map(function(r,i){
+  return (r.done?'✅ ':'⏳ ')+esc(r.t)+(r.done?'（已销号）':'（期限 '+r.due+' 回合前）')+
+   (!r.done?' <button class="chip" data-rect="'+i+'" style="padding:4px 12px;font-size:12px">整改销号（耗行动）</button>':'');
+ }).join('<br>')+'</div>';
+}
+if(!p.active){
+ showSheet('<div class="kicker">巡视专项</div><h2>🔍 巡视工作</h2>'+
+  '<p>已完成巡视 <b>'+p.rounds+'</b> 轮 · 零问题过关 <b>'+p.cleanPass+'</b> 次<br>'+
+  '下一轮巡视预计在第 <b>'+p.next+'</b> 回合前后进驻（每3-5年一轮，把柄风险高时可能提前）。<br>'+
+  '巡视问题清单与你的真实情况挂钩：廉洁过硬，查到的只有形式主义小问题。</p>'+rectHtml+panelClose());
+ bindClose();bindRectify();return;
+}
+var a=p.active;
+if(a.step>=PATROL_STEPS.length){finishPatrol();return;}
+var st=PATROL_STEPS[a.step];
+var issuesHtml='';
+if(a.step>=4&&a.issues){
+ issuesHtml='<div class="delta" style="background:#fdf3d7"><b>巡视发现问题清单：</b><br>'+
+  a.issues.map(function(x){return '· '+esc(x.t)+'（'+['','一般','较重','严重'][x.sev]+'）';}).join('<br>')+'</div>';
+}
+showSheet('<div class="kicker">巡视专项 · 第'+(a.step+1)+'/6步</div><h2>🔍 '+st[0]+'</h2>'+
+ '<p>'+st[1]+'<br>每步抉择耗 1 次行动。本月行动剩 '+S.acts+' 次。</p>'+issuesHtml+
+ '<div class="opts">'+st[2].map(function(o,i){
+  return '<button class="opt" data-pat="'+i+'">'+o[0]+'</button>';}).join('')+
+ '</div>'+rectHtml+panelClose());
+bindClose();bindRectify();
+Array.prototype.forEach.call(document.querySelectorAll('[data-pat]'),function(btn){
+ btn.addEventListener('click',function(){
+  if(S.over){toast('仕途已落幕');return;}
+  if(!spendAct())return;
+  var o=st[2][+btn.getAttribute('data-pat')];
+  var d={};
+  o[1].split(',').forEach(function(kv){var p2=kv.split(':');d[p2[0]]=+p2[1];});
+  if(d.unity!=null){S.unity=clamp(S.unity+d.unity,0,100);delete d.unity;}
+  var sum=applyDelta(d);
+  if(o[0].indexOf('销毁')>=0||o[0].indexOf('打招呼')>=0)a.risk+=3;
+  if(o[0].indexOf('如实')>=0||o[0].indexOf('主动交代')>=0||o[0].indexOf('全盘认领')>=0||o[0].indexOf('真改')>=0)a.honest+=1;
+  log('🔍 巡视·'+st[0]+'：'+o[2]+(sum?'（'+sum+'）':''),'gold');
+  a.step++;
+  if(a.step===4&&!a.issues)a.issues=patrolIssues();
+  save();
+  if(a.step>=PATROL_STEPS.length){finishPatrol();return;}
+  panelPatrol();
+ });
+});
+}
+function bindRectify(){
+Array.prototype.forEach.call(document.querySelectorAll('[data-rect]'),function(btn){
+ btn.addEventListener('click',function(){
+  if(!spendAct())return;
+  var r=S.patrol.rectify[+btn.getAttribute('data-rect')];
+  r.done=true;
+  var sum=applyDelta({clean:2,loyal:2,exe:1});
+  log('✅ 巡视整改销号：「'+r.t+'」整改到位。'+(sum?'（'+sum+'）':''),'good');
+  if(S.patrol.rectify.every(function(x){return x.done;})){
+   var s2=applyDelta({rO:4,clean:2});
+   log('🏅 巡视整改全部销号，上级验收通过，给予肯定。'+(s2?'（'+s2+'）':''),'gold');
+  }
+  save();panelPatrol();render();
+ });
+});
+}
+function finishPatrol(){
+ensureV6();
+var p=S.patrol,a=p.active;
+var issues=a.issues||patrolIssues();
+var severe=issues.some(function(x){return x.sev>=3;});
+var onlySmall=issues.every(function(x){return x.sev<=1;});
+p.rounds++;S.stats6.patrolDone++;
+p.active=null;
+p.next=S.turn+ri(36,60);
+if(Math.random()<0.2){p.next=Math.min(p.next,S.turn+12);
+ log('🔍 上级表示将适时开展巡视「回头看」，整改不能松劲。');}
+history('完成一轮巡视专项');
+if(severe&&(S.babi>=70&&S.st.clean<=55)){
+ save();render();
+ showDiscipline('巡视移交问题线索','巡视组将严重问题线索移交纪委监委核查。账目、交往、项目档案一并封存，你的仕途悬于一线。',10);
+ checkAchievements();return;
+}
+issues.forEach(function(x){
+ p.rectify.push({t:x.t,due:S.turn+6,done:false,warned:false});
+});
+var sum,msg;
+if(onlySmall){
+ p.cleanPass++;
+ sum=applyDelta({clean:3,loyal:3,rO:3});
+ S.opinion.public=clamp(S.opinion.public+3,0,100);
+ msg='巡视只查出形式主义等小问题，你的廉洁经得起检验。整改后过关，组织更加信任你。';
+}else{
+ sum=applyDelta({amb:-2,clean:1});
+ msg='巡视反馈了 '+issues.length+' 个问题，已列入整改清单，6个月内逐项销号。';
+}
+log('🔍 巡视专项结束：'+msg+(sum?'（'+sum+'）':''),'gold');
+save();render();
+showResult('巡视反馈','🔍 巡视专项结束',msg+'<br>问题清单已进入「巡视」面板整改清单，逐项销号。',sum);
+checkAchievements();
+}
+
+// ---------- 家族深化（覆盖 v5 panelFamily） ----------
+function familyMonthly(){
+ensureV6();
+var f=S.family6;
+f.spouseCareer=clamp(f.spouseCareer+(S.rel.rS>=65?0.6:-0.4)+ri(-1,1)*0.4,5,100);
+f.parentsHealth=clamp(f.parentsHealth-(S.age>=40?0.55:0.3)+ri(-1,1)*0.3,5,100);
+if(f.style>=70){S.babi=clamp(S.babi-1,0,100);S.st.clean=clamp(S.st.clean+0.2,0,100);}
+if(f.style<40&&S.st.clean<70)S.babi=clamp(S.babi+1,0,100);
+if(!f.childPending&&!f.childPath&&S.turn>=96&&Math.random()<0.2){
+ f.childPending=true;
+ log('🎓 孩子到了人生岔路口：考公、经商还是出国？在「家族」面板抉择。','gold');
+}
+if(!f.spousePending&&Math.random()<0.03){
+ f.spousePending=true;
+ log('💬 配偶单位要调整岗位，有人暗示你打个招呼就能去好部门（家族面板处理）。');
+}
+if(!f.parentSick&&f.parentsHealth<45&&Math.random()<0.12){
+ f.parentSick=true;
+ var s=applyDelta({happy:-5,health:-2});
+ log('🏥 父母身体亮起红灯，住院治疗需要陪护与费用。'+(s?'（'+s+'）':'') ,'bad');
+}
+if(f.childPath==='biz'&&Math.random()<0.06){
+ var s2=applyDelta({money:ri(4,9),happy:2});
+ log('🧑‍💼 孩子公司接了个新单子，家里喜气洋洋。'+(s2?'（'+s2+'）':''),'good');
+}
+if(f.childPath==='exam'&&Math.random()<0.05){
+ var s3=applyDelta({child:3,happy:3});
+ log('🎓 孩子在体制内站稳脚跟，逢人就夸家教好。'+(s3?'（'+s3+'）':''),'good');
+}
+}
+function panelFamily(){
+ensureV6();
+var f=S.family6;
+var pathName={exam:'考公上岸',biz:'下海经商',abroad:'出国深造'}[f.childPath]||'尚未抉择';
+var pend='';
+if(f.childPending){
+ pend+='<div class="delta" style="background:#fdf3d7"><b>🎓 子女人生抉择</b>：孩子大学毕业，路怎么走？</div><div class="opts">'+
+ '<button class="opt" data-fam="pathExam">🏛️ 支持考公<small>子女成才↑ 家风↑，仕途有传承</small></button>'+
+ '<button class="opt" data-fam="pathBiz">🧑‍💼 支持经商<small>赚钱机会多，但利益输送风险随之而来</small></button>'+
+ '<button class="opt" data-fam="pathAbroad">✈️ 送出国深造（30万元）<small>子女成才大涨，家庭幸福微降</small></button></div>';
+}
+if(f.spousePending){
+ pend+='<div class="delta" style="background:#fdf3d7"><b>💬 配偶调动</b>：打个招呼就能去好部门，帮不帮？</div><div class="opts">'+
+ '<button class="opt" data-fam="spouseHelp">📞 打招呼帮忙<small>配偶感情↑ 幸福↑，但埋把柄、伤家风</small></button>'+
+ '<button class="opt" data-fam="spouseNo">🪷 婉拒，靠自己<small>家风↑ 廉洁↑，配偶一时不理解</small></button></div>';
+}
+if(f.parentSick){
+ pend+='<div class="delta" style="background:#fdecec"><b>🏥 父母住院</b>：需要陪护与治疗费用。</div><div class="opts">'+
+ '<button class="opt" data-fam="parentCare">🧓 请假陪护并承担费用（3万元）<small>父母健康↑ 家庭幸福↑</small></button></div>';
+}
+showSheet('<div class="kicker">子系统</div><h2>👨‍👩‍👧 家族</h2>'+
+ '<p>配偶感情 <b>'+Math.round(S.rel.rS)+'</b> · 配偶事业 <b>'+Math.round(f.spouseCareer)+'</b> · 子女成才 <b>'+Math.round(S.child)+'</b>（'+pathName+'）<br>'+
+ '父母健康 <b>'+Math.round(f.parentsHealth)+'</b> · 家庭幸福 <b>'+Math.round(S.happy)+'</b> · <b>家风值 '+Math.round(f.style)+'</b>（家风好把柄消散快，家风差隐患滋生）<br>本月行动剩 '+S.acts+' 次</p>'+
+ pend+
+ '<div class="opts">'+
+ '<button class="opt" data-fam="kid">🎒 子女培养投入（5 万元）<small>子女成才↑↑ 家庭幸福↑，耗行动</small></button>'+
+ '<button class="opt" data-fam="parent">🧓 赡养父母（2 万元）<small>忠诚↑ 幸福↑ 父母健康↑，耗行动</small></button>'+
+ '<button class="opt" data-fam="spouse">💬 与配偶深谈<small>配偶感情↑↑ 幸福↑，耗行动</small></button>'+
+ '<button class="opt" data-fam="spouseCareer">💼 支持配偶事业<small>配偶事业↑↑ 感情↑，耗行动</small></button>'+
+ '<button class="opt" data-fam="style">🏮 家风建设<small>家风↑ 廉洁↑，立规矩、划界限，耗行动</small></button>'+
+ (f.childPath==='biz'?'<button class="opt" data-fam="childProj">🏗️ 孩子公司想承揽辖区项目<small>资金大涨，但利益输送埋大把柄、伤家风，耗行动</small></button>':'')+
+ '<button class="opt" data-fam="relative">🚧 亲属想插手工程<small>默许赚钱埋雷 / 拒绝伤亲情但守家风，耗行动</small></button>'+
+ '<button class="opt" data-fam="gather">🍲 家族聚会（1 万元）<small>人脉↑ 幸福↑，耗行动</small></button>'+
+ '</div>'+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-fam]'),function(btn){
+ btn.addEventListener('click',function(){
+  var m=btn.getAttribute('data-fam');
+  var costs={kid:5,parent:2,gather:1,pathAbroad:30,parentCare:3};
+  var cost=costs[m]||0;
+  if(S.money<cost){toast('资金不够');return;}
+  if(!spendAct())return;
+  var sum,msg;
+  if(m==='kid'){sum=applyDelta({money:-5,child:ri(5,8),happy:3});msg='🎒 给孩子报了名师辅导，进步明显';}
+  else if(m==='parent'){sum=applyDelta({money:-2,loyal:3,happy:4,clean:1});f.parentsHealth=clamp(f.parentsHealth+5,0,100);msg='🧓 回老家看望父母，老人笑得合不拢嘴';}
+  else if(m==='spouse'){sum=applyDelta({rS:ri(5,8),happy:ri(4,6)});msg='💬 和配偶推心置腹，感情升温';}
+  else if(m==='spouseCareer'){f.spouseCareer=clamp(f.spouseCareer+ri(6,10),0,100);sum=applyDelta({rS:3,happy:3});msg='💼 你支持配偶进修晋升，她在单位站稳了脚跟';}
+  else if(m==='style'){f.style=clamp(f.style+6,0,100);sum=applyDelta({clean:2,loyal:2,happy:1});msg='🏮 召开家庭会议立规矩：不收礼、不插手工程、不打招呼';}
+  else if(m==='gather'){sum=applyDelta({money:-1,net:ri(2,4),happy:4});msg='🍲 家族聚会热热闹闹，亲戚们都夸你有出息';}
+  else if(m==='pathExam'){f.childPath='exam';f.childPending=false;f.style=clamp(f.style+4,0,100);sum=applyDelta({child:8,happy:4});msg='🎓 孩子考公上岸，传承了你的衣钵';}
+  else if(m==='pathBiz'){f.childPath='biz';f.childPending=false;sum=applyDelta({child:5,happy:3,money:5});msg='🧑‍💼 孩子下海经商，闯劲十足';}
+  else if(m==='pathAbroad'){f.childPath='abroad';f.childPending=false;sum=applyDelta({money:-30,child:12,happy:-3});msg='✈️ 孩子出国深造，前途光明，就是家里冷清了些';}
+  else if(m==='spouseHelp'){f.spousePending=false;f.spouseCareer=clamp(f.spouseCareer+12,0,100);f.style=clamp(f.style-6,0,100);
+   sum=applyDelta({rS:6,happy:6,babi:6});msg='📞 一个电话，配偶调去了好部门，家里皆大欢喜——只是这份人情记在了账上';}
+  else if(m==='spouseNo'){f.spousePending=false;f.style=clamp(f.style+7,0,100);
+   sum=applyDelta({clean:3,rS:-4,happy:-2});msg='🪷 你婉拒了打招呼，配偶起初不理解，后来也想通了';}
+  else if(m==='parentCare'){f.parentSick=false;f.parentsHealth=clamp(f.parentsHealth+14,0,100);
+   sum=applyDelta({money:-3,happy:5,loyal:2});msg='🧓 你陪护在病床前，父母转危为安';}
+  else if(m==='childProj'){
+   if(Math.random()<0.5){f.style=clamp(f.style-8,0,100);
+    sum=applyDelta({money:ri(14,24),babi:ri(9,14),happy:3});
+    msg='🏗️ 孩子公司顺利承揽了辖区项目，利润丰厚——但利益输送的把柄也埋下了';}
+   else{f.style=clamp(f.style+5,0,100);
+    sum=applyDelta({clean:4,happy:-4,child:-2});
+    msg='🚧 你划清界限，明确孩子公司不得参与辖区项目，家里闹了几天别扭';}
+  }
+  else if(m==='relative'){
+   if(Math.random()<0.5){f.style=clamp(f.style-7,0,100);
+    sum=applyDelta({money:ri(6,12),babi:ri(7,11),net:2});
+    msg='🏗️ 亲属顺利插手工程分了一杯羹，逢年过节更殷勤了——把柄也更深了';}
+   else{f.style=clamp(f.style+6,0,100);
+    sum=applyDelta({clean:3,happy:-3,net:-2});
+    msg='🚧 你严词拒绝亲属插手工程，亲戚背后说你「六亲不认」';}
+  }
+  log(msg+(sum?'（'+sum+'）':''),'good');
+  hideSheet();afterChange();toast(msg);
+ });
+});
+}
+// ---------- 成就图鉴面板 ----------
+function panelAchieve(){
+ensureV6();
+var got=Object.keys(DEX.ach).length;
+var grid=ACHS.map(function(a){
+ var on=!!DEX.ach[a[0]];
+ return '<div class="achcard'+(on?' on':'')+'"><div style="font-size:22px">'+(on?a[1]:'🔒')+'</div>'+
+  '<b>'+a[2]+'</b><div class="achdesc">'+a[3]+'</div>'+
+  (on?'<div class="achdate">'+DEX.ach[a[0]]+'</div>':'')+'</div>';
+}).join('');
+var endings=ENDING_DEX.map(function(e){
+ var c=DEX.endings[e]||0;
+ return '<span class="chip'+(c?' sel':'')+'" style="cursor:default">'+(c?e+' ×'+c:'？？？ 未解锁')+'</span>';
+}).join('');
+showSheet('<div class="kicker">成就图鉴</div><h2>🎖️ 成就墙 '+got+' / '+ACHS.length+'</h2>'+
+ '<p>图鉴跨存档保留 · 天赋点 <b>'+DEX.talentPoints+'</b>（新局构筑加点+'+(DEX.talentPoints*2)+'）· 剧本通关 '+DEX.scriptWins.length+'/4 · 挑战达成 '+DEX.challengeWins.length+' 次<br>'+
+ '岗位图鉴 '+DEX.posts.length+' 个 · 事件图鉴 '+Object.keys(DEX.events).length+' 种 · 结局图鉴 '+Object.keys(DEX.endings).length+'/13</p>'+
+ '<div class="achgrid">'+grid+'</div>'+
+ '<div class="field"><label>结局图鉴（13）</label><div class="chips">'+endings+'</div></div>'+
+ '<div class="field"><label>岗位图鉴</label><p style="font-size:13px;line-height:1.8">'+
+ (DEX.posts.length?DEX.posts.map(function(p){return esc(p);}).join(' · '):'暂无')+'</p></div>'+
+ panelClose());
+bindClose();
+}
+// ---------- 剧本 / 挑战 ----------
+function scriptProgressText(){
+if(!S.script)return '';
+var sc=scriptById(S.script.id);
+var left=S.script.deadline-S.turn;
+return '🎬 剧本「'+sc.n+'」目标：'+sc.goal+' · '+sc.fmt(S.script.progress)+' · 剩余 '+Math.max(0,left)+' 个月';
+}
+function challengeProgressText(){
+if(!S.challenge)return '';
+var id=S.challenge.id;
+if(id==='speed')return '⚡ 挑战「速通副厅」：当前'+RANKS[S.rank]+'，剩余 '+(S.challenge.deadline-S.turn)+' 个月';
+if(id==='cleanlife')return '🪷 挑战「清廉一生」：当前廉洁 '+Math.round(S.st.clean)+' · 历史最低 '+Math.round(S.stats6.minClean)+'（须≥90）';
+if(id==='rich')return '💰 挑战「闷声发财」：资金 '+S.money+' / 200 万元';
+if(id==='lieflat')return '🛋️ 挑战「躺平退休」：'+S.age+' 岁 · '+RANKS[S.rank]+'（退休时不超过科长）';
+return '';
+}
+function panelScript(){
+ensureV6();
+if(!S.script){toast('当前不在剧本模式');return;}
+var sc=scriptById(S.script.id);
+var pct=clamp((S.script.progress-sc.start)/(sc.target-sc.start)*100,0,100);
+showSheet('<div class="kicker">剧本模式</div><h2>'+sc.n+'</h2>'+
+ '<p>'+sc.d+'<br>目标：<b>'+sc.goal+'</b> · 当前：<b>'+sc.fmt(S.script.progress)+'</b> · 剩余 <b>'+Math.max(0,S.script.deadline-S.turn)+'</b> 个月<br>推进剧本耗 1 次行动，属性越高效果越好。本月行动剩 '+S.acts+' 次。</p>'+
+ '<div class="projbar" style="margin:10px 0"><div class="facfill" style="width:'+pct+'%;background:linear-gradient(90deg,#a81e24,#e3c266)"></div></div>'+
+ '<div class="opts">'+sc.acts.map(function(a,i){
+  return '<button class="opt" data-script="'+i+'">'+a[0]+'<small>'+a[1]+'（看'+LABEL[a[3]]+'）</small></button>';
+ }).join('')+'</div>'+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-script]'),function(btn){
+ btn.addEventListener('click',function(){
+  if(S.over||!S.script)return;
+  if(!spendAct())return;
+  var a=sc.acts[+btn.getAttribute('data-script')];
+  var gain=a[2]*(0.7+S.st[a[3]]/130)*(0.85+Math.random()*0.4);
+  S.script.progress=Math.round((S.script.progress+gain)*10)/10;
+  var sum=applyDelta({exp:2,health:-1});
+  log('🎬 '+a[0]+'：'+sc.fmt(S.script.progress)+'（'+sum+'）','good');
+  hideSheet();afterChange();toast('🎬 '+sc.fmt(S.script.progress));
+  checkScriptEnd();
+ });
+});
+}
+function checkScriptEnd(){
+if(!S.script||S.over)return;
+var sc=scriptById(S.script.id);
+if(S.script.progress>=sc.target){
+ DEX.scriptWins.indexOf(sc.id)<0&&DEX.scriptWins.push(sc.id);
+ DEX.talentPoints+=1;saveDex();
+ var sum=applyDelta({amb:6,exp:6,loyal:5,rO:6,net:5});
+ history('剧本通关：'+sc.n);
+ log('🎬🏆 剧本「'+sc.n+'」通关！'+sc.goal+'达成，奖励天赋点+1。'+(sum?'（'+sum+'）':''),'gold');
+ S.script=null;S.mode='standard';
+ S.unit='江州市人民政府办公室';S.city='江州市';
+ save();render();
+ showResult('剧本通关','🏆 '+sc.n+' · 圆满完成',
+  '你提前完成了组织交办的任务：'+sc.goal+'。上级给予通报表扬，你回到常规仕途轨道，奖励<b>天赋点+1</b>（下局构筑可用）。',sum);
+ checkAchievements();
+}else if(S.turn>=S.script.deadline){
+ var sum2=applyDelta({amb:-6,net:-5,rO:-5});
+ S.coolUntil=Math.max(S.coolUntil,S.turn+12);
+ history('剧本未达标：'+sc.n);
+ log('🎬 剧本「'+sc.n+'」期限已到，目标未达成（'+sc.fmt(S.script.progress)+'），组织调整了你的岗位。'+(sum2?'（'+sum2+'）':''),'bad');
+ S.script=null;S.mode='standard';
+ S.unit='江州市人民政府办公室';S.city='江州市';
+ save();render();
+ showResult('剧本结束','📋 '+sc.n+' · 未达标',
+  '期限已到，目标未完全达成。组织决定调整你的岗位，考察冷却12个月。胜败乃兵家常事，仕途继续。',sum2);
+}
+}
+function scriptMonthly(){
+ensureV6();
+if(S.script){
+ var sc=scriptById(S.script.id);
+ S.script.progress=Math.round((S.script.progress+(sc.target-sc.start)*0.008)*10)/10;
+ if(Math.random()<0.4)log('🎬 '+pick(sc.evs));
+ checkScriptEnd();
+}
+if(S.challenge){
+ var id=S.challenge.id,win=false,fail=false;
+ if(id==='speed'){if(S.rank>=7)win=true;else if(S.turn>=S.challenge.deadline)fail=true;}
+ if(id==='cleanlife'&&S.stats6.minClean<90)fail=true;
+ if(id==='rich'&&S.money>=200)win=true;
+ if(id==='lieflat'&&S.rank>=5)fail=true;
+ if(win){
+  DEX.challengeWins.push(id);DEX.talentPoints+=1;saveDex();
+  var sum=applyDelta({amb:5,loyal:3});
+  log('⚡🏆 挑战「'+chalById(id).n+'」达成！奖励天赋点+1。'+(sum?'（'+sum+'）':''),'gold');
+  history('挑战达成：'+chalById(id).n);
+  S.challenge=null;S.mode='standard';
+  toast('🏆 挑战达成：'+chalById(id).n);
+  checkAchievements();
+ }else if(fail){
+  log('⚡ 挑战「'+chalById(id).n+'」失败，回到常规仕途。','bad');
+  S.challenge=null;S.mode='standard';
+  toast('挑战失败，继续常规仕途');
+ }
+}
+}
+// ---------- v6 月度总线与渲染附加 ----------
+function v6Monthly(){
+ensureV6();
+S.stats6.minClean=Math.min(S.stats6.minClean,S.st.clean);
+if(hasTrait('tiruo'))S.st.health=clamp(S.st.health-(S.age>=40?2:1),0,100);
+if(hasTrait('licai2')&&S.money>0)S.money=Math.round((S.money+S.money*0.003)*10)/10;
+if(hasTrait('shoucang')&&curMonth()===12){
+ var sc2=applyDelta({money:-2,happy:3});
+ log('🏺 年末收藏圈聚会，你淘到一件心头好。'+(sc2?'（'+sc2+'）':''));
+}
+opinionMonthly();
+patrolMonthly();
+familyMonthly();
+scriptMonthly();
+checkAchievements();
+}
+function v6RenderExtra(){
+if(!S)return;
+ensureV6();
+var mc=$('modeCard');
+if(mc){
+ var lines=[];
+ if(S.script)lines.push(scriptProgressText()+' <button class="chip" id="scriptGo" style="padding:4px 14px;font-size:12.5px">推进剧本 →</button>');
+ if(S.challenge)lines.push(challengeProgressText());
+ if(S.opinion.active)lines.push('🔥 舆情进行中：'+S.opinion.active.topic+'（热度 '+Math.round(S.opinion.active.heat)+'）<button class="chip" id="opGo" style="padding:4px 14px;font-size:12.5px">去处置 →</button>');
+ if(S.patrol.active)lines.push('🔍 巡视组进驻中：第'+(S.patrol.active.step+1)+'/6步 <button class="chip" id="patGo" style="padding:4px 14px;font-size:12.5px">应对巡视 →</button>');
+ var rectLeft=S.patrol.rectify.filter(function(r){return !r.done;}).length;
+ if(rectLeft)lines.push('📋 巡视整改待销号 '+rectLeft+' 项');
+ if(lines.length){
+  mc.style.display='block';
+  mc.innerHTML='<h2>📌 当前要务</h2><div style="font-size:13.5px;line-height:2.1">'+lines.join('<br>')+'</div>';
+  var sg=$('scriptGo');if(sg)sg.addEventListener('click',function(){if(!busy)panelScript();});
+  var og=$('opGo');if(og)og.addEventListener('click',function(){if(!busy)panelOpinion();});
+  var pg=$('patGo');if(pg)pg.addEventListener('click',function(){if(!busy)panelPatrol();});
+ }else mc.style.display='none';
+}
+if(S.traits&&S.traits.length){
+ var pm=$('pMeta');
+ if(pm&&pm.innerHTML.indexOf('词条')<0){
+  pm.innerHTML+='<br>词条：<b>'+S.traits.map(function(id){var t=traitById(id);return t?t.n:id;}).join(' · ')+'</b>'+
+   (S.family6?' · 家风 <b>'+Math.round(S.family6.style)+'</b>':'');
+ }
+}
+var ob=document.querySelector('[data-panel="opinion"]');
+if(ob)ob.textContent='📣 舆情'+(S.opinion.active?'🔥':'');
+var pb2=document.querySelector('[data-panel="patrol"]');
+if(pb2)pb2.textContent='🔍 巡视'+(S.patrol.active?'●':'');
+}
+
+// ---------- 构筑开局（覆盖 showStart / startGame） ----------
+var selMode='standard',selScript=0,selChallenge=0,selTraits=[],buildPts={},buildPool=0;
+var BUILD_KEYS=['cap','exe','exp','grit','clean','loyal','amb'];
+var BUILD_BASE={cap:45,exe:42,exp:30,grit:40,clean:80,loyal:55,amb:45};
+function buildTotal(){var s=0;BUILD_KEYS.forEach(function(k){s+=buildPts[k];});return s;}
+function buildBudget(){var s=0;BUILD_KEYS.forEach(function(k){s+=BUILD_BASE[k];});return s+30+DEX.talentPoints*2;}
+function showStart(){
+talentChoices=[];
+var idx=TALENTS.map(function(_,i){return i;});
+for(var i=0;i<3;i++){talentChoices.push(idx.splice(Math.floor(Math.random()*idx.length),1)[0]);}
+selTalent=0;selMode='standard';selScript=0;selChallenge=0;selTraits=[];
+buildPts=Object.assign({},BUILD_BASE);
+function draw(){
+ var remain=buildBudget()-buildTotal();
+ showSheet('<div class="kicker">新的人生</div><h2>🏛️ 青云之路</h2>'+
+  '<p>江州省，2026 年。每月一回合、每回合两次行动；组织考察概率晋升，选岗就任。把柄攒多了巡视组会找上门——你能走到哪一步？</p>'+
+  '<div class="field"><label>你的姓名</label><input id="inName" maxlength="8" placeholder="如：李青云" value="'+esc(draw._name||'')+'"></div>'+
+  '<div class="field"><label>游戏模式</label><div class="chips">'+
+   [['standard','🏛️ 标准仕途'],['script','🎬 剧本模式'],['challenge','⚡ 挑战模式']].map(function(m){
+    return '<button class="chip'+(selMode===m[0]?' sel':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>';}).join('')+
+  '</div></div>'+
+  (selMode==='script'?'<div class="field"><label>选择剧本</label><div id="scriptBox">'+
+   SCRIPTS.map(function(sc,i){return '<button class="talent'+(i===selScript?' sel':'')+'" data-scriptsel="'+i+'"><div class="tt">'+sc.n+'</div><div class="td">'+sc.d+'</div></button>';}).join('')+
+  '</div></div>':'')+
+  (selMode==='challenge'?'<div class="field"><label>选择挑战</label><div id="chalBox">'+
+   CHALLENGES.map(function(c,i){return '<button class="talent'+(i===selChallenge?' sel':'')+'" data-chalsel="'+i+'"><div class="tt">'+c.n+'</div><div class="td">'+c.d+'</div></button>';}).join('')+
+  '</div></div>':'')+
+  '<div class="field"><label>家庭出身</label><div class="chips">'+
+   ORIGINS.map(function(o,i){return '<button class="chip'+(i===selOrigin?' sel':'')+'" data-o="'+i+'">'+o.n+'</button>';}).join('')+
+  '</div><p style="font-size:12.5px;color:#8a7a55">'+ORIGINS[selOrigin].d+'</p></div>'+
+  '<div class="field"><label>入职方式</label><div class="chips">'+
+   ENTRIES.map(function(o,i){return '<button class="chip'+(i===selEntry?' sel':'')+'" data-e="'+i+'">'+o.n+'</button>';}).join('')+
+  '</div><p style="font-size:12.5px;color:#8a7a55">'+ENTRIES[selEntry].d+'</p></div>'+
+  '<div class="field"><label>选择天赋（三选一）</label><div>'+
+   talentChoices.map(function(ti,i){var t=TALENTS[ti];
+    return '<button class="talent'+(i===selTalent?' sel':'')+'" data-t="'+i+'"><div class="tt">'+t.n+'</div><div class="td">'+t.d+'</div></button>';}).join('')+
+  '</div></div>'+
+  '<div class="field"><label>构筑词条（选 3 个，已选 '+selTraits.length+'/3）</label><div class="chips">'+
+   TRAITS.map(function(t){return '<button class="chip'+(selTraits.indexOf(t.id)>=0?' sel':'')+'" data-trait="'+t.id+'" title="'+t.d+'">'+t.n+'</button>';}).join('')+
+  '</div><p style="font-size:12.5px;color:#8a7a55;line-height:1.7">'+
+   (selTraits.length?selTraits.map(function(id){var t=traitById(id);return t.n+'：'+t.d;}).join('<br>'):'点选词条查看效果，正负词条搭配出你的开局流派。')+'</p></div>'+
+  '<div class="field"><label>属性构筑（剩余点数 '+remain+(DEX.talentPoints?'，含天赋点加成 +'+(DEX.talentPoints*2):'')+'）</label>'+
+   BUILD_KEYS.map(function(k){
+    return '<div style="display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px">'+
+     '<span style="width:52px;font-weight:700">'+LABEL[k]+'</span>'+
+     '<button class="chip" data-build="'+k+':-1" style="padding:5px 14px">−</button>'+
+     '<b style="width:34px;text-align:center">'+buildPts[k]+'</b>'+
+     '<button class="chip" data-build="'+k+':1" style="padding:5px 14px">＋</button>'+
+     '<span class="projbar" style="flex:1"><span class="facfill" style="display:block;width:'+buildPts[k]+'%;background:linear-gradient(90deg,#1d3a5f,#57a7e8)"></span></span></div>';
+   }).join('')+
+  '<p style="font-size:12px;color:#8a7a55">总点数固定：加一点必减一点（单项 20–85）。出身/入职/天赋/词条在此基础上再修正。</p></div>'+
+  '<div class="opts"><button class="opt primary" id="startBtn">踏入仕途 →</button></div>');
+ function keepName(){var n=$('inName');if(n)draw._name=n.value;}
+ Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'),function(b){
+  b.addEventListener('click',function(){keepName();selMode=b.getAttribute('data-mode');draw();});});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-scriptsel]'),function(b){
+  b.addEventListener('click',function(){keepName();selScript=+b.getAttribute('data-scriptsel');draw();});});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-chalsel]'),function(b){
+  b.addEventListener('click',function(){keepName();selChallenge=+b.getAttribute('data-chalsel');draw();});});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-o]'),function(b){
+  b.addEventListener('click',function(){keepName();selOrigin=+b.getAttribute('data-o');draw();});});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-e]'),function(b){
+  b.addEventListener('click',function(){keepName();selEntry=+b.getAttribute('data-e');draw();});});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-t]'),function(b){
+  b.addEventListener('click',function(){keepName();selTalent=+b.getAttribute('data-t');draw();});});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-trait]'),function(b){
+  b.addEventListener('click',function(){keepName();
+   var id=b.getAttribute('data-trait'),ix=selTraits.indexOf(id);
+   if(ix>=0)selTraits.splice(ix,1);
+   else if(selTraits.length>=3){toast('词条最多选 3 个，先取消一个');return;}
+   else selTraits.push(id);
+   draw();});});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-build]'),function(b){
+  b.addEventListener('click',function(){keepName();
+   var p=b.getAttribute('data-build').split(':'),k=p[0],d=+p[1];
+   var nv=buildPts[k]+d;
+   if(nv<20||nv>85){toast('单项属性须在 20–85 之间');return;}
+   if(d>0&&buildBudget()-buildTotal()<=0){toast('点数已用完，先减其他属性');return;}
+   buildPts[k]=nv;draw();});});
+ $('startBtn').addEventListener('click',function(){keepName();startGame();});
+ var sh=$('sheet');if(sh&&draw._scroll!=null)sh.scrollTop=draw._scroll;
+}
+draw._name='';draw._scroll=null;
+draw();
+}
+function startGame(){
+if(selTraits.length!==3){toast('请先选满 3 个构筑词条');return;}
+var name=(($('inName')&&$('inName').value)||'').trim()||'李青云';
+var origin=ORIGINS[selOrigin],entry=ENTRIES[selEntry],talent=TALENTS[talentChoices[selTalent]];
+S={name:name,originName:origin.n,entryName:entry.n,talent:talent.id,talentName:talent.n.replace(/^[^ ]+ /,''),
+ age:entry.age,turn:1,acts:2,rank:0,monthsInRank:0,
+ unit:'江州省江州市青溪区委办公室',city:'江州市',flags:{},route:ROUTES.organ,routeName:'党委机关',
+ st:{cap:buildPts.cap,exe:buildPts.exe,exp:buildPts.exp,grit:buildPts.grit,clean:buildPts.clean,loyal:buildPts.loyal,amb:buildPts.amb,health:85},
+ net:35,money:origin.money+(entry.money||0),babi:0,child:10,happy:65,degree:0,
+ finance:'none',lifeStyle:1,house:0,coolUntil:0,deferUntil:0,
+ rel:{rL:50,rO:45,rR:40,rS:70,rM:55,rJ:50},
+ fatigue:{},usedEv:{},fp:[],skelLast:{},memory:[],log:[],history:[],over:false,cause:null,
+ faction:null,secretary:null,secCands:null,team:null,unity:60,visits:{},wxBadge:2,lastPay:null,docs:[],
+ mode:selMode,traits:selTraits.slice(),script:null,challenge:null};
+ensureV4();ensureV6();
+applyDelta(origin.delta);applyDelta(entry.delta);
+if(talent.id==='beijing')S.net=clamp(S.net+6,0,100);
+selTraits.forEach(function(id){
+ var t=traitById(id);if(!t)return;
+ if(t.init)applyDelta(t.init);
+ if(t.money)S.money=Math.max(1,Math.round((S.money+t.money)*10)/10);
+ if(t.degree)S.degree+=t.degree;
+});
+if(DEX.talentPoints>0){DEX.talentPoints=0;saveDex();}
+if(selMode==='script'){
+ var sc=SCRIPTS[selScript];
+ S.rank=sc.rank;S.unit=sc.unit;S.city=sc.city;S.age=Math.max(S.age,29+sc.rank);
+ S.script={id:sc.id,progress:sc.start,deadline:1+sc.months};
+ genTeamIfNeeded();
+ history('剧本开局：'+sc.n+'，就任'+sc.unit);
+ log('🎬 剧本「'+sc.n+'」开始：'+sc.d+'。在「当前要务」里推进剧本。','gold');
+}else if(selMode==='challenge'){
+ var c=CHALLENGES[selChallenge];
+ S.challenge={id:c.id,deadline:1+120};
+ if(c.id==='cleanlife')S.st.clean=Math.max(S.st.clean,92);
+ S.stats6.minClean=S.st.clean;
+ history('挑战开局：'+c.n);
+ log('⚡ 挑战「'+c.n+'」开始：'+c.d,'gold');
+}
+history('以'+entry.n+'方式入职江州省，成为一名科员');
+log('🎉 '+name+' 通过'+entry.n+'进入体制。天赋：'+talent.n+'；词条：'+
+ selTraits.map(function(id){return traitById(id).n;}).join('、'),'gold');
+if(DEX.posts.indexOf(S.unit)<0){DEX.posts.push(S.unit);saveDex();}
+hideSheet();save();render();
+toast(selMode==='script'?'剧本开始！在当前要务推进目标':(selMode==='challenge'?'挑战开始！':'仕途开始！每月可行动 2 次'));
+checkAchievements();
+}
+// ---------- v6 挂钩 ----------
+var _talentMul=talentMul;
+talentMul=function(key){
+ var m=_talentMul(key);
+ if(S&&S.traits)S.traits.forEach(function(id){
+  var t=traitById(id);
+  if(t&&t.mul&&t.mul[key])m*=t.mul[key];
+ });
+ return m;
+};
+var _calcInspection=calcInspection;
+calcInspection=function(){
+ var c=_calcInspection();
+ if(hasTrait('beijing2')){
+  c.factors.push(['词条·背景深厚',6]);
+  c.prob=Math.round(clamp(c.prob+6,3,92)*10)/10;
+ }
+ if(S&&S.opinion&&S.opinion.public>=75){
+  c.factors.push(['网民口碑良好',3]);
+  c.prob=Math.round(clamp(c.prob+3,3,92)*10)/10;
+ }
+ return c;
+};
+var _v5Monthly=v5Monthly;
+v5Monthly=function(){_v5Monthly();v6Monthly();};
+var _render=render;
+render=function(){_render();v6RenderExtra();};
+var _hideSheet=hideSheet;
+hideSheet=function(){_hideSheet();setTimeout(tryShowAch,60);};
+var _afterChange=afterChange;
+afterChange=function(){_afterChange();checkAchievements();};
+var _showEvent=showEvent;
+showEvent=function(ev){
+ if(ev&&ev.id&&!DEX.events[ev.id]){DEX.events[ev.id]=ev.t||ev.id;saveDex();}
+ _showEvent(ev);
+};
+var _choosePost=choosePost;
+choosePost=function(post,target,prob){
+ if(DEX.posts.indexOf(post.name)<0){DEX.posts.push(post.name);saveDex();}
+ _choosePost(post,target,prob);
+ checkAchievements();
+};
+var _finalScore=finalScore;
+finalScore=function(){
+ var extra=S&&S.family6?Math.round(S.family6.style*2):0;
+ return _finalScore()+extra;
+};
+var _endGame=endGame;
+endGame=function(cause,extra){
+ if(S&&!S.over){
+  ensureV6();
+  var e=endingOf(cause);
+  DEX.endings[e.t]=(DEX.endings[e.t]||0)+1;saveDex();
+  if(S.challenge){
+   var id=S.challenge.id,win=false;
+   if(id==='cleanlife'&&cause!=='fall'&&S.stats6.minClean>=90)win=true;
+   if(id==='lieflat'&&cause==='retire'&&S.rank<=2)win=true;
+   if(id==='rich'&&cause!=='fall'&&S.money>=200)win=true;
+   if(id==='speed'&&S.rank>=7)win=true;
+   if(win&&DEX.challengeWins.indexOf(id)<0){
+    DEX.challengeWins.push(id);DEX.talentPoints+=1;saveDex();
+    log('⚡🏆 挑战「'+chalById(id).n+'」达成！奖励天赋点+1。','gold');
+   }
+   S.challenge=null;
+  }
+  S._finalAch=true;
+ }
+ _endGame(cause,extra);
+ checkAchievements();
+};
+
 S=load();
-if(S)ensureV4();
+if(S){ensureV4();ensureV6();}
 if(S&&!S.over){render();toast('已恢复进度：第 '+S.turn+' 回合 · '+RANKS[S.rank]);}
 else if(S&&S.over){render();}
 else{showStart();}
@@ -3324,5 +4338,5 @@ else{showStart();}
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v5 listening on port ' + port);
+ console.log('qingyun modern career sim v6 listening on port ' + port);
 });
