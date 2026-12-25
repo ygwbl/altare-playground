@@ -290,7 +290,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v17 -->
+<!-- qingyun-version: v17.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1622,7 +1622,7 @@ body{background-color:#F4F6FA}
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v17</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v17.1</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -3226,7 +3226,7 @@ function nextTurn(){
 if(busy||S.over||S.acts>0)return;
 for(var k in S.fatigue)S.fatigue[k]=Math.max(0,S.fatigue[k]-1);
 var wasDec=curMonth()===12;
-rivalMonthly17();S.rivals.forEach(function(r){var lead=rivalRank(r)-S.rank;if(lead>maxLead17)maxLead17=lead;});S.turn++;S.monthsInRank++;S.acts=2;
+S.turn++;S.monthsInRank++;S.acts=2;
 var salaryM=SALARY[S.rank]/12;
 var routeM=(S.route&&S.route.moneyMonthly)?S.route.moneyMonthly:0;
 var living=[0.45,0.85,1.6][S.lifeStyle]+S.rank*0.04;
@@ -10700,10 +10700,10 @@ try{
  var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
  if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
 }catch(e){}
-window.__qy16={version:'v17',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
+window.__qy16={version:'v17.1',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
  genEvent:genEvent,chooseEvent:chooseEvent16,eventPool:eventPool,disciplineProb:disciplineProb,catOf:evCat16,
  state:function(){return S;}};
-window.__qy14={version:'v17',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+window.__qy14={version:'v17.1',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
  close:closeScene14,step:stepWalk14,collide:collide14,
  walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
  sceneOpen:function(){return scene14Open;}};
@@ -11893,7 +11893,7 @@ var _panelWechat17=panelWechat;
 panelWechat=function(){ensureWx();ensureBanzi17();wxFlushDigest17();_panelWechat17();};
 var _ensureV17w=ensureV17;
 ensureV17=function(){_ensureV17w();try{ensureBanzi17();wxState17();}catch(e){}};
-window.__v17={version:'v17',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
+window.__v17={version:'v17.1',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
  deptOf17:deptOf17,postIntro17:postIntro17,genPosts:genPosts,chooseEvent:chooseEvent16,
  deptEvent17:deptEvent17,sim17:sim17,state:function(){return S;},
  setTrack:function(t){selTrack17=t;},actions:function(){return ACTIONS;},
@@ -12129,5 +12129,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v17 listening on port ' + port);
+ console.log('qingyun modern career sim v17.1 listening on port ' + port);
 });
