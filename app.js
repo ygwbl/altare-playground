@@ -290,7 +290,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v13 -->
+<!-- qingyun-version: v14 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1007,6 +1007,140 @@ h1,h2,.sheet h2,.card h2,.nextbtn,.titlescreen .bigtitle,.topname .tn,.profile .
  .scene{height:164px}
 }
 
+/* ===== v14 瑕疵修复 + 场景履职 ===== */
+/* 修复1：HUD快捷改资源条下方横排，不再绝对定位压住廉政胶囊 */
+.hudquick{position:static;flex-direction:row;gap:7px;margin-top:9px;z-index:auto}
+.hudquick button{flex:1;min-width:0;padding:7px 6px}
+.resbar{position:relative;z-index:1}
+/* 修复2：账号卡已移至主角卡之后（JS），层叠归零、间距正常 */
+#acctBar{position:relative;z-index:1;margin-top:12px}
+.profile{z-index:3}
+/* 修复3：场景溢出裁剪 + 标签区不透明底，夜景红旗不再透出残影 */
+.scene{overflow:hidden;isolation:isolate}
+.scene svg{display:block}
+.nightbg svg{opacity:.5}
+.capsuletabs{position:relative;z-index:2}
+.capsuletabs button{background:rgba(8,38,30,.96)}
+.capsuletabs button.on{background:linear-gradient(180deg,#23b57a,#12805a)}
+.card{background:linear-gradient(175deg,rgba(13,59,48,.94),rgba(7,38,30,.96))}
+/* 场景全屏层 */
+.scene14{position:fixed;inset:0;z-index:96;display:none;flex-direction:column;overflow-y:auto;
+ background:linear-gradient(180deg,#06231b 0%,#041a14 40%,#020d0a 100%);color:var(--cream);
+ padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.scene14.show{display:flex}
+.sc14-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
+ padding:12px 14px;background:rgba(6,32,26,.96);border-bottom:1px solid rgba(217,180,91,.85);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sc14-ht{flex:1;min-width:0}
+.sc14-kicker{font-size:11.5px;letter-spacing:3px;color:var(--gold-l);font-weight:800}
+.sc14-title{font-size:20px;font-weight:900;letter-spacing:2px;color:#fff}
+.sc14-close{flex:none;width:44px;height:44px;border-radius:50%;cursor:pointer;padding:0;
+ background:linear-gradient(180deg,#11503f,#0a2e26);border:1.5px solid var(--gold);
+ color:var(--gold-l);font-size:19px;font-weight:900;font-family:inherit;
+ box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.sc14-close:active{transform:scale(.92)}
+.sc14-body{width:100%;max-width:600px;margin:0 auto;padding:12px 12px 20px}
+.sc14-hud{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;
+ background:rgba(4,26,20,.88);border:1px solid rgba(217,180,91,.6);border-radius:11px;
+ padding:8px 12px;font-size:12.5px;color:var(--dim);margin-bottom:10px}
+.sc14-hud b{color:var(--gold-l);font-size:14px}
+.sc14-hint{font-size:12.5px;color:var(--dim);line-height:1.7;margin:10px 2px}
+.sc14-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.scene14 .delta{background:rgba(4,26,20,.8);border:1px solid rgba(217,180,91,.45);color:var(--cream);
+ border-radius:11px;padding:11px 13px;font-size:13.5px;line-height:1.8;margin:10px 0}
+.scene14 .kicker{font-size:12px;color:var(--gold-l);font-weight:800;letter-spacing:3px}
+.scene14 h3{color:#fff;font-size:18px;margin:5px 0 8px;letter-spacing:1px}
+.scene14 p{font-size:14px;line-height:1.75}
+.sc14-dialog{position:fixed;inset:0;z-index:97;display:flex;align-items:center;justify-content:center;
+ background:rgba(1,10,8,.72);padding:18px}
+.sc14-dcard{position:relative;width:100%;max-width:520px;max-height:86dvh;overflow-y:auto;
+ background:linear-gradient(178deg,rgba(13,59,48,.98),rgba(6,32,26,.99));
+ border:1px solid rgba(217,180,91,.85);border-radius:16px;padding:18px 16px 16px;color:var(--cream);
+ box-shadow:0 24px 54px rgba(0,0,0,.65)}
+.sc14-dclose{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;cursor:pointer;
+ background:linear-gradient(180deg,#11503f,#0a2e26);border:1.5px solid var(--gold);color:var(--gold-l);
+ font-size:17px;font-weight:900;font-family:inherit;z-index:2}
+.sc14-dcard h3,.sc14-dcard .kicker{padding-right:48px}
+/* 大院走动 */
+.yardwrap{position:relative;border:1.5px solid rgba(217,180,91,.7);border-radius:14px;overflow:hidden;
+ background:#1c4630;box-shadow:0 16px 36px rgba(0,0,0,.55)}
+#yardCv{display:block;width:100%;height:min(58dvh,460px);touch-action:none;cursor:pointer}
+.joystick{position:absolute;left:14px;bottom:14px;width:104px;height:104px;border-radius:50%;
+ background:rgba(4,26,20,.55);border:1.5px solid rgba(217,180,91,.75);touch-action:none;
+ display:flex;align-items:center;justify-content:center}
+.joyknob{width:44px;height:44px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 35% 30%,#f0d98c,#12805a 72%);border:1.5px solid var(--gold);
+ box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.sc14-prompt{margin-top:10px}
+.sc14-actbtn{width:100%;border:1px solid rgba(217,180,91,.6);border-bottom:4px solid rgba(15,107,70,.9);
+ border-radius:12px;background:linear-gradient(180deg,#26c282,#12805a);color:#fff;
+ font-family:inherit;font-size:15.5px;font-weight:900;letter-spacing:1px;padding:14px 10px;cursor:pointer}
+.sc14-actbtn:disabled{background:rgba(10,46,38,.85);color:#8fa89a;border-bottom-color:rgba(15,107,70,.5);cursor:default}
+/* 中巴车窗 */
+.buswin{position:relative;height:228px;border-radius:16px;overflow:hidden;
+ border:2px solid rgba(217,180,91,.75);box-shadow:0 16px 36px rgba(0,0,0,.55),inset 0 0 0 6px rgba(30,20,10,.55);
+ background:linear-gradient(180deg,#bfe3f2 0%,#e8f3d8 55%,#9dbb7a 100%)}
+.bus-sky{position:absolute;inset:0;background:radial-gradient(circle at 82% 16%,rgba(255,240,180,.95),rgba(255,240,180,0) 26%)}
+.bus-layer{position:absolute;left:0;width:200%;background-repeat:repeat-x;animation:busSlide14 7s linear infinite}
+.bus-layer.far{bottom:52px;height:86px;opacity:.55;
+ background-image:linear-gradient(180deg,transparent 34%,#5b7d8a 34%,#5b7d8a 100%);
+ background-size:150px 86px;animation-duration:11s}
+.bus-layer.near{bottom:40px;height:64px;opacity:.8;
+ background-image:linear-gradient(180deg,transparent 42%,#2e6b45 42%,#2e6b45 100%);
+ background-size:96px 64px}
+@keyframes busSlide14{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.bus-road{position:absolute;left:0;right:0;bottom:0;height:44px;background:#39424a;
+ border-top:3px solid #f0d98c}
+.bus-road:after{content:'';position:absolute;left:0;right:0;top:20px;height:4px;
+ background:repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 64px);
+ animation:busSlide14 1.1s linear infinite}
+.bus-place{position:absolute;left:12px;top:12px;background:rgba(4,26,20,.88);color:#fff;
+ border:1px solid rgba(217,180,91,.8);border-radius:11px;padding:7px 12px;font-weight:900;letter-spacing:1px}
+.bus-place small{display:block;color:var(--gold-l);font-size:11.5px;font-weight:700;margin-top:2px}
+.bus-plate{position:absolute;right:12px;top:12px;background:#0d3b30;color:#f0d98c;
+ border:1.5px solid var(--gold);border-radius:8px;padding:5px 10px;font-weight:900;letter-spacing:2px}
+.bus-seats{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;pointer-events:none}
+.bus-seats span{width:64px;height:42px;border-radius:14px 14px 0 0;
+ background:repeating-linear-gradient(45deg,#e6d3a8 0 9px,#d9c48a 9px 18px);
+ border:1px solid rgba(90,64,20,.55);box-shadow:0 -4px 12px rgba(0,0,0,.3)}
+.bus-prog{position:absolute;left:12px;right:12px;bottom:48px;height:7px;border-radius:99px;
+ background:rgba(4,26,20,.55);overflow:hidden}
+.bus-prog i{display:block;height:100%;background:linear-gradient(90deg,#23b57a,#f0d98c);transition:width .6s}
+/* 会议室 */
+.meetroom{border:1.5px solid rgba(217,180,91,.7);border-radius:16px;overflow:hidden;
+ background:linear-gradient(180deg,#3a2a1a 0%,#5d1418 46%,#7d161c 100%);
+ box-shadow:0 16px 36px rgba(0,0,0,.55);padding:12px 10px 14px;margin-bottom:10px}
+.meet-screen{background:linear-gradient(180deg,#f7f3e6,#e9e2cc);color:#26303a;border-radius:10px;
+ border:3px solid #2b2b2b;padding:12px 14px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.meet-screen-k{font-size:11.5px;letter-spacing:3px;color:#a81e24;font-weight:900}
+.meet-screen-t{font-size:18px;font-weight:900;letter-spacing:1px;margin-top:4px;line-height:1.45}
+.meet-screen-d{font-size:12.5px;color:#5c5340;margin-top:5px;line-height:1.6}
+.meet-bubble{margin-top:10px;background:rgba(4,26,20,.9);border:1px solid rgba(217,180,91,.7);
+ border-radius:12px;padding:10px 13px;font-size:13.5px;line-height:1.75;color:var(--cream)}
+.meet-head{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px;color:#fff}
+.meet-head .avwrap{border:2px solid var(--gold);border-radius:12px}
+.meet-role{font-size:11px;color:#e8d9ae}
+.meet-tablewrap{display:grid;grid-template-columns:1fr 92px 1fr;gap:8px;margin-top:10px;align-items:start}
+.meet-col{display:flex;flex-direction:column;gap:8px}
+.meet-table{min-height:220px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#6d4c2f,#4a3018);border:2px solid rgba(217,180,91,.65);
+ box-shadow:inset 0 0 0 6px rgba(0,0,0,.22),0 12px 26px rgba(0,0,0,.5)}
+.meet-table span{writing-mode:vertical-rl;letter-spacing:4px;color:#f0d98c;font-size:12px;font-weight:800}
+.meet-seat{text-align:center;background:rgba(4,26,20,.82);border:1px solid rgba(217,180,91,.45);
+ border-radius:12px;padding:8px 4px 7px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.meet-seat .avwrap{border:1.5px solid rgba(217,180,91,.7);border-radius:10px}
+.meet-seat.hl{border-color:var(--gold-l);transform:scale(1.06);
+ box-shadow:0 0 0 2px rgba(240,217,140,.65),0 10px 22px rgba(0,0,0,.5)}
+.meet-name{font-size:12.5px;font-weight:900;color:#fff;margin-top:4px}
+.meet-vote{min-height:17px;font-size:12px;margin-top:2px}
+.vote-yes{color:#7ee2b0}.vote-no{color:#ff9d9d}
+@media (max-width:400px){
+ .hudquick button{font-size:11.5px;padding:6px 3px}
+ .meet-tablewrap{grid-template-columns:1fr 64px 1fr}
+ .bus-seats span{width:52px}
+ .joystick{width:92px;height:92px}
+}
+
 </style>
 
 </head>
@@ -1064,6 +1198,9 @@ h1,h2,.sheet h2,.card h2,.nextbtn,.titlescreen .bigtitle,.topname .tn,.profile .
      <button data-panel="exchange11">exchange11</button>
      <button data-panel="titles11">titles11</button>
      <button data-panel="annual11">annual11</button>
+     <button data-panel="walk14">walk14</button>
+     <button data-panel="bus14">bus14</button>
+     <button data-panel="meet14">meet14</button>
    </div>
  </div>
  <div class="scene" aria-hidden="true">
@@ -1129,7 +1266,7 @@ h1,h2,.sheet h2,.card h2,.nextbtn,.titlescreen .bigtitle,.topname .tn,.profile .
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v13</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v14</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -3152,6 +3289,9 @@ btn.addEventListener('click',function(){
  else if(p==='exchange11')panelExchange11();
  else if(p==='titles11')panelTitles11();
  else if(p==='annual11')panelAnnual11();
+ else if(p==='walk14')panelWalk14();
+ else if(p==='bus14')panelBus14();
+ else if(p==='meet14')panelMeet14();
  else if(p==='board')panelBoard();
  if(p==='board')panelBoard();
  else if(p==='map')panelMap();
@@ -9090,10 +9230,10 @@ var NAV12=[
   ['panel:money','资金运营','coins'],['panel:opinion','舆情媒体','mega'],['panel:patrol','巡视专项','search'],
   ['panel:econ9','经济周期','trend'],['panel:city9','城市竞争','city'],['panel:talent9','人才争夺','flask'],
   ['panel:talk9','自由对话','chat'],['panel:undercover','暗访微服','eye'],['panel:live','直播助农','play'],
-  ['panel:auction11','官场拍卖','gavel'],['panel:idle9','值班挂机','clock'],['panel:oa','OA办公','doc'],
+  ['panel:auction11','官场拍卖','gavel'],['panel:meet14','会议室开会','vote'],['panel:idle9','值班挂机','clock'],['panel:oa','OA办公','doc'],
   ['panel:news','江州新闻','image']]},
  {id:'map',n:'地图',ic:'map',title:'江州大地',sub:'地图 · 寻访 · 交流',items:[
-  ['panel:map','3D地图','map'],['panel:visit','出发寻访','compass'],['panel:beijing11','驻京办','bank'],
+  ['panel:walk14','自由走动','compass'],['panel:bus14','中巴下乡','building'],['panel:map','3D地图','map'],['panel:visit','出发寻访','compass'],['panel:beijing11','驻京办','bank'],
   ['panel:exchange11','跨省交流','swap'],['panel:rescue','抢险调度','alert'],['panel:aid9','援藏援疆','mountain']]},
  {id:'social',n:'社交',ic:'users',title:'人情世故',sub:'微信 · 朋友圈 · 师徒',items:[
   ['panel:wechat','微信','chat'],['panel:moments10','官场朋友圈','globe'],['scroll:rels','人脉网络','users'],
@@ -9258,6 +9398,801 @@ showStart=function(){
  if(ba)ba.addEventListener('click',function(){panelAccount();});
 };
 try{updateAcctBar();}catch(e){}
+
+
+/* ===== v14 场景履职：自由走动大院 / 中巴下乡 / 会议室开会 =====
+   参考第一人称履职的玩法概念，网页版用 2D 俯视 + 场景层实现。
+   场景层独立全屏（自带✕/Esc），不嵌套 sheet，避免关闭体系互相打架；
+   交谈/调研/会议的收益全部走 applyDelta/log/save，行动点走 spendAct。 */
+function ensureV14(){
+ if(!S)return null;
+ if(!S.v14||typeof S.v14!=='object')S.v14={};
+ var v=S.v14;
+ if(v.meetTurn==null)v.meetTurn=0;
+ if(v.meetN==null)v.meetN=0;
+ if(v.busTrips==null)v.busTrips=0;
+ if(v.walkTalks==null)v.walkTalks=0;
+ if(v.clues==null)v.clues=0;
+ if(!v.talked||typeof v.talked!=='object')v.talked={};
+ return v;
+}
+var scene14Open=false,scene14Kind='',walk14=null,bus14=null,meet14=null;
+function scene14El(){
+ var el=document.getElementById('scene14');
+ if(el)return el;
+ el=document.createElement('div');el.id='scene14';el.className='scene14';
+ el.innerHTML='<div class="sc14-head"><div class="sc14-ht"><div class="sc14-kicker" id="sc14Kicker"></div>'+
+  '<div class="sc14-title" id="sc14Title"></div></div>'+
+  '<button type="button" class="sc14-close" id="sc14Close" aria-label="关闭场景">✕</button></div>'+
+  '<div class="sc14-body" id="sc14Body"></div>'+
+  '<div class="sc14-dialog" id="sc14Dialog" style="display:none"><div class="sc14-dcard" id="sc14DCard"></div></div>';
+ document.body.appendChild(el);
+ document.getElementById('sc14Close').addEventListener('click',function(){closeScene14();});
+ document.getElementById('sc14Dialog').addEventListener('click',function(e){
+  if(e.target===this)hideSceneDialog14();
+ });
+ return el;
+}
+function openScene14(kind,kicker,title,bodyHTML){
+ if(!S){toast('先开始仕途，再进入场景');return false;}
+ ensureV14();
+ var el=scene14El();
+ scene14Kind=kind;scene14Open=true;busy=true;
+ document.getElementById('sc14Kicker').textContent=kicker;
+ document.getElementById('sc14Title').textContent=title;
+ document.getElementById('sc14Body').innerHTML=bodyHTML;
+ hideSceneDialog14();
+ el.classList.add('show');
+ el.scrollTop=0;
+ return true;
+}
+function closeScene14(){
+ if(walk14&&walk14.raf)cancelAnimationFrame(walk14.raf);
+ if(bus14&&bus14.timer)clearInterval(bus14.timer);
+ if(meet14&&meet14.timer)clearInterval(meet14.timer);
+ walk14=null;bus14=null;meet14=null;
+ scene14Open=false;scene14Kind='';
+ var el=document.getElementById('scene14');
+ if(el)el.classList.remove('show');
+ busy=false;
+ try{save();render();}catch(e){}
+}
+function sceneDialog14(html){
+ var d=document.getElementById('sc14Dialog'),c=document.getElementById('sc14DCard');
+ if(!d||!c)return;
+ c.innerHTML='<button type="button" class="sc14-dclose" id="sc14DClose" aria-label="关闭">✕</button>'+html;
+ d.style.display='flex';
+ document.getElementById('sc14DClose').addEventListener('click',hideSceneDialog14);
+}
+function hideSceneDialog14(){
+ var d=document.getElementById('sc14Dialog');
+ if(d)d.style.display='none';
+}
+function sceneDialogOpen14(){
+ var d=document.getElementById('sc14Dialog');
+ return !!(d&&d.style.display!=='none');
+}
+document.addEventListener('keydown',function(e){
+ if(!scene14Open)return;
+ var k=e.key||'';
+ if(k==='Escape'||e.keyCode===27){
+  e.preventDefault();e.stopPropagation();
+  if(sceneDialogOpen14())hideSceneDialog14();else closeScene14();
+  return;
+ }
+ if(scene14Kind==='walk'&&walk14&&!sceneDialogOpen14()){
+  var lk=k.toLowerCase();
+  if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].indexOf(lk)>=0){
+   e.preventDefault();
+   walk14.keys[lk]=true;walk14.tx=null;walk14.ty=null;
+  }
+ }
+},true);
+document.addEventListener('keyup',function(e){
+ if(walk14&&e.key)walk14.keys[e.key.toLowerCase()]=false;
+},true);
+try{
+ var tb14=document.getElementById('tabbar');
+ if(tb14)tb14.addEventListener('click',function(e){
+  if(!scene14Open)return;
+  e.stopPropagation();e.preventDefault();
+  toast('先关闭当前场景，再切换导航');
+ },true);
+}catch(e){}
+
+/* ---------- 一、自由走动 · 机关大院 ---------- */
+var YARD14={w:760,h:540};
+var BUILD14=[
+ {id:'gov',n:'政府大楼',x:268,y:36,w:224,h:104,c:'#7d161c',roof:'#5d0e13',door:{x:380,y:152,act:'office',label:'进入办公楼 · 本月工作安排'}},
+ {id:'office2',n:'综合办公楼',x:52,y:70,w:140,h:84,c:'#14532d',roof:'#0b3520',door:{x:122,y:166,act:'office',label:'进入综合楼 · 本月工作安排'}},
+ {id:'canteen',n:'机关食堂',x:566,y:70,w:140,h:84,c:'#8a5a18',roof:'#5f3d0e',door:{x:636,y:166,act:'canteen',label:'进食堂 · 生活起居'}},
+ {id:'notice',n:'公告公示栏',x:330,y:238,w:100,h:16,c:'#0d3b30',roof:'#d9b45b',door:{x:380,y:272,act:'notice',label:'查看公告公示'}},
+ {id:'parking',n:'停车场',x:520,y:330,w:196,h:128,c:'#233038',roof:'#233038',door:{x:618,y:322,act:'bus',label:'上中巴车 · 下乡调研'}},
+ {id:'gate',n:'门卫室',x:52,y:438,w:84,h:56,c:'#37474f',roof:'#263238',door:{x:150,y:466,act:'gate',label:'和门卫聊聊'}}
+];
+var NPC14=[
+ {key:'leader',rel:'rL',x:380,y:196,pts:[[380,196],[300,196],[460,196],[380,196]],sp:26},
+ {key:'org',rel:'rO',x:180,y:210,pts:[[180,210],[180,320],[280,320],[280,210]],sp:22},
+ {key:'rival',rel:'rR',x:560,y:220,pts:[[560,220],[470,270],[560,300],[640,240]],sp:30},
+ {key:'discipline',rel:'rJ',x:250,y:400,pts:[[250,400],[420,400],[420,452],[250,452]],sp:20},
+ {key:'citizen',rel:null,x:210,y:452,pts:[[210,452],[300,470],[210,486],[170,466]],sp:18,name:'办事群众老周',title:'来反映问题的群众',color:'#6d4c41'}
+];
+function collide14(x,y){
+ var r=13;
+ if(x<r+8||y<r+8||x>YARD14.w-r-8||y>YARD14.h-r-8)return true;
+ for(var i=0;i<BUILD14.length;i++){
+  var b=BUILD14[i];
+  if(b.id==='parking')continue;
+  if(x>b.x-r&&x<b.x+b.w+r&&y>b.y-r&&y<b.y+b.h+r)return true;
+ }
+ return false;
+}
+function panelWalk14(){
+ if(!S||S.over){toast(S&&S.over?'仕途已落幕':'先开始仕途');return;}
+ var m=curMonth();
+ var season=(m===12||m<=2)?'冬日':(m<=5?'春日':(m<=8?'夏日':'秋日'));
+ var html='<div class="sc14-hud"><span>'+esc(S.city||'江州市')+' · 机关大院</span>'+
+  '<b>'+curYear()+'年'+m+'月 · '+season+'</b><span>行动剩 '+S.acts+' 次 · 走动不耗行动</span></div>'+
+  '<div class="yardwrap" id="yardWrap"><canvas id="yardCv" width="720" height="460"></canvas>'+
+  '<div class="joystick" id="joy14"><div class="joyknob" id="joyKnob"></div></div></div>'+
+  '<div class="sc14-prompt"><button type="button" class="sc14-actbtn" id="walkPrompt" disabled>走近人物或建筑门口，这里会出现操作</button></div>'+
+  '<p class="sc14-hint">虚拟摇杆 / 点击地面移动 / WASD·方向键。走近领导同事可交谈，走近门口可办事，停车场可上中巴下乡。</p>';
+ if(!openScene14('walk','自由走动 · 沉浸履职','机关大院',html))return;
+ walk14={x:380,y:500,tx:null,ty:null,keys:{},joy:{x:0,y:0},near:null,raf:0,last:0,face:1,step:0,
+  npcs:NPC14.map(function(n){
+   return {key:n.key,rel:n.rel,x:n.x,y:n.y,pts:n.pts,pi:1,sp:n.sp,pause:0,name:n.name,title:n.title,color:n.color};
+  })};
+ var cv=document.getElementById('yardCv');
+ try{
+  var img=new Image();img.src=IMG+'hero.jpg';
+  img.onload=function(){if(walk14)walk14.img=img;};
+ }catch(e){}
+ cv.addEventListener('pointerdown',function(e){
+  if(!walk14)return;
+  var rect=cv.getBoundingClientRect();
+  var cw=rect.width||720,ch=rect.height||460;
+  var cam=camera14(cv);
+  walk14.tx=cam.x+(e.clientX-rect.left)/cw*cv.width;
+  walk14.ty=cam.y+(e.clientY-rect.top)/ch*cv.height;
+ });
+ var joy=document.getElementById('joy14'),knob=document.getElementById('joyKnob'),joyOn=false;
+ function joyMove(e){
+  if(!joyOn||!walk14)return;
+  var r=joy.getBoundingClientRect();
+  var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  var len=Math.sqrt(dx*dx+dy*dy)||1,max=Math.max(12,r.width/2-8);
+  if(len>max){dx=dx/len*max;dy=dy/len*max;}
+  walk14.joy.x=dx/max;walk14.joy.y=dy/max;walk14.tx=null;walk14.ty=null;
+  knob.style.transform='translate('+dx+'px,'+dy+'px)';
+ }
+ joy.addEventListener('pointerdown',function(e){joyOn=true;try{joy.setPointerCapture(e.pointerId);}catch(err){}joyMove(e);});
+ joy.addEventListener('pointermove',joyMove);
+ function joyEnd(){joyOn=false;if(walk14){walk14.joy.x=0;walk14.joy.y=0;}knob.style.transform='';}
+ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+ document.getElementById('walkPrompt').addEventListener('click',function(){
+  if(walk14&&walk14.near)activateNear14(walk14.near);
+ });
+ drawYard14();
+ var loop=function(ts){
+  if(!scene14Open||scene14Kind!=='walk'||!walk14)return;
+  var dt=walk14.last?Math.min(0.05,(ts-walk14.last)/1000):0.016;
+  walk14.last=ts;
+  stepWalk14(dt);
+  drawYard14();
+  walk14.raf=requestAnimationFrame(loop);
+ };
+ walk14.raf=requestAnimationFrame(loop);
+}
+function camera14(cv){
+ var w=cv.width||720,h=cv.height||460;
+ var px=walk14?walk14.x:YARD14.w/2,py=walk14?walk14.y:YARD14.h/2;
+ return {x:clamp(px-w/2,0,Math.max(0,YARD14.w-w)),y:clamp(py-h/2,0,Math.max(0,YARD14.h-h)),w:w,h:h};
+}
+function stepWalk14(dt){
+ if(!walk14)return;
+ var dx=walk14.joy.x,dy=walk14.joy.y,k=walk14.keys;
+ if(k['a']||k['arrowleft'])dx-=1;
+ if(k['d']||k['arrowright'])dx+=1;
+ if(k['w']||k['arrowup'])dy-=1;
+ if(k['s']||k['arrowdown'])dy+=1;
+ if((dx||dy)&&walk14.tx!=null){walk14.tx=null;walk14.ty=null;}
+ if(!dx&&!dy&&walk14.tx!=null){
+  var gx=walk14.tx-walk14.x,gy=walk14.ty-walk14.y,gl=Math.sqrt(gx*gx+gy*gy);
+  if(gl<6){walk14.tx=null;walk14.ty=null;}
+  else{dx=gx/gl;dy=gy/gl;}
+ }
+ var len=Math.sqrt(dx*dx+dy*dy);
+ if(len>0.05){
+  var sp=150*dt/Math.max(1,len);
+  var nx=walk14.x+dx*sp,ny=walk14.y+dy*sp;
+  if(!collide14(nx,walk14.y))walk14.x=nx;
+  if(!collide14(walk14.x,ny))walk14.y=ny;
+  if(dx)walk14.face=dx>0?1:-1;
+  walk14.step+=dt*9;
+ }
+ walk14.npcs.forEach(function(n){
+  if(n.pause>0){n.pause-=dt;return;}
+  var t=n.pts[n.pi],vx=t[0]-n.x,vy=t[1]-n.y,vl=Math.sqrt(vx*vx+vy*vy);
+  if(vl<5){n.pi=(n.pi+1)%n.pts.length;n.pause=1.2+Math.random()*2;return;}
+  n.x+=vx/vl*n.sp*dt;n.y+=vy/vl*n.sp*dt;
+ });
+ updateNear14();
+}
+function updateNear14(){
+ if(!walk14)return;
+ var best=null,bd=1e9;
+ walk14.npcs.forEach(function(n){
+  var d=Math.sqrt((n.x-walk14.x)*(n.x-walk14.x)+(n.y-walk14.y)*(n.y-walk14.y));
+  if(d<58&&d<bd){bd=d;best={type:'npc',npc:n,label:'交谈 · '+(n.key==='citizen'?n.name:PEOPLE[n.key].name)};}
+ });
+ BUILD14.forEach(function(b){
+  var d=Math.sqrt((b.door.x-walk14.x)*(b.door.x-walk14.x)+(b.door.y-walk14.y)*(b.door.y-walk14.y));
+  if(d<54&&d<bd){bd=d;best={type:'door',build:b,label:b.door.label};}
+ });
+ walk14.near=best;
+ var btn=document.getElementById('walkPrompt');
+ if(btn){
+  if(best){btn.disabled=false;btn.textContent=best.label;}
+  else{btn.disabled=true;btn.textContent='走近人物或建筑门口，这里会出现操作';}
+ }
+}
+function activateNear14(near){
+ if(near.type==='npc'){talkNpc14(near.npc);return;}
+ var act=near.build.door.act;
+ if(act==='office'){
+  closeScene14();
+  var el=document.getElementById('actions');
+  if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});
+  toast('已到办公室，本月工作安排在下方');
+ }else if(act==='canteen'){
+  closeScene14();panelLife();
+ }else if(act==='bus'){
+  panelBus14();
+ }else if(act==='notice'){
+  var rk=riskLevel(),pe=promoEligible();
+  sceneDialog14('<div class="kicker">公告公示栏</div><h3>机关公示</h3>'+
+   '<p>廉政风险：<b>'+rk.label+'</b> · '+rk.hint+'<br>班子团结度：<b>'+Math.round(S.unity||60)+'</b>'+
+   '<br>本月行动剩：<b>'+S.acts+'</b> 次<br>'+
+   (pe?('晋升'+LEVELS[pe.target]+'：本级任职 '+S.monthsInRank+'/'+pe.needMonths+' 月 · 综合属性 '+
+    Math.round(avgAttr())+'/'+pe.avgNeed+' · 经验 '+Math.round(S.st.exp)+'/'+pe.expNeed):'已位列省长')+
+   '<br>下乡调研线索：<b>'+ensureV14().clues+'</b> 条 · 本月正式会议：'+
+   (ensureV14().meetTurn===S.turn?'已召开':'尚未召开')+'</p>'+
+   '<div class="opts"><button class="opt" id="noticeOk" style="text-align:center">知道了</button></div>');
+  document.getElementById('noticeOk').addEventListener('click',hideSceneDialog14);
+ }else if(act==='gate'){
+  talkNpc14({key:'citizen',rel:null,name:'门卫老李',title:'机关门卫',color:'#37474f'});
+ }
+}
+function talkNpc14(n){
+ var v=ensureV14();
+ var isCitizen=n.key==='citizen';
+ var pp=isCitizen?null:PEOPLE[n.key];
+ var name=isCitizen?n.name:pp.name,title=isCitizen?n.title:pp.title;
+ var quote=isCitizen?pick(['领导，我家那片老小区的停车问题，反映好几回了。',
+  '我就想问问，低保复审到底还要等多久？','你们要是能去村里看看，路灯坏了大半年了。']):pick(pp.quotes);
+ var talkedKey=n.key+':'+name;
+ var freeDone=v.talked[talkedKey]===S.turn;
+ var head=isCitizen?('<span class="avwrap" style="width:52px;height:52px;background:'+n.color+
+   ';font-size:22px">'+esc(name.charAt(0))+'</span>'):avatarHTML(n.key,52);
+ sceneDialog14('<div class="kicker">大院交谈</div><div class="whorow">'+head+
+  '<div><span class="wn">'+esc(name)+' · '+esc(title)+'</span>'+
+  '<div class="wq">「'+esc(quote)+'」</div></div></div>'+
+  (n.rel?'<p>当前好感 <b>'+Math.round(S.rel[n.rel])+'</b> · 本月行动剩 '+S.acts+' 次</p>':'<p>本月行动剩 '+S.acts+' 次</p>')+
+  '<div class="opts">'+
+  '<button class="opt" id="talkFree" '+(freeDone?'disabled':'')+'>'+
+   (isCitizen?'认真倾听诉求':'寒暄几句')+'<small>'+(freeDone?'本月已聊过':'不耗行动，好感/口碑小涨')+'</small></button>'+
+  '<button class="opt primary" id="talkDeep">深入交谈<small>耗 1 次行动，好感明显提升</small></button>'+
+  '<button class="opt" id="talkBack" style="text-align:center">先忙别的</button></div>');
+ document.getElementById('talkBack').addEventListener('click',hideSceneDialog14);
+ document.getElementById('talkFree').addEventListener('click',function(){
+  if(v.talked[talkedKey]===S.turn)return;
+  v.talked[talkedKey]=S.turn;v.walkTalks++;
+  var d=isCitizen?{loyal:1,net:1}:{};if(n.rel)d[n.rel]=ri(1,2);
+  var sum=applyDelta(d);
+  log('💬 大院里与'+name+'交谈'+(sum?'（'+sum+'）':''),'good');
+  save();render();hideSceneDialog14();toast('与'+name+'聊了聊'+(sum?'：'+sum:''));
+ });
+ document.getElementById('talkDeep').addEventListener('click',function(){
+  if(!spendAct())return;
+  v.talked[talkedKey]=S.turn;v.walkTalks++;
+  var d=isCitizen?{loyal:ri(3,5),exp:2,net:2}:{exp:1};if(n.rel)d[n.rel]=ri(4,7);
+  if(n.key==='leader')d.amb=1;
+  if(n.key==='discipline')d.clean=2;
+  var sum=applyDelta(d);
+  log('💬 与'+name+'深入交谈'+(sum?'（'+sum+'）':''),'good');
+  save();render();hideSceneDialog14();toast('深入交谈完成'+(sum?'：'+sum:''));
+  checkFatal();
+ });
+}
+function drawYard14(){
+ var cv=document.getElementById('yardCv');
+ if(!cv||!walk14)return;
+ var ctx=null;
+ try{ctx=cv.getContext('2d');}catch(e){}
+ if(!ctx)return;
+ var cam=camera14(cv),m=curMonth();
+ var night=(m===12||m<=2)?0.34:((m>=6&&m<=8)?0.05:0.16);
+ ctx.save();ctx.translate(-cam.x,-cam.y);
+ ctx.fillStyle=(m===12||m<=2)?'#31503f':((m>=9&&m<=11)?'#4a6b35':'#2e6b45');
+ ctx.fillRect(0,0,YARD14.w,YARD14.h);
+ ctx.fillStyle='rgba(255,255,255,0.05)';
+ for(var gx=0;gx<YARD14.w;gx+=48)ctx.fillRect(gx,0,24,YARD14.h);
+ /* 道路 */
+ ctx.fillStyle='#3d454d';
+ ctx.fillRect(0,168,YARD14.w,34);ctx.fillRect(348,140,64,YARD14.h-140);
+ ctx.fillRect(0,470,YARD14.w,30);ctx.fillRect(120,168,30,332);
+ ctx.strokeStyle='rgba(240,217,140,0.75)';ctx.lineWidth=2;ctx.setLineDash([12,10]);
+ ctx.beginPath();ctx.moveTo(0,185);ctx.lineTo(YARD14.w,185);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(380,150);ctx.lineTo(380,YARD14.h);ctx.stroke();
+ ctx.setLineDash([]);
+ /* 花园与喷泉 */
+ ctx.fillStyle='#1f5c3a';ctx.beginPath();ctx.ellipse(205,385,86,52,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(560,255,70,38,0,0,7);ctx.fill();
+ ctx.fillStyle='#7fc4d8';ctx.beginPath();ctx.ellipse(205,385,34,20,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,0.85)';ctx.lineWidth=2;
+ var ph=(Date.now()/240)%1;
+ for(var fi=0;fi<5;fi++){
+  ctx.beginPath();ctx.moveTo(205,382);
+  ctx.quadraticCurveTo(205+(fi-2)*16,348-ph*8,205+(fi-2)*26,382);ctx.stroke();
+ }
+ /* 树 */
+ var trees=[[40,40],[240,52],[530,44],[724,196],[40,300],[300,300],[470,330],[90,410],[660,486],[300,492],[500,492]];
+ trees.forEach(function(t){
+  ctx.fillStyle='rgba(0,0,0,0.25)';ctx.beginPath();ctx.ellipse(t[0]+5,t[1]+8,17,7,0,0,7);ctx.fill();
+  ctx.fillStyle='#5d4037';ctx.fillRect(t[0]-3,t[1],6,14);
+  ctx.fillStyle=(m>=9&&m<=11)?'#b5762a':'#1e7a46';
+  ctx.beginPath();ctx.arc(t[0],t[1]-8,17,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.16)';ctx.beginPath();ctx.arc(t[0]-6,t[1]-14,8,0,7);ctx.fill();
+ });
+ /* 建筑 */
+ BUILD14.forEach(function(b){
+  ctx.fillStyle='rgba(0,0,0,0.32)';ctx.fillRect(b.x+8,b.y+10,b.w,b.h);
+  if(b.id==='parking'){
+   ctx.fillStyle='#2b343b';ctx.fillRect(b.x,b.y,b.w,b.h);
+   ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=2;
+   for(var pi=0;pi<4;pi++){ctx.strokeRect(b.x+12+pi*46,b.y+14,38,64);}
+   /* 中巴车 */
+   ctx.fillStyle='#e8e2d2';roundRect14(ctx,b.x+96,b.y+78,86,34,8);ctx.fill();
+   ctx.fillStyle='#12805a';ctx.fillRect(b.x+96,b.y+96,86,8);
+   ctx.fillStyle='#9fd4e8';for(var wi=0;wi<5;wi++)ctx.fillRect(b.x+104+wi*16,b.y+84,11,10);
+   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(b.x+116,b.y+114,8,0,7);ctx.arc(b.x+162,b.y+114,8,0,7);ctx.fill();
+   ctx.fillStyle='#f0d98c';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+   ctx.fillText('江A·68002',b.x+139,b.y+126);
+  }else{
+   ctx.fillStyle=b.c;ctx.fillRect(b.x,b.y,b.w,b.h);
+   ctx.fillStyle=b.roof;
+   ctx.beginPath();ctx.moveTo(b.x-8,b.y+14);ctx.lineTo(b.x+b.w/2,b.y-16);
+   ctx.lineTo(b.x+b.w+8,b.y+14);ctx.lineTo(b.x+b.w,b.y+22);ctx.lineTo(b.x,b.y+22);ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgba(255,233,168,0.92)';
+   var cols=Math.max(2,Math.floor(b.w/34)),rows=Math.max(1,Math.floor(b.h/34));
+   for(var cx=0;cx<cols;cx++)for(var cy=0;cy<rows;cy++)
+    ctx.fillRect(b.x+14+cx*34,b.y+30+cy*32,16,18);
+   ctx.fillStyle='#2b1a10';ctx.fillRect(b.door.x-13,b.y+b.h-26,26,26);
+  }
+  ctx.fillStyle='rgba(4,26,20,0.82)';
+  var tw=ctx.measureText(b.n).width+22;
+  roundRect14(ctx,b.x+b.w/2-tw/2,b.y-34,tw,20,10);ctx.fill();
+  ctx.strokeStyle='rgba(217,180,91,0.8)';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='#f0d98c';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+  ctx.fillText(b.n,b.x+b.w/2,b.y-20);
+  /* 门口光圈 */
+  ctx.strokeStyle='rgba(240,217,140,'+(0.45+0.3*Math.sin(Date.now()/300))+')';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.ellipse(b.door.x,b.door.y,20,9,0,0,7);ctx.stroke();
+ });
+ /* 政府大楼红旗 */
+ ctx.strokeStyle='#d9b45b';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(380,20);ctx.lineTo(380,58);ctx.stroke();
+ ctx.fillStyle='#c0161d';
+ ctx.beginPath();ctx.moveTo(380,21);
+ ctx.quadraticCurveTo(398,16+Math.sin(Date.now()/280)*3,416,21);
+ ctx.lineTo(416,36);ctx.quadraticCurveTo(398,31,380,37);ctx.closePath();ctx.fill();
+ /* 围墙 */
+ ctx.strokeStyle='rgba(217,180,91,0.55)';ctx.lineWidth=4;ctx.strokeRect(4,4,YARD14.w-8,YARD14.h-8);
+ /* NPC 与主角 */
+ walk14.npcs.forEach(function(n){drawPerson14(ctx,n.x,n.y,n.key==='citizen'?n.color:PEOPLE[n.key].color,
+  n.key==='citizen'?n.name:PEOPLE[n.key].name,false);});
+ drawPerson14(ctx,walk14.x,walk14.y,'#12805a',S.name,true);
+ if(walk14.tx!=null){
+  ctx.strokeStyle='#f0d98c';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(walk14.tx,walk14.ty,9+3*Math.sin(Date.now()/160),0,7);ctx.stroke();
+ }
+ ctx.restore();
+ if(night>0){ctx.fillStyle='rgba(3,18,26,'+night+')';ctx.fillRect(0,0,cv.width,cv.height);}
+}
+function roundRect14(ctx,x,y,w,h,r){
+ ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+ ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+ ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function drawPerson14(ctx,x,y,color,name,isHero){
+ ctx.fillStyle='rgba(0,0,0,0.35)';ctx.beginPath();ctx.ellipse(x,y+16,13,5,0,0,7);ctx.fill();
+ var bob=isHero?Math.abs(Math.sin(walk14.step))*2.4:Math.abs(Math.sin(Date.now()/260+x))*1.6;
+ ctx.fillStyle=color;roundRect14(ctx,x-10,y-4-bob,20,22,7);ctx.fill();
+ ctx.strokeStyle=isHero?'#f0d98c':'rgba(255,255,255,0.5)';ctx.lineWidth=isHero?2.4:1.2;ctx.stroke();
+ ctx.save();ctx.beginPath();ctx.arc(x,y-14-bob,11,0,7);ctx.clip();
+ if(isHero&&walk14.img)ctx.drawImage(walk14.img,x-11,y-25-bob,22,22);
+ else{ctx.fillStyle='#f2c9a0';ctx.fillRect(x-11,y-25-bob,22,22);
+  ctx.fillStyle='#26303a';ctx.beginPath();ctx.arc(x,y-20-bob,11,3.4,6.1);ctx.fill();}
+ ctx.restore();
+ ctx.strokeStyle=isHero?'#f0d98c':'rgba(255,255,255,0.75)';ctx.lineWidth=isHero?2.4:1.4;
+ ctx.beginPath();ctx.arc(x,y-14-bob,11,0,7);ctx.stroke();
+ ctx.font='bold 11px sans-serif';
+ var tw=ctx.measureText(name).width+16;
+ ctx.fillStyle=isHero?'rgba(18,128,90,0.92)':'rgba(4,26,20,0.85)';
+ roundRect14(ctx,x-tw/2,y-46-bob,tw,17,8);ctx.fill();
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(name,x,y-34-bob);
+}
+
+/* ---------- 二、坐中巴车下乡 ---------- */
+function busDests14(){
+ var city=(S.city||'江州市').replace('市','');
+ return [
+  {n:city+'市青溪镇',dist:18,theme:'老旧小区与背街小巷整治',kind:'town'},
+  {n:city+'市临河乡',dist:34,theme:'高标准农田与灌溉渠系',kind:'farm'},
+  {n:city+'市石桥镇',dist:47,theme:'乡镇企业与安全生产',kind:'biz'},
+  {n:city+'市云山村',dist:62,theme:'乡村振兴与村集体经济',kind:'village'},
+  {n:city+'市安澜街道',dist:9,theme:'社区治理与12345工单',kind:'street'}
+ ];
+}
+function panelBus14(){
+ if(!S||S.over){toast(S&&S.over?'仕途已落幕':'先开始仕途');return;}
+ var v=ensureV14();
+ var dests=busDests14();
+ var cards=dests.map(function(d,i){
+  return '<button class="opt" data-dest14="'+i+'">'+esc(d.n)+
+   '<small>车程约 '+d.dist+' 公里 · 调研主题：'+esc(d.theme)+'</small></button>';
+ }).join('');
+ var html='<div class="sc14-hud"><span>机关车队 · 中巴车</span><b>江A·68002</b>'+
+  '<span>已下乡 '+v.busTrips+' 次 · 线索 '+v.clues+' 条 · 行动剩 '+S.acts+' 次</span></div>'+
+  busWindow14('停车场','整装待发',0)+
+  '<p class="sc14-hint">选目的地乘车出发：途中会穿过城市、郊区、田野到乡镇，可能遇上路况、群众拦车反映问题。到达调研耗 1 次行动。</p>'+
+  '<div class="opts">'+cards+'</div>'+
+  '<div class="opts sc14-row"><button class="opt" id="busDriverTalk">和司机老王聊聊</button>'+
+  '<button class="opt" id="busSecTalk">和'+(S.secretary?('秘书'+esc(S.secretary.name)):'随行同事')+'聊聊</button></div>';
+ if(!openScene14('bus','乘车下乡 · 一线调研','坐中巴车下乡',html))return;
+ bus14={stage:0,dest:null,timer:0,eventDone:false,arrived:false};
+ Array.prototype.forEach.call(document.querySelectorAll('[data-dest14]'),function(b){
+  b.addEventListener('click',function(){startBus14(dests[+b.getAttribute('data-dest14')]);});
+ });
+ document.getElementById('busDriverTalk').addEventListener('click',function(){busTalk14('driver');});
+ document.getElementById('busSecTalk').addEventListener('click',function(){busTalk14('sec');});
+}
+function busWindow14(place,label,prog){
+ return '<div class="buswin"><div class="bus-sky"></div>'+
+  '<div class="bus-layer far"></div><div class="bus-layer near"></div>'+
+  '<div class="bus-road"></div>'+
+  '<div class="bus-place">'+esc(place)+'<small>'+esc(label)+'</small></div>'+
+  '<div class="bus-plate">江A·68002</div>'+
+  '<div class="bus-seats"><span></span><span></span><span></span><span></span></div>'+
+  '<div class="bus-prog"><i style="width:'+prog+'%"></i></div></div>';
+}
+function busTalk14(who){
+ var isDriver=who==='driver';
+ var name=isDriver?'司机老王':(S.secretary?('秘书'+S.secretary.name):'随行同事小陈');
+ var line=isDriver?pick(['这条路我跑了十几年，哪个村路口最堵，我闭着眼都知道。',
+  '领导坐稳，前面修路，我绕小路，耽误不了几分钟。',
+  '乡镇干部听说您要来，村口都准备好了——真问题还得自己走着看。'])
+  :pick(['调研提纲和上次工单清单都带齐了，到地儿先看现场再座谈。',
+  '镇里报的材料我核过，数字对得上，现场再验一遍。',
+  '群众反映最集中的三件事，我列了单子，您过目。']);
+ sceneDialog14('<div class="kicker">车内交谈</div><h3>'+esc(name)+'</h3><p>「'+esc(line)+'」</p>'+
+  '<div class="opts"><button class="opt" id="busTalkOk" style="text-align:center">好，出发路上慢慢说</button></div>');
+ document.getElementById('busTalkOk').addEventListener('click',hideSceneDialog14);
+}
+function startBus14(dest){
+ if(S.acts<=0){toast('本月行动次数已用完，下月再下乡');return;}
+ bus14={stage:0,dest:dest,timer:0,eventDone:false,arrived:false};
+ drawBusRide14();
+ bus14.timer=setInterval(function(){
+  if(!scene14Open||scene14Kind!=='bus'||!bus14){clearInterval(bus14&&bus14.timer);return;}
+  if(sceneDialogOpen14())return;
+  bus14.stage++;
+  if(bus14.stage===2&&!bus14.eventDone){bus14.eventDone=true;busEvent14();drawBusRide14();return;}
+  if(bus14.stage>=4){clearInterval(bus14.timer);arriveBus14();return;}
+  drawBusRide14();
+ },1500);
+}
+function drawBusRide14(){
+ var stages=[['城区','高楼与车流',12],['郊区','厂房与新村',38],['田野','稻田与渠系',64],['乡镇','集镇与村口',88]];
+ var st=stages[Math.min(3,bus14.stage)];
+ var html='<div class="sc14-hud"><span>目的地 '+esc(bus14.dest.n)+'</span><b>'+st[0]+'</b>'+
+  '<span>'+esc(bus14.dest.theme)+'</span></div>'+busWindow14(st[0],st[1],st[2])+
+  '<p class="sc14-hint">车窗外风景一路后退。暖米黄座椅、窗帘半拉，阅读灯亮着——基层的情况，到了现场才算数。</p>'+
+  '<div class="opts sc14-row"><button class="opt" id="busDriverTalk2">和司机聊聊</button>'+
+  '<button class="opt primary" id="busSkip">加快行程 · 到达乡镇</button></div>';
+ document.getElementById('sc14Body').innerHTML=html;
+ document.getElementById('busDriverTalk2').addEventListener('click',function(){busTalk14('driver');});
+ document.getElementById('busSkip').addEventListener('click',function(){
+  if(bus14.timer)clearInterval(bus14.timer);
+  if(!bus14.eventDone){bus14.eventDone=true;busEvent14(true);return;}
+  arriveBus14();
+ });
+}
+function busEvent14(thenArrive){
+ var ev=pick(['road','villager','driver']);
+ var title,body,opts;
+ if(ev==='road'){
+  title='前方修路绕行';body='县道半幅施工，车队在村口堵了二十分钟。司机老王探出头：「绕小路能省时间，就是颠。」';
+  opts=[['绕小路，抓紧时间',{health:-1,exp:1},'颠簸一路，但提前到了镇里。'],
+        ['按原路等，顺便看施工现场',{exp:2,loyal:1},'下车看了看施工围挡和公示牌，记下了进度。']];
+ }else if(ev==='villager'){
+  title='群众拦车反映问题';body='一位老人站在路边招手，说村里自来水三天两头停，反映多次没回音。随行同事小声提醒：行程已经排满。';
+  opts=[['停车倾听，记下线索',{loyal:3,exp:1},'老人把情况说透了，你当场交办镇里三天内回复。','clue'],
+        ['让同事登记，回来再处理',{net:1},'登记了电话，老人将信将疑地让开了路。']];
+ }else{
+  title='司机透露消息';body='老王压低声音：「镇里那家企业，最近环保检查风声紧，老板到处找人说情。您心里有个数。」';
+  opts=[['记下，调研时重点看',{exp:2,cap:1},'你把这条记进了调研提纲。','clue'],
+        ['提醒老王别乱传话',{clean:2},'老王点头：「领导放心，我就跟您说。」']];
+ }
+ sceneDialog14('<div class="kicker">行车途中</div><h3>'+title+'</h3><p>'+body+'</p><div class="opts">'+
+  opts.map(function(o,i){return '<button class="opt" data-busev="'+i+'">'+o[0]+'</button>';}).join('')+'</div>');
+ Array.prototype.forEach.call(document.querySelectorAll('[data-busev]'),function(b){
+  b.addEventListener('click',function(){
+   var o=opts[+b.getAttribute('data-busev')];
+   if(o[3]==='clue')ensureV14().clues++;
+   var sum=applyDelta(o[1]);
+   log('🚌 下乡途中：'+title+'，'+o[2]+(sum?'（'+sum+'）':''),'good');
+   save();render();hideSceneDialog14();toast(o[2]);
+   if(thenArrive)arriveBus14();
+  });
+ });
+}
+function arriveBus14(){
+ if(!bus14||bus14.arrived)return;
+ bus14.arrived=true;
+ var d=bus14.dest;
+ var html='<div class="sc14-hud"><span>已到达</span><b>'+esc(d.n)+'</b><span>'+esc(d.theme)+'</span></div>'+
+  busWindow14(d.n,'乡镇干部在村口迎接',100)+
+  '<div class="delta">镇党委书记带着班子在路口等候：「欢迎领导来调研，我们把现场和台账都准备好了。」'+
+  '真情况在田间地头和农户家里——怎么调研，你定。本月行动剩 <b>'+S.acts+'</b> 次。</div>'+
+  '<div class="opts">'+
+  '<button class="opt" data-survey="meet">开座谈会听汇报<small>耗 1 行动：经验↑ 人脉↑，情况摸得全</small></button>'+
+  '<button class="opt primary" data-survey="visit">走访农户看实情<small>耗 1 行动：忠诚↑↑ 经验↑，可能摸到线索</small></button>'+
+  '<button class="opt" data-survey="proj">看项目现场督进度<small>耗 1 行动：执行力↑ 经验↑，项目质量受益</small></button>'+
+  '<button class="opt" id="busReturn0" style="text-align:center">不调研了，乘车返回</button></div>';
+ document.getElementById('sc14Body').innerHTML=html;
+ document.getElementById('busReturn0').addEventListener('click',function(){busReturn14('空跑一趟，镇里干部面面相觑。');});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-survey]'),function(b){
+  b.addEventListener('click',function(){doSurvey14(b.getAttribute('data-survey'));});
+ });
+}
+function doSurvey14(kind){
+ if(!spendAct())return;
+ var v=ensureV14(),d=bus14.dest,sum,msg;
+ v.busTrips++;
+ if(kind==='meet'){
+  sum=applyDelta({exp:ri(3,5),net:ri(2,3),cap:1});
+  msg='在'+d.n+'开座谈会，各村情况逐个过了一遍，问题清单列了满满一页。';
+ }else if(kind==='visit'){
+  var clue=Math.random()<0.55;if(clue)v.clues++;
+  sum=applyDelta({loyal:ri(3,5),exp:ri(2,4),health:-1});
+  msg='走访了'+d.n+'十几户人家，灶台边听真话'+(clue?'，摸到一条基层线索，已记下':'')+'。';
+ }else{
+  sum=applyDelta({exe:ri(2,4),exp:ri(2,4),grit:1});
+  if(S.projects&&S.projects.length){
+   var p=pick(S.projects);p.quality=clamp((p.quality||70)+ri(2,5),0,100);
+   msg='督导'+d.n+'项目现场，顺带把「'+p.name+'」的堵点也捋了一遍，质量把关更严了。';
+  }else msg='看了'+d.n+'的项目现场，进度、质量、安全逐项核对，当场交办整改。';
+ }
+ log('🚌 下乡调研'+d.n+'：'+msg+(sum?'（'+sum+'）':''),'gold');
+ history('乘中巴下乡调研'+d.n);
+ save();render();
+ busReturn14(msg+(sum?'（'+sum+'）':''));
+}
+function busReturn14(result){
+ var html='<div class="sc14-hud"><span>返程</span><b>机关大院</b><span>调研线索 '+ensureV14().clues+' 条</span></div>'+
+  busWindow14('返程','田野 → 郊区 → 城区',100)+
+  '<div class="delta">'+esc(result)+'</div>'+
+  '<div class="opts"><button class="opt primary" id="busDone">回到大院</button>'+
+  (S.acts>0?'<button class="opt" id="busAgain">再去一处乡镇</button>':'')+'</div>';
+ document.getElementById('sc14Body').innerHTML=html;
+ document.getElementById('busDone').addEventListener('click',closeScene14);
+ var ag=document.getElementById('busAgain');
+ if(ag)ag.addEventListener('click',panelBus14);
+}
+
+/* ---------- 三、进会议室开会 ---------- */
+function meetIssues14(){
+ ensureV5();
+ var issues=[];
+ (S.projects||[]).forEach(function(p){
+  issues.push({kind:'project',title:'重大项目推进：'+p.name,controversy:p.kind==='image'?12:6,
+   desc:'总投资 '+p.invest+' 亿 · 阶段 '+( {fund:'融资',bid:'招投标',build:'建设中 '+Math.round(p.progress)+'%',accept:'待验收'}[p.stage]||p.stage )+
+    ' · 质量 '+Math.round(p.quality)+(p.problem?' · 当前问题：'+p.problem:''),
+   apply:function(pass){
+    if(pass){p.quality=clamp(p.quality+4,0,100);if(p.stage==='build')p.progress=clamp(p.progress+6,0,100);
+     return '会议决定加力推进「'+p.name+'」，要素保障优先，进度质量双盯。';}
+    return '「'+p.name+'」推进方案被暂缓，要求补充论证后再议。';
+   }});
+ });
+ POLICIES.forEach(function(p){
+  if(S.policies.indexOf(p[2])<0&&issues.length<6){
+   issues.push({kind:'policy',title:'出台政策：'+p[0],controversy:p[4]===S.wind.tag?-4:8,
+    desc:'政策方向「'+p[4]+'」'+(p[4]===S.wind.tag?'，正契合上级导向风口':'')+' · 生效中政策 '+S.policies.length+'/3 项',
+    apply:function(pass){
+     if(pass&&S.policies.length<3){S.policies.push(p[2]);return '政策「'+p[0]+'」审议通过，出台实施。';}
+     if(pass)return '政策「'+p[0]+'」原则通过，但生效政策已满 3 项，先废止一项再出台。';
+     return '政策「'+p[0]+'」未获通过，搁置再议。';
+    }});
+  }
+ });
+ issues.push({kind:'budget',title:'财政预算安排：民生与化债平衡',controversy:S.budget.debt>90?14:7,
+  desc:'债务率 '+Math.round(S.budget.debt)+'% · 民生保障占比 '+Math.round(S.budget.alloc.minsheng)+
+   '% · 债务还本付息占比 '+Math.round(S.budget.alloc.zhaiwu)+'%',
+  apply:function(pass){
+   if(pass){S.budget.alloc.minsheng=clamp(S.budget.alloc.minsheng+2,5,60);
+    S.budget.alloc.zhaiwu=clamp(S.budget.alloc.zhaiwu+2,2,40);
+    S.budget.debt=clamp(S.budget.debt-3,5,170);
+    return '预算安排通过：民生与化债双加码，债务率压降。';}
+   return '预算安排未通过，财政部门回去重新测算。';
+  }});
+ issues.push({kind:'personnel',title:'人事调整方案',controversy:10,
+  desc:'一批科级干部轮岗交流方案，涉及组织、纪检、宣传等岗位，民主推荐与考察材料齐备。',
+  apply:function(pass){
+   if(pass){var s=applyDelta({rO:3,net:2});return '人事方案通过，干部队伍进一步盘活。'+(s?'（'+s+'）':'');}
+   return '人事方案暂缓，组织部门再听取各方意见。';
+  }});
+ return issues.slice(0,6);
+}
+function panelMeet14(){
+ if(!S||S.over){toast(S&&S.over?'仕途已落幕':'先开始仕途');return;}
+ ensureV5();genTeamIfNeeded();
+ if(!S.committee||S.committee.rank!==S.rank){S.committee=genCommittee();S.committee.rank=S.rank;}
+ var v=ensureV14(),com=S.committee;
+ var host=S.rank>=3;
+ var issues=meetIssues14();
+ var done=v.meetTurn===S.turn;
+ var cards=issues.map(function(it,i){
+  return '<button class="opt" data-issue14="'+i+'" '+(done||S.acts<=0?'disabled':'')+'>'+esc(it.title)+
+   '<small>'+esc(it.desc)+'</small></button>';
+ }).join('');
+ var html='<div class="sc14-hud"><span>'+esc(com.levelName)+'</span><b>'+(host?'你主持会议':'列席会议')+'</b>'+
+  '<span>团结度 '+Math.round(S.unity)+' · 行动剩 '+S.acts+' 次</span></div>'+
+  meetRoom14(null,'议题待定',-1,'')+
+  '<p class="sc14-hint">'+(done?'本月正式会议已召开，下月再议。':
+   (host?'你是主持人，从真实工作里选一个议题上会。正式会议每月限 1 次，耗 1 次行动。':
+    '你目前列席会议，议题由主持人确定。正式会议每月限 1 次，耗 1 次行动。晋升副处级后可主持会议定议题。'))+'</p>'+
+  '<div class="opts">'+cards+'</div>';
+ if(!openScene14('meet','会议室 · 集体决策','进会议室开会',html))return;
+ meet14={issues:issues,issue:null,stage:'pick',speechMul:0,stance:0,timer:0,yes:0};
+ Array.prototype.forEach.call(document.querySelectorAll('[data-issue14]'),function(b){
+  b.addEventListener('click',function(){
+   var idx=host?+b.getAttribute('data-issue14'):0;
+   startMeet14(issues[idx]);
+  });
+ });
+}
+function meetRoom14(issue,screenText,highlight,bubble){
+ var com=S.committee;
+ var members=com?com.members:[];
+ var host=S.rank>=3;
+ var seatPos=host?'主位 · 主持人':('列席席 · 距主位第 '+clamp(7-S.rank,1,7)+' 席');
+ function seat(m,i,side){
+  var hl=highlight===i?' hl':'';
+  return '<div class="meet-seat'+hl+'" data-seat14="'+i+'">'+avatarName(m.name,m.color,40)+
+   '<div class="meet-name">'+esc(m.name)+'</div><div class="meet-role">'+esc(m.role)+'</div>'+
+   '<div class="meet-vote" id="meetVote'+i+'"></div></div>';
+ }
+ var left='',right='';
+ members.forEach(function(m,i){if(i%2===0)left+=seat(m,i,'l');else right+=seat(m,i,'r');});
+ return '<div class="meetroom"><div class="meet-screen"><div class="meet-screen-k">'+
+  esc(com?com.levelName:'会议')+' · 会议议题</div><div class="meet-screen-t">'+esc(screenText)+'</div>'+
+  (issue?'<div class="meet-screen-d">'+esc(issue.desc)+'</div>':'')+'</div>'+
+  (bubble?'<div class="meet-bubble">'+bubble+'</div>':'')+
+  '<div class="meet-head">'+avatarHTML('hero',46,S.name)+
+  '<div><b>'+esc(S.name)+'</b><div class="meet-role">'+esc(RANKS[S.rank])+' · '+seatPos+'</div></div></div>'+
+  '<div class="meet-tablewrap"><div class="meet-col">'+left+'</div>'+
+  '<div class="meet-table"><span>长条会议桌 · 红毯</span></div>'+
+  '<div class="meet-col">'+right+'</div></div></div>';
+}
+function startMeet14(issue){
+ if(ensureV14().meetTurn===S.turn){toast('本月正式会议已召开');return;}
+ if(!spendAct())return;
+ ensureV14().meetTurn=S.turn;ensureV14().meetN++;
+ S.committee.members.forEach(function(m){m.revealed=false;m.visited=false;});
+ meet14={issues:meet14?meet14.issues:[],issue:issue,stage:'report',speechMul:0,stance:0,timer:0,yes:0};
+ save();render();
+ drawMeet14(-1,'议题已上会。先听取汇报，再表态、点名发言，最后表决。',
+  '<button class="opt primary" id="meetReport">听取汇报</button>');
+ document.getElementById('meetReport').addEventListener('click',function(){
+  var i=ri(0,S.committee.members.length-1),m=S.committee.members[i];
+  m.revealed=true;
+  var st=memberStance(m,issue.controversy);
+  var line=st>=58?'方案成熟，条件具备，我赞成尽快推进。':(st>=42?'方向没问题，但细节还要再核一核。':'我保留意见，风险论证还不充分。');
+  drawMeet14(i,'<b>'+esc(m.name)+'（'+esc(m.role)+'）汇报：</b>「'+line+'」',
+   '<button class="opt" data-stance14="support">表态支持<small>魄力与威信加成</small></button>'+
+   '<button class="opt" data-stance14="reserve">表态保留 · 充分酝酿<small>团结度提升</small></button>'+
+   '<button class="opt" data-stance14="oppose">表态反对<small>议题大概率搁置</small></button>');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-stance14]'),function(b){
+   b.addEventListener('click',function(){meetStance14(b.getAttribute('data-stance14'));});
+  });
+ });
+}
+function drawMeet14(highlight,bubble,buttons){
+ var html='<div class="sc14-hud"><span>'+esc(S.committee.levelName)+'</span><b>正式会议</b>'+
+  '<span>团结度 '+Math.round(S.unity)+' · 行动剩 '+S.acts+' 次</span></div>'+
+  meetRoom14(meet14.issue,meet14.issue.title,highlight,bubble)+
+  '<div class="opts">'+buttons+'</div>';
+ document.getElementById('sc14Body').innerHTML=html;
+}
+function meetStance14(stance){
+ var mul=0,txt='';
+ if(stance==='support'){mul=S.st.grit>=65?10:6;txt='你明确表态支持，会议室里气氛为之一振。';}
+ else if(stance==='reserve'){mul=2;S.unity=clamp(S.unity+3,0,100);txt='你主张充分酝酿、把问题谈透，团结度提升。';}
+ else{mul=-14;txt='你明确表态反对，议题推进明显遇阻。';}
+ meet14.speechMul=mul;meet14.stance=stance;
+ var chips=S.committee.members.map(function(m,i){
+  return '<button class="chip" data-call14="'+i+'">点名 '+esc(m.name)+'</button>';
+ }).join('');
+ drawMeet14(-1,txt+'<br>接下来可以点名一位成员发言摸态度，或直接进入表决。',
+  '<div class="chips">'+chips+'</div>'+
+  '<button class="opt primary" id="meetVoteGo">进入表决（'+S.committee.members.length+' 票，过半通过）</button>');
+ Array.prototype.forEach.call(document.querySelectorAll('[data-call14]'),function(b){
+  b.addEventListener('click',function(){
+   var i=+b.getAttribute('data-call14'),m=S.committee.members[i];
+   m.revealed=true;
+   var st=memberStance(m,meet14.issue.controversy)+meet14.speechMul;
+   var line=st>=58?'我支持，抓紧落实。':(st>=42?'原则同意，细节再完善。':'我有保留，建议暂缓。');
+   drawMeet14(i,'<b>'+esc(m.name)+'（'+esc(m.role)+' · '+FACTIONS[m.fac].n+'）发言：</b>「'+line+'」',
+    '<button class="opt primary" id="meetVoteGo">进入表决（'+S.committee.members.length+' 票，过半通过）</button>');
+   document.getElementById('meetVoteGo').addEventListener('click',meetVote14);
+  });
+ });
+ document.getElementById('meetVoteGo').addEventListener('click',meetVote14);
+}
+function meetVote14(){
+ var com=S.committee,issue=meet14.issue,idx=0,yes=0;
+ drawMeet14(-1,'<b>表决进行中</b> · 赞成 <b id="meetYesCount">0</b> / '+com.members.length+' 票',
+  '<button class="opt" disabled>逐票表决中…</button>');
+ meet14.timer=setInterval(function(){
+  if(!scene14Open||scene14Kind!=='meet'||!meet14){clearInterval(meet14&&meet14.timer);return;}
+  if(idx>=com.members.length){
+   clearInterval(meet14.timer);
+   var pass=yes>com.members.length/2;
+   setTimeout(function(){finishMeet14(pass,yes);},500);
+   return;
+  }
+  var m=com.members[idx];
+  var st=memberStance(m,issue.controversy)+meet14.speechMul;
+  var yv=Math.random()*100<st;
+  if(yv)yes++;
+  meet14.yes=yes;
+  var seat=document.querySelector('[data-seat14="'+idx+'"]');
+  if(seat)seat.classList.add('hl');
+  var vs=document.getElementById('meetVote'+idx);
+  if(vs)vs.innerHTML=yv?'<b class="vote-yes">赞成</b>':'<b class="vote-no">反对</b>';
+  var yc=document.getElementById('meetYesCount');
+  if(yc)yc.textContent=yes;
+  idx++;
+ },380);
+}
+function finishMeet14(pass,yes){
+ var com=S.committee,issue=meet14.issue;
+ var result=issue.apply(pass);
+ var s=pass?applyDelta({grit:2,amb:2,exp:2}):applyDelta({amb:-3,net:-2});
+ S.unity=clamp(S.unity+(pass?2:-4),0,100);
+ if(S.faction&&S.faction.mine)
+  S.faction.favor[S.faction.mine]=clamp(S.faction.favor[S.faction.mine]+(pass?2:-2),0,100);
+ log('🗳️ '+com.levelName+'正式会议表决「'+issue.title+'」'+yes+':'+(com.members.length-yes)+
+  (pass?' 通过':' 未通过')+'。'+result+(s?'（'+s+'）':''),pass?'gold':'bad');
+ history('召开正式会议审议'+issue.title+(pass?'并通过':'未通过'));
+ pushWx('leader',issue.title+'会议表决结果：'+yes+'票赞成，'+(pass?'通过':'未通过')+'。');
+ save();render();
+ drawMeet14(-1,'<b>'+(pass?'决议通过':'决议未通过')+'</b> · 赞成 '+yes+' 票，反对 '+(com.members.length-yes)+
+  ' 票<br>'+esc(result)+(s?'<br>（'+esc(s)+'）':''),
+  '<button class="opt primary" id="meetDone">散会</button>');
+ document.getElementById('meetDone').addEventListener('click',closeScene14);
+ checkFatal();
+}
+/* 账号卡移出主角卡层叠区：移到主角卡之后，主界面卡片零重叠露边 */
+try{
+ var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
+ if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
+}catch(e){}
+window.__qy14={version:'v14',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+ close:closeScene14,step:stepWalk14,collide:collide14,
+ walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
+ sceneOpen:function(){return scene14Open;}};
 
 /* ===== v12.1 浮层关闭体系：右上角✕ / 点遮罩 / Esc / 手机返回键 =====
    全游戏共用一个 overlay+sheet（108 处 showSheet），在此统一注入关闭能力，
@@ -9487,5 +10422,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v13 listening on port ' + port);
+ console.log('qingyun modern career sim v14 listening on port ' + port);
 });
