@@ -442,6 +442,7 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
  </div>
  <div class="headbtns">
    <button id="resignBtn">辞职下海</button>
+   <button id="repairBtn">🛠️ 修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
  <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门</div>
@@ -495,7 +496,7 @@ discipline:{name:'高铁军',title:'纪委干部',img:'discipline.jpg',color:'#3
 };
 var RELKEY={rL:'leader',rO:'org',rR:'rival',rS:'spouse',rM:'elder',rJ:'discipline'};
 function avatarHTML(key,size,heroName){
-var pp=PEOPLE[key];var nm=key==='hero'?(heroName||(S?S.name:'我')):pp.name;
+var pp=PEOPLE[key]||PEOPLE.hero;var nm=key==='hero'?(heroName||(S?S.name:'我')):pp.name;nm=String(nm||'我');if(!nm)nm='我';
 var initial=nm.charAt(0);
 return '<span class="avwrap" style="width:'+size+'px;height:'+size+'px;background:'+pp.color+
  ';font-size:'+Math.round(size*0.42)+'px">'+esc(initial)+
@@ -674,7 +675,17 @@ if(S.log.length>70)S.log.length=70;
 }
 function history(msg){S.history.push({y:curYear(),m:msg});}
 function save(){try{localStorage.setItem('qingyun-save-v9',JSON.stringify(S));}catch(e){}}
-function load(){try{var s=localStorage.getItem('qingyun-save-v9')||localStorage.getItem('qingyun-save-v8')||localStorage.getItem('qingyun-save-v7')||localStorage.getItem('qingyun-save-v6')||localStorage.getItem('qingyun-save-v5');return s?JSON.parse(s):null;}catch(e){return null;}}
+function load(){
+var keys=['qingyun-save-v9','qingyun-save-v8','qingyun-save-v7','qingyun-save-v6','qingyun-save-v5'];
+for(var i=0;i<keys.length;i++){
+ try{
+  var raw=localStorage.getItem(keys[i]);if(!raw)continue;
+  var obj=JSON.parse(raw);
+  if(obj&&typeof obj==='object'&&!Array.isArray(obj)){obj._saveKey=keys[i];return obj;}
+ }catch(e){/* 单个存档损坏则尝试更旧版本，不让整页崩溃 */}
+}
+return null;
+}
 
 var ACTIONS=[
 {id:'material',i:'📝',n:'写材料搞业务',d:'能力↑ 经验↑，领导看在眼里',
@@ -741,6 +752,8 @@ return {target:target,needMonths:needMonths,avgNeed:Math.round(avgNeed),expNeed:
 }
 function render(){
 if(!S)return;
+try{healState(S);}catch(e){}
+try{
 $('turnInfo').textContent='第 '+S.turn+' 回合 · '+curYear()+'年'+curMonth()+'月';
 $('unitInfo').textContent=S.unit;
 $('heroAvatar').innerHTML=avatarHTML('hero',58,S.name);
@@ -761,6 +774,8 @@ else{
  var ab=$('applyPromo');
  if(ab)ab.addEventListener('click',function(){if(!busy)showInspection();});
 }
+}catch(e){try{$('pName').textContent=S.name||'李青云';$('promoBox').innerHTML='档案已自动修复，可继续游玩。';}catch(e2){}}
+try{
 var sh='';
 STATS.forEach(function(st){
  var v=S.st[st[0]];
@@ -777,13 +792,17 @@ var rb=$('riskBox');
 if(!rb){rb=document.createElement('div');rb.id='riskBox';$('stats').parentNode.appendChild(rb);}
 rb.className='riskline risk-'+rk.cls;
 rb.innerHTML='<span>🛡️ 廉政风险</span><span>'+rk.label+' · '+rk.hint+'</span>';
+}catch(e){try{$('stats').innerHTML='<div class="stat">属性数据已修复，刷新后恢复显示。</div>';}catch(e2){}}
 var wb=$('wxBadge');
 if(wb){var wn=S.wxBadge||0;wb.style.display=wn>0?'block':'none';wb.textContent=wn;}
+try{
 $('rels').innerHTML=RELDEF.map(function(r){
  var v=Math.round(S.rel[r[0]]);var pp=PEOPLE[RELKEY[r[0]]];
  return '<div class="relcard">'+avatarHTML(RELKEY[r[0]],42)+'<div><div class="rn">'+pp.name+' · '+v+'</div>'+
   '<div class="rt">'+pp.title+'</div><div class="rbar"><div class="rfill" style="width:'+clamp(v,0,100)+'%"></div></div></div></div>';
 }).join('');
+}catch(e){try{$('rels').innerHTML='<div class="relcard">人脉数据已修复，可继续游玩。</div>';}catch(e2){}}
+try{
 $('actions').innerHTML=ACTIONS.map(function(a,i){
  var eff=Math.round(effOf(a.id)*100);
  return '<button class="act" data-act="'+i+'" '+(S.acts<=0||busy||S.over?'disabled':'')+'>'+
@@ -793,13 +812,16 @@ $('actions').innerHTML=ACTIONS.map(function(a,i){
 Array.prototype.forEach.call(document.querySelectorAll('[data-act]'),function(btn){
  btn.addEventListener('click',function(){doAction(ACTIONS[+btn.getAttribute('data-act')]);});
 });
+}catch(e){try{$('actions').innerHTML=ACTIONS.map(function(a,i){return '<button class="act" data-act="'+i+'"><div class="t">'+a.i+' '+a.n+'</div><div class="d">'+a.d+'</div></button>';}).join('');}catch(e2){}}
 var nb=$('nextBtn');
 if(S.over){nb.disabled=true;nb.textContent='仕途已落幕';}
 else if(S.acts>0){nb.disabled=true;nb.textContent='本月还可行动 '+S.acts+' 次';}
 else{nb.disabled=busy;nb.textContent='进入下一月 →';}
+try{
 $('logbox').innerHTML=S.log.map(function(l){
- return '<div><span class="lt">'+l.t+'</span><span class="'+l.c+'">'+esc(l.m)+'</span></div>';
+ return '<div><span class="lt">'+esc(l.t||'')+'</span><span class="'+esc(l.c||'')+'">'+esc(l.m||'')+'</span></div>';
 }).join('')||'<div>暂无动态</div>';
+}catch(e){try{$('logbox').innerHTML='<div>暂无动态</div>';}catch(e2){}}
 }
 function afterChange(){save();render();checkFatal();}
 function showSheet(html,navy){
@@ -6997,11 +7019,188 @@ if(document.addEventListener)document.addEventListener('visibilitychange',functi
 });
 
 
+
+// ===== v9.1 存档自愈与渲染容错（修复残缺存档导致整页空白）=====
+function _num(v,def,lo,hi){
+ var n=(typeof v==='number')?v:parseFloat(v);
+ if(!isFinite(n))return def;
+ if(lo!=null)n=Math.max(lo,n);
+ if(hi!=null)n=Math.min(hi,n);
+ return n;
+}
+function _str(v,def){return (typeof v==='string'&&v.trim())?v:def;}
+function _obj(v){return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}
+function _arr(v){return Array.isArray(v)?v:[];}
+function healState(st){
+ if(!st||typeof st!=='object'||Array.isArray(st))return null;
+ var fixed=[];
+ function fix(cond,label){if(cond)fixed.push(label);}
+ // 身份与进度
+ var name=_str(st.name,'');fix(!name,'姓名');st.name=name||'李青云';
+ st.originName=_str(st.originName,'工薪家庭');
+ st.entryName=_str(st.entryName,'省考');
+ st.talent=_str(st.talent,'bigan');
+ st.talentName=_str(st.talentName,'笔杆子');
+ st.age=Math.round(_num(st.age,24,18,75));
+ st.turn=Math.max(1,Math.round(_num(st.turn,1,1,1200)));
+ st.rank=Math.round(_num(st.rank,0,0,RANKS.length-1));
+ st.monthsInRank=Math.max(0,Math.round(_num(st.monthsInRank,0,0,600)));
+ st.acts=Math.round(_num(st.acts,2,0,2));
+ st.unit=_str(st.unit,'江州省江州市青溪区委办公室');
+ st.city=_str(st.city,'江州市');
+ st.routeName=_str(st.routeName,'党委机关');
+ if(!st.route||typeof st.route!=='object'){st.route=(typeof ROUTES!=='undefined'&&ROUTES.organ)?ROUTES.organ:{};fixed.push('路线');}
+ // 七维属性+健康
+ var stDef={cap:45,exe:42,exp:30,grit:40,clean:80,loyal:55,amb:45,health:85};
+ var hadSt=!!(st.st&&typeof st.st==='object');fix(!hadSt,'属性');
+ st.st=_obj(st.st);
+ for(var k in stDef)st.st[k]=Math.round(_num(st.st[k],stDef[k],0,100)*10)/10;
+ // 资金/人脉/家庭
+ var hadMoney=isFinite(parseFloat(st.money));fix(!hadMoney,'资金');
+ st.money=Math.round(_num(st.money,8,-999,99999)*10)/10;
+ st.net=Math.round(_num(st.net,35,0,100));
+ st.babi=Math.round(_num(st.babi,0,0,100));
+ st.child=Math.round(_num(st.child,10,0,100));
+ st.happy=Math.round(_num(st.happy,65,0,100));
+ st.degree=Math.max(0,Math.round(_num(st.degree,0,0,20)));
+ st.unity=Math.round(_num(st.unity,60,0,100));
+ st.coolUntil=Math.max(0,Math.round(_num(st.coolUntil,0,0,9999)));
+ st.deferUntil=Math.max(0,Math.round(_num(st.deferUntil,0,0,9999)));
+ st.wxBadge=Math.max(0,Math.round(_num(st.wxBadge,0,0,999)));
+ st.finance=_str(st.finance,'none');
+ st.lifeStyle=Math.round(_num(st.lifeStyle,1,0,5));
+ st.house=Math.round(_num(st.house,0,0,5));
+ st.gen=Math.max(1,Math.round(_num(st.gen,1,1,99)));
+ // 人脉网络6人
+ var relDef={rL:50,rO:45,rR:40,rS:70,rM:55,rJ:50};
+ var hadRel=!!(st.rel&&typeof st.rel==='object');fix(!hadRel,'人脉网络');
+ st.rel=_obj(st.rel);
+ for(var r in relDef)st.rel[r]=Math.round(_num(st.rel[r],relDef[r],0,100));
+ // 容器字段
+ st.flags=_obj(st.flags);st.fatigue=_obj(st.fatigue);st.usedEv=_obj(st.usedEv);
+ st.skelLast=_obj(st.skelLast);st.visits=_obj(st.visits);
+ st.fp=_arr(st.fp);st.memory=_arr(st.memory);st.history=_arr(st.history);
+ st.docs=_arr(st.docs);st.traits=_arr(st.traits);st.chronicle=_arr(st.chronicle);
+ var hadLog=Array.isArray(st.log);fix(!hadLog,'工作动态');
+ st.log=_arr(st.log).filter(function(l){return l&&typeof l==='object';})
+   .map(function(l){return {t:_str(l.t,''),m:_str(l.m,''),c:_str(l.c,'')};});
+ if(!st.log.length)st.log=[{t:curYearSafe(st)+'年'+curMonthSafe(st)+'月',m:'📋 档案已校验修复，仕途继续。',c:'gold'}];
+ st.history=st.history.filter(function(h){return h&&typeof h==='object';});
+ if(st.secretary===undefined)st.secretary=null;
+ if(st.secCands===undefined)st.secCands=null;
+ if(st.team===undefined)st.team=null;
+ if(st.lastPay===undefined)st.lastPay=null;
+ if(st.script===undefined)st.script=null;
+ if(st.challenge===undefined)st.challenge=null;
+ st.mode=_str(st.mode,'standard');
+ st.over=!!st.over;
+ if(st.cause===undefined)st.cause=null;
+ // 派系嵌套
+ if(st.faction&&typeof st.faction==='object'){
+  st.faction.favor=_obj(st.faction.favor);st.faction.power=_obj(st.faction.power);
+  ['sec','gov','local','air'].forEach(function(f){
+   st.faction.favor[f]=Math.round(_num(st.faction.favor[f],50,0,100));
+   st.faction.power[f]=Math.round(_num(st.faction.power[f],55,0,100));
+  });
+  if(st.faction.mine===undefined)st.faction.mine=null;
+ }
+ // 预算嵌套
+ if(st.budget&&typeof st.budget==='object'){
+  st.budget.alloc=_obj(st.budget.alloc);
+  var allocDef={minsheng:30,jijian:25,zhaoshang:15,wewen:10,jiaoyu:12,zhaiwu:8};
+  for(var a in allocDef)st.budget.alloc[a]=_num(st.budget.alloc[a],allocDef[a],0,100);
+  st.budget.debt=_num(st.budget.debt,35,0,300);
+  st.budget.landDep=_num(st.budget.landDep,40,0,100);
+ }
+ // 微信会话嵌套
+ if(st.wxConvs&&typeof st.wxConvs==='object'){
+  for(var cv in st.wxConvs){
+   var box=_obj(st.wxConvs[cv]);box.msgs=_arr(box.msgs);
+   box.unread=Math.max(0,Math.round(_num(box.unread,0,0,999)));
+   st.wxConvs[cv]=box;
+  }
+ }
+ st._healed=fixed;
+ return st;
+}
+function curYearSafe(st){return 2026+Math.floor((Math.max(1,st.turn||1)-1)/12);}
+function curMonthSafe(st){return ((Math.max(1,st.turn||1)-1)%12)+1;}
+function healDex(){
+ if(!DEX||typeof DEX!=='object')DEX={};
+ DEX.ach=_obj(DEX.ach);DEX.endings=_obj(DEX.endings);DEX.events=_obj(DEX.events);
+ DEX.posts=_arr(DEX.posts);DEX.scriptWins=_arr(DEX.scriptWins);DEX.challengeWins=_arr(DEX.challengeWins);
+ DEX.talentPoints=Math.max(0,Math.round(_num(DEX.talentPoints,0,0,999)));
+}
+function ensureAllSafe(){
+ healDex();
+ if(!S)return;
+ healState(S);
+ try{ensureV4();}catch(e){}
+ try{ensureV6();}catch(e){}
+ try{ensureV7();}catch(e){}
+ try{ensureV9();}catch(e){}
+ healState(S);
+}
+function repairSave(manual){
+ if(!S){showStart();return;}
+ var before=(S._healed||[]).slice();
+ ensureAllSafe();
+ var extra=(S._healed||[]).filter(function(x){return before.indexOf(x)<0;});
+ save();render();
+ var msg='存档校验完成：姓名、属性、人脉、行动与动态均已补齐，可正常游玩。';
+ if(extra.length)msg='已修复残缺字段：'+extra.join('、')+'。'+msg;
+ if(manual)showResult('存档修复','🛠️ 修复完成',msg,'');
+ else toast('🛠️ 存档已自动修复，可继续游玩');
+}
+var _repairBtn=$('repairBtn');
+if(_repairBtn)_repairBtn.addEventListener('click',function(){if(!busy)repairSave(true);});
+// 各渲染层独立容错，单层出错不拖垮整页
+['v6RenderExtra','v7RenderExtra','v9RenderExtra'].forEach(function(fnName){
+ try{
+  var orig=eval(fnName);
+  if(typeof orig==='function'){
+   var wrapped=(function(o){return function(){try{o();}catch(e){}};})(orig);
+   if(fnName==='v6RenderExtra')v6RenderExtra=wrapped;
+   if(fnName==='v7RenderExtra')v7RenderExtra=wrapped;
+   if(fnName==='v9RenderExtra')v9RenderExtra=wrapped;
+  }
+ }catch(e){}
+});
+var _renderSafe=render;
+render=function(){
+ try{_renderSafe();}
+ catch(e){
+  try{ensureAllSafe();_renderSafe();}
+  catch(e2){
+   try{
+    $('pName').textContent=(S&&S.name)||'李青云';
+    $('actions').innerHTML=ACTIONS.map(function(a,i){return '<button class="act" data-act="'+i+'"><div class="t">'+a.i+' '+a.n+'</div><div class="d">'+a.d+'</div></button>';}).join('');
+    $('logbox').innerHTML='<div>界面渲染异常已拦截，点页面下方「🛠️ 修复存档」即可恢复。</div>';
+   }catch(e3){}
+  }
+ }
+};
+
 S=load();
-if(S){ensureV4();ensureV6();ensureV7();}
-if(S&&!S.over){render();toast('已恢复进度：第 '+S.turn+' 回合 · '+RANKS[S.rank]);}
-else if(S&&S.over){render();}
-else{showStart();}
+try{
+ healDex();
+ if(S){
+  var _wasBroken=!S.name||!S.st||!S.rel||!Array.isArray(S.log);
+  ensureAllSafe();
+  render();
+  if(_wasBroken){save();toast('🛠️ 检测到残缺存档，已自动修复，可继续游玩');}
+  else if(!S.over)toast('已恢复进度：第 '+S.turn+' 回合 · '+RANKS[S.rank]);
+ }else{
+  showStart();
+ }
+}catch(e){
+ try{
+  if(S){ensureAllSafe();save();render();toast('🛠️ 存档已自动修复，可继续游玩');}
+  else showStart();
+ }catch(e2){
+  try{showStart();}catch(e3){}
+ }
+}
 })();
 </script>
 </body>
