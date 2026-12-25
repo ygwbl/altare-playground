@@ -290,7 +290,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v12 -->
+<!-- qingyun-version: v12.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -775,6 +775,32 @@ h1,h2,.sheet h2,.card h2,.nextbtn,.titlescreen .bigtitle{font-family:"Songti SC"
  .res{font-size:11.5px}.res b{font-size:12.5px}
 }
 @media (min-width:700px){.wrap{max-width:600px}.tabbar{width:600px}}
+
+/* ===== v12.1 浮层关闭体系 + 截图瑕疵修复 ===== */
+.sheet{position:relative}
+.sheetClose{position:sticky;top:0;float:right;z-index:999;width:44px;height:44px;min-width:44px;
+ margin:-8px -6px 6px 10px;border-radius:50%;cursor:pointer;padding:0;
+ background:linear-gradient(180deg,#24466e,#12263f);border:1.5px solid var(--gold);
+ color:#ffe9bd;font-size:19px;font-weight:900;line-height:1;font-family:inherit;
+ box-shadow:0 6px 16px rgba(18,38,63,.45),inset 0 1px 0 rgba(255,233,189,.5)}
+.sheetClose:active{transform:scale(.92)}
+.sheet h2,.sheet .kicker{padding-right:54px}
+.sheet .grouphead h2,.sheet .grouphead .kicker{padding-right:0}
+.groupBack{flex:none;width:44px;height:44px;border-radius:50%;cursor:pointer;padding:0;
+ background:linear-gradient(180deg,#24466e,#12263f);border:1.5px solid var(--gold);
+ color:#ffe9bd;font-size:24px;font-weight:900;line-height:1;font-family:inherit;
+ box-shadow:0 6px 16px rgba(18,38,63,.4)}
+.groupBack:active{transform:scale(.92)}
+.tabbar{z-index:100}
+.overlay{padding-bottom:calc(76px + env(safe-area-inset-bottom));box-sizing:border-box}
+.sheet{max-height:calc(94dvh - 76px)}
+/* 场景文字加底衬，不再被楼体遮挡 */
+.scene .scenetag{left:12px;bottom:12px;z-index:2;background:rgba(18,38,63,.74);
+ border:1px solid rgba(233,210,138,.85);border-radius:99px;padding:6px 13px 6px 17px;
+ text-shadow:0 1px 4px rgba(0,0,0,.6)}
+/* 主角卡不再上拉压住账号卡 */
+.profile{margin-top:12px}
+#acctBar{position:relative;z-index:1}
 </style>
 
 </head>
@@ -897,7 +923,7 @@ h1,h2,.sheet h2,.card h2,.nextbtn,.titlescreen .bigtitle{font-family:"Songti SC"
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v12</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v12.1</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -8900,7 +8926,7 @@ function openGroup12(tab){
  Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'),function(b){
   b.className=b.getAttribute('data-tab')===tab?'on':'';
  });
- var html='<div class="grouphead"><span class="gic">'+icon12(g.ic)+'</span><div>'+
+ var html='<div class="grouphead"><button class="groupBack" id="groupBack" type="button" aria-label="返回主界面">‹</button><span class="gic">'+icon12(g.ic)+'</span><div>'+
   '<div class="kicker">'+g.sub+'</div><h2 style="margin:2px 0 0">'+g.title+'</h2></div></div>'+
   '<div class="entrygrid">'+g.items.map(function(it){
    return '<button class="entry" data-entry="'+it[0]+'"><span class="eic">'+icon12(it[2])+'</span><span class="elb">'+it[1]+'</span></button>';
@@ -8912,6 +8938,8 @@ function openGroup12(tab){
  });
  var gc=document.getElementById('groupClose');
  if(gc)gc.addEventListener('click',hideSheet);
+ var gb=document.getElementById('groupBack');
+ if(gb)gb.addEventListener('click',hideSheet);
 }
 Array.prototype.forEach.call(document.querySelectorAll('.tabbar button[data-tab]'),function(b){
  b.addEventListener('click',function(){
@@ -9025,6 +9053,107 @@ showStart=function(){
 };
 try{updateAcctBar();}catch(e){}
 
+/* ===== v12.1 浮层关闭体系：右上角✕ / 点遮罩 / Esc / 手机返回键 =====
+   全游戏共用一个 overlay+sheet（108 处 showSheet），在此统一注入关闭能力，
+   所有面板（事件/五栏分组/微信/地图/OA/新闻/银行/家族/生活/排行榜/账号等）自动覆盖。
+   唯一例外：标题屏与开局构筑是根层（关掉没有主界面可回），✕/遮罩/Esc 只提示不关。
+   注意：游戏内已有 history() 履历函数，必须写 window.history。 */
+var layerKind121='panel',layerTab121=null,layerPushed121=false,layerSuppressPop121=0,layerFromPop121=false,layerBackTimer121=null;
+function layerOpen121(){
+ var ov=document.getElementById('overlay');
+ return !!(ov&&ov.classList.contains('show'));
+}
+function closeLayer121(){
+ if(!layerOpen121())return false;
+ if(layerKind121==='root'){toast('先开始仕途，或登录账号继续进度');return false;}
+ hideSheet();
+ return true;
+}
+var _showSheet121=showSheet;
+showSheet=function(html,navy){
+ var wasOpen=layerOpen121();
+ var h=String(html||'');
+ if(h.indexOf('titlescreen')>=0||h.indexOf('id="startBtn"')>=0)layerKind121='root';
+ else if(h.indexOf('entrygrid')>=0)layerKind121='group';
+ else layerKind121='panel';
+ _showSheet121(html,navy);
+ try{
+  var sh=document.getElementById('sheet');
+  if(sh){
+   sh.scrollTop=0;
+   var btn=document.createElement('button');
+   btn.type='button';btn.className='sheetClose';btn.id='sheetClose121';
+   btn.setAttribute('aria-label','关闭');btn.textContent='✕';
+   btn.addEventListener('click',function(){closeLayer121();});
+   sh.insertBefore(btn,sh.firstChild);
+  }
+ }catch(e){}
+ if(layerBackTimer121){clearTimeout(layerBackTimer121);layerBackTimer121=null;}
+ if(!wasOpen&&!layerPushed121){
+  try{window.history.pushState({qyLayer121:1},'');layerPushed121=true;}catch(e){}
+ }
+};
+var _hideSheet121=hideSheet;
+hideSheet=function(){
+ var wasOpen=layerOpen121();
+ _hideSheet121();
+ layerKind121='panel';layerTab121=null;
+ if(wasOpen&&layerPushed121&&!layerFromPop121){
+  /* 延迟退 history：350ms 内若新浮层打开则复用同一条记录，避免 popstate 误关新浮层，
+     也避免抑制窗口吞掉用户紧接着的真实返回键 */
+  if(layerBackTimer121)clearTimeout(layerBackTimer121);
+  layerBackTimer121=setTimeout(function(){
+   layerBackTimer121=null;
+   if(!layerOpen121()&&layerPushed121){
+    layerPushed121=false;
+    layerSuppressPop121=Date.now()+250;
+    try{window.history.back();}catch(e){}
+   }
+  },350);
+ }
+ if(layerFromPop121)layerPushed121=false;
+ layerFromPop121=false;
+};
+var _openGroup121=openGroup12;
+openGroup12=function(tab){layerTab121=tab;_openGroup121(tab);};
+try{
+ var ov121=document.getElementById('overlay');
+ if(ov121)ov121.addEventListener('click',function(e){
+  if(e.target===ov121)closeLayer121();
+ });
+ document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'&&e.keyCode!==27)return;
+  var bar=document.getElementById('errBar');
+  if(bar&&bar.style.display==='block'){bar.style.display='none';return;}
+  closeLayer121();
+ });
+ window.addEventListener('popstate',function(){
+  if(Date.now()<layerSuppressPop121)return;
+  layerPushed121=false;
+  if(layerOpen121()&&layerKind121!=='root'){
+   layerFromPop121=true;
+   hideSheet();
+  }
+ });
+ var tb121=document.getElementById('tabbar');
+ if(tb121)tb121.addEventListener('click',function(e){
+  if(!layerOpen121())return;
+  var t=e.target;
+  while(t&&t!==tb121&&!(t.getAttribute&&t.getAttribute('data-tab')))t=t.parentNode;
+  if(!t||t===tb121)return;
+  e.stopPropagation();e.preventDefault();
+  var tab=t.getAttribute('data-tab');
+  if(layerKind121==='group'){
+   if(tab===layerTab121)closeLayer121();
+   else openGroup12(tab);
+  }else if(layerKind121==='root'){
+   toast('先开始仕途，再使用导航');
+  }else{
+   toast('先关闭当前页面，再切换导航');
+  }
+ },true);
+}catch(e){}
+
 (function boot(){
  try{S=load();}catch(e){S=null;}
  try{healDex();}catch(e){try{DEX={ach:{},endings:{},events:{},posts:[],scriptWins:[],challengeWins:[],talentPoints:0};}catch(e2){}}
@@ -9061,5 +9190,5 @@ try{updateAcctBar();}catch(e){}
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v12 listening on port ' + port);
+ console.log('qingyun modern career sim v12.1 listening on port ' + port);
 });
