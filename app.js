@@ -156,6 +156,7 @@ app.put('/api/save', (req, res) => {
   try { size = Buffer.byteLength(JSON.stringify(state), 'utf8'); } catch (e) { size = Infinity; }
   if (size > 512 * 1024) return res.status(413).json({ ok: false, error: '存档过大' });
   const u = qyData.users[user];
+  if (u.save) u.prevSave = { save: u.save, saveAt: u.saveAt || null, profile: u.profile || null };
   u.save = state;
   u.saveAt = Date.now();
   if (b.profile && typeof b.profile === 'object') {
@@ -168,6 +169,26 @@ app.put('/api/save', (req, res) => {
   }
   qySaveData();
   res.json({ ok: true, saveAt: u.saveAt });
+});
+app.get('/api/save/prev', (req, res) => {
+  const user = qyAuthUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: '未登录或登录已过期' });
+  const u = qyData.users[user];
+  const prev = (u.prevSave && u.prevSave.save) ? u.prevSave : null;
+  res.json({ ok: true, prevSave: prev ? prev.save : null, prevSaveAt: prev ? (prev.saveAt || null) : null });
+});
+app.post('/api/save/restore-prev', (req, res) => {
+  const user = qyAuthUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: '未登录或登录已过期' });
+  const u = qyData.users[user];
+  if (!u.prevSave || !u.prevSave.save) return res.status(400).json({ ok: false, error: '暂无上一版云存档备份' });
+  const cur = { save: u.save || null, saveAt: u.saveAt || null, profile: u.profile || null };
+  u.save = u.prevSave.save;
+  u.saveAt = Date.now();
+  u.profile = u.prevSave.profile || u.profile || null;
+  u.prevSave = cur.save ? cur : null;
+  qySaveData();
+  res.json({ ok: true, save: u.save, saveAt: u.saveAt });
 });
 app.get('/api/friend/:name', (req, res) => {
   const name = String(req.params.name || '').trim();
@@ -290,7 +311,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v19 -->
+<!-- qingyun-version: v19.1 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1621,11 +1642,12 @@ body{background-color:#F4F6FA}
    <div class="logbox" id="logbox"></div>
  </div>
  <div class="headbtns">
+   <button id="reviveBtn" style="display:none">恢复仕途</button>
    <button id="resignBtn">辞职下海</button>
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v19</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v19.1</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -2043,7 +2065,9 @@ $('pGrade').textContent=GRADES[S.rank];
 $('pMeta').innerHTML=esc(S.originName)+' · '+esc(S.entryName)+'入职 · 天赋「'+esc(S.talentName)+'」<br>'+
  '<b>'+S.age+'</b> 岁 · 本级任职 <b>'+S.monthsInRank+'</b> 个月 · 任职地 <b>'+esc(S.city||'江州市')+'</b><br>家庭幸福 <b>'+Math.round(S.happy)+'</b> · 子女成才 <b>'+Math.round(S.child)+'</b>';
 var pe=promoEligible(),pb=$('promoBox');
-if(S.over){pb.innerHTML='🏁 仕途已落幕';}
+if(S.over){pb.innerHTML='🏁 仕途已落幕 <button id="reviveBtn2" style="margin-left:8px">误触了？恢复仕途</button>';
+ var rb2=$('reviveBtn2');if(rb2)rb2.addEventListener('click',function(){confirmRevive191();});}
+var rvb=$('reviveBtn');if(rvb)rvb.style.display=S.over?'':'none';
 else if(!pe){pb.innerHTML='👑 已位列省长，主政一方，守好晚节。';}
 else{
  var cool=S.turn<S.coolUntil;
@@ -2148,10 +2172,29 @@ function panelAccount(){var a=authInfo();
   '<p style="font-size:12px;opacity:.75">云存档保存在服务器数据文件中，服务重启不丢；若服务器重建，云端数据可能丢失，请保留本地进度。</p>'+
   '<div class="opts"><button class="opt" id="qySyncNow">立即同步到云端</button>'+
   '<button class="opt" id="qyPull">拉取云端进度</button>'+
+  '<button class="opt" id="qyRestorePrev">恢复上一版云存档</button>'+
   '<button class="opt" id="qyPw">修改密码</button>'+
   '<button class="opt" id="qyLogout">退出登录</button></div>');
   $('qySyncNow').addEventListener('click',function(){window.__qyCloudSync();toast('正在同步…');});
   $('qyPull').addEventListener('click',function(){afterLoginChoice();});
+  $('qyRestorePrev').addEventListener('click',function(){
+   apiFetch('/api/save/prev').then(function(r){
+    var prev=r.data&&r.data.prevSave;
+    if(!prev){toast('暂无上一版云存档备份');return;}
+    var at=r.data.prevSaveAt?new Date(r.data.prevSaveAt).toLocaleString('zh-CN'):'未知时间';
+    showSheet('<div class="kicker">云存档备份</div><h2>恢复上一版云存档？</h2>'+
+     '<p>上一版备份：第 '+(prev.turn||'?')+' 回合 · '+(prev.name||'')+'（备份于 '+esc(at)+'）。恢复后当前云端进度会变成新的备份，可再恢复回来；本机进度将被上一版覆盖。</p>'+
+     '<div class="opts"><button class="opt" id="qyPrevCancel" style="text-align:center">取消</button>'+
+     '<button class="opt primary" id="qyPrevGo">确认恢复上一版</button></div>');
+    $('qyPrevCancel').addEventListener('click',hideSheet);
+    $('qyPrevGo').addEventListener('click',function(){
+     apiFetch('/api/save/restore-prev',{method:'POST',body:'{}'}).then(function(r2){
+      if(r2.data&&r2.data.ok&&r2.data.save){applyCloudSave(r2.data.save);toast('已恢复上一版云存档');}
+      else toast((r2.data&&r2.data.error)||'恢复失败');
+     }).catch(function(){toast('网络异常，稍后再试');});
+    });
+   }).catch(function(){toast('网络异常，稍后再试');});
+  });
   $('qyPw').addEventListener('click',function(){
    showSheet('<div class="kicker">修改密码</div><h2>设置新密码</h2>'+
    '<p><input id="qyOldPw" type="password" placeholder="旧密码" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px"></p>'+
@@ -3704,6 +3747,30 @@ if(S.money>=100)return{i:'💰',t:'闷声发财 · 富足晚年',d:'仕途平平
 if(S.rank<=1)return{i:'🛋️',t:'躺平科员 · 岁月静好',d:'一辈子科员，准时下班，陪家人、养花草。谁说这不是一种幸福？'};
 return{i:'🌅',t:'功成身退 · 平安是福',d:'几十年体制生涯，平平安安就是最大的福气。'};
 }
+function doRevive191(){
+if(!S||!S.over)return false;
+S.over=false;S.cause=null;S.acts=2;
+if(S._finalAch)S._finalAch=false;
+if(S.st&&S.st.health<=0)S.st.health=35;
+if(S.babi>=95&&S.st&&S.st.clean<=40)S.babi=85;
+if(S.age>=60)S.age=59;
+history('仕途恢复：组织挽留，继续履职');
+log('↩️ 仕途已恢复，回到结束前的状态，继续履职。','gold');
+hideSheet();save();render();
+toast('仕途已恢复，本月行动 2 次');
+return true;
+}
+function confirmRevive191(){
+if(!S||!S.over){toast('仕途进行中，无需恢复');return;}
+showSheet('<div class="kicker">恢复仕途</div><h2>恢复到结束前的状态？</h2>'+
+ '<p>当前进度：第 '+S.turn+' 回合 · '+RANKS[S.rank]+'（'+GRADES[S.rank]+'）· '+esc(S.unit||'')+'。恢复后仕途继续，职务、属性、资金、人脉、项目等全部保留，本月行动恢复为 2 次，并自动同步云端。</p>'+
+ '<div class="opts"><button class="opt" id="reviveCancel" style="text-align:center">取消，先不恢复</button>'+
+ '<button class="opt primary" id="reviveGo">确认恢复仕途</button></div>');
+$('reviveCancel').addEventListener('click',hideSheet);
+$('reviveGo').addEventListener('click',function(){doRevive191();});
+}
+try{var _rvb=$('reviveBtn');if(_rvb)_rvb.addEventListener('click',function(){confirmRevive191();});}catch(e){}
+window.__v191={version:'v19.1',confirmRevive:confirmRevive191,doRevive:doRevive191};
 function endGame(cause,extra){
 if(S.over)return;
 S.over=true;S.cause=cause;
@@ -3719,8 +3786,10 @@ showSheet('<div class="kicker">仕途结局</div>'+
  '<p style="text-align:center">最终职务：'+RANKS[S.rank]+'（'+GRADES[S.rank]+'）· '+S.age+' 岁 · 个人资金 '+S.money+' 万 · 子女成才 '+Math.round(S.child)+' · 家庭幸福 '+Math.round(S.happy)+'</p>'+
  '<div class="delta"><b>仕途回顾</b><div class="timeline">'+tl+'</div></div>'+
  '<div class="field"><label>留名排行榜</label><input id="rankName" maxlength="12" value="'+esc(S.name)+'"></div>'+
- '<div class="opts"><button class="opt primary" id="submitScore">上榜并再来一局</button>'+
+ '<div class="opts"><button class="opt primary" id="reviveEndBtn">误触了？恢复仕途继续玩</button>'+
+ '<button class="opt" id="submitScore">上榜并再来一局</button>'+
  '<button class="opt" id="againBtn" style="text-align:center">直接再来一局</button></div>');
+$('reviveEndBtn').addEventListener('click',function(){confirmRevive191();});
 $('againBtn').addEventListener('click',function(){hideSheet();showStart();});
 $('submitScore').addEventListener('click',function(){
  var name=$('rankName').value.trim()||S.name;
@@ -3844,19 +3913,39 @@ btn.addEventListener('click',function(){
 });
 $('restartBtn').addEventListener('click',function(){
 if(busy)return;
-showSheet('<div class="kicker">确认</div><h2>重新开始？</h2><p>当前仕途进度将被清除，从科员重新来过。</p>'+
- '<div class="opts"><button class="opt primary" id="cfRestart">确认重开</button>'+
- '<button class="opt" id="cfCancel" style="text-align:center">继续当前仕途</button></div>');
-$('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v9');localStorage.removeItem('qingyun-save-v8');localStorage.removeItem('qingyun-save-v7');localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
+showSheet('<div class="kicker">防误触确认</div><h2>重新开始？</h2><p>当前仕途进度将被清除，从科员重新来过。此操作不可恢复（云端会保留上一版备份）。请在下方输入「重开」两个字再继续。</p>'+
+ '<p style="margin-top:10px"><input id="cfRestartInput" placeholder="输入：重开" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px"></p>'+
+ '<div class="opts"><button class="opt primary" id="cfCancel">继续当前仕途</button>'+
+ '<button class="opt" id="cfRestartStep" disabled style="opacity:.5;text-align:center">下一步</button></div>');
+var ri191=$('cfRestartInput'),rs191=$('cfRestartStep');
+ri191.addEventListener('input',function(){var ok=ri191.value.trim()==='重开';rs191.disabled=!ok;rs191.style.opacity=ok?'1':'.5';});
 $('cfCancel').addEventListener('click',hideSheet);
+rs191.addEventListener('click',function(){
+ if(ri191.value.trim()!=='重开')return;
+ showSheet('<div class="kicker">最后确认</div><h2>真的清除当前仕途？</h2><p>第 '+(S?S.turn:'?')+' 回合的进度将被清除。想好了再点右边的按钮。</p>'+
+  '<div class="opts"><button class="opt" id="cfRestartBack" style="text-align:center">不重开了，返回</button>'+
+  '<button class="opt primary" id="cfRestart">确认清除并重开</button></div>');
+ $('cfRestartBack').addEventListener('click',hideSheet);
+ $('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v9');localStorage.removeItem('qingyun-save-v8');localStorage.removeItem('qingyun-save-v7');localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
+});
 });
 $('resignBtn').addEventListener('click',function(){
 if(busy||!S||S.over)return;
-showSheet('<div class="kicker">人生抉择</div><h2>辞职下海？</h2><p>离开体制，仕途就此结束。个人资金和人脉越厚，下海越有底气。</p>'+
- '<div class="opts"><button class="opt primary" id="cfResign">下定决心，辞职</button>'+
- '<button class="opt" id="cfStay" style="text-align:center">再想想，继续干</button></div>');
-$('cfResign').addEventListener('click',function(){hideSheet();endGame('resign');});
+showSheet('<div class="kicker">人生抉择 · 防误触</div><h2>辞职下海？</h2><p>离开体制，仕途就此结束。个人资金和人脉越厚，下海越有底气。请在下方输入「辞职」两个字再继续。</p>'+
+ '<p style="margin-top:10px"><input id="cfResignInput" placeholder="输入：辞职" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px"></p>'+
+ '<div class="opts"><button class="opt primary" id="cfStay">再想想，继续干</button>'+
+ '<button class="opt" id="cfResignStep" disabled style="opacity:.5;text-align:center">下一步</button></div>');
+var gi191=$('cfResignInput'),gs191=$('cfResignStep');
+gi191.addEventListener('input',function(){var ok=gi191.value.trim()==='辞职';gs191.disabled=!ok;gs191.style.opacity=ok?'1':'.5';});
 $('cfStay').addEventListener('click',hideSheet);
+gs191.addEventListener('click',function(){
+ if(gi191.value.trim()!=='辞职')return;
+ showSheet('<div class="kicker">最后确认</div><h2>真的递交辞呈？</h2><p>递交后仕途结束（之后可在「我的」里恢复仕途）。想好了再点右边的按钮。</p>'+
+  '<div class="opts"><button class="opt" id="cfResignBack" style="text-align:center">不辞了，返回</button>'+
+  '<button class="opt primary" id="cfResign">下定决心，递交辞呈</button></div>');
+ $('cfResignBack').addEventListener('click',hideSheet);
+ $('cfResign').addEventListener('click',function(){hideSheet();endGame('resign');});
+});
 });
 
 // ===== v4: 数值一致性 / UI仿真 / 派系 / 班子秘书 / 3D地图寻访 =====
@@ -9755,7 +9844,7 @@ var NAV12=[
  {id:'mine',n:'我的',ic:'user',title:'我的仕途',sub:'账号 · 家族 · 生活',items:[
   ['panel:account','账号登录','user'],['panel:family','家族传承','heart'],['panel:life','生活起居','home'],
   ['panel:bank','银行工资','bank'],['panel:health9','健康体检','health'],['panel:board','排行榜','trophy'],
-  ['panel:season','赛季竞争','layers'],['btn:repairBtn','修复存档','wrench'],['btn:resignBtn','辞职下海','door'],
+  ['panel:season','赛季竞争','layers'],['btn:reviveBtn','恢复仕途','refresh'],['btn:repairBtn','修复存档','wrench'],['btn:resignBtn','辞职下海','door'],
   ['btn:restartBtn','重新开始','refresh']]}
 ];
 var DIRECT12={wechat:function(){panelWechat();},oa:function(){panelOA();},news:function(){panelNews();},
@@ -9788,7 +9877,7 @@ function openGroup12(tab){
  });
  var html='<div class="grouphead"><button class="groupBack" id="groupBack" type="button" aria-label="返回主界面">‹</button><span class="gic">'+icon12(g.ic)+'</span><div>'+
   '<div class="kicker">'+g.sub+'</div><h2 style="margin:2px 0 0">'+g.title+'</h2></div></div>'+
-  '<div class="entrygrid">'+g.items.map(function(it){
+  '<div class="entrygrid">'+g.items.filter(function(it){return it[0]!=='btn:reviveBtn'||(S&&S.over);}).map(function(it){
    return '<button class="entry" data-entry="'+it[0]+'"><span class="eic">'+icon12(it[2])+'</span><span class="elb">'+it[1]+'</span></button>';
   }).join('')+'</div>'+
   '<div class="opts"><button class="opt" id="groupClose" style="text-align:center">返回主界面</button></div>';
@@ -10703,10 +10792,10 @@ try{
  var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
  if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
 }catch(e){}
-window.__qy16={version:'v19',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
+window.__qy16={version:'v19.1',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
  genEvent:genEvent,chooseEvent:chooseEvent16,eventPool:eventPool,disciplineProb:disciplineProb,catOf:evCat16,
  state:function(){return S;}};
-window.__qy14={version:'v19',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+window.__qy14={version:'v19.1',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
  close:closeScene14,step:stepWalk14,collide:collide14,
  walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
  sceneOpen:function(){return scene14Open;}};
@@ -11896,7 +11985,7 @@ var _panelWechat17=panelWechat;
 panelWechat=function(){ensureWx();ensureBanzi17();wxFlushDigest17();_panelWechat17();};
 var _ensureV17w=ensureV17;
 ensureV17=function(){_ensureV17w();try{ensureBanzi17();wxState17();}catch(e){}};
-window.__v17={version:'v19',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
+window.__v17={version:'v19.1',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
  deptOf17:deptOf17,postIntro17:postIntro17,genPosts:genPosts,chooseEvent:chooseEvent16,
  deptEvent17:deptEvent17,sim17:sim17,state:function(){return S;},
  setTrack:function(t){selTrack17=t;},actions:function(){return ACTIONS;},
@@ -13124,7 +13213,7 @@ try{
  DIRECT12.check18=function(){panelCheck18();};
  DIRECT12.records18=function(){panelRecords18();};
 }catch(e){}
-window.__v18={version:'v19',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
+window.__v18={version:'v19.1',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
  panelDocs18:panelDocs18,panelDocDetail18:panelDocDetail18,panelCheck18:panelCheck18,panelRecords18:panelRecords18,
  dispose18:dispose18,cosign18:cosign18,interview18:interview18,parseNote18:parseNote18,freeEvent18:freeEvent18,
  doStep18:doStep18,resolveSituation18:resolveSituation18,taskAction18:taskAction18,addTask18:addTask18,
@@ -13791,7 +13880,7 @@ doAction=function(act){
  if(busy||S.over||S.acts<=0)return;
  startFlow19(act);
 };
-window.__v19={version:'v19',genMatter19:genMatter19,matterStats19:matterStats19,
+window.__v19={version:'v19.1',genMatter19:genMatter19,matterStats19:matterStats19,
  classifyAct19:classifyAct19,startFlow19:startFlow19,panelFlow19:panelFlow19,
  chooseFlow19:chooseFlow19,submitFlowInput19:submitFlowInput19,settleFlow19:settleFlow19,
  ensureV19:ensureV19,matterEvent19:matterEvent19,state:function(){return S;}};
@@ -14025,5 +14114,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v19 listening on port ' + port);
+ console.log('qingyun modern career sim v19.1 listening on port ' + port);
 });
