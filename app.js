@@ -290,7 +290,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v11 -->
+<!-- qingyun-version: v12 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -577,59 +577,296 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
 #errBar{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#b00020;color:#fff;padding:10px 12px;font-size:13px;line-height:1.5;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 #errBar button{margin-left:8px;border:none;background:#fff;color:#b00020;font-weight:800;border-radius:7px;padding:6px 10px;font-family:inherit;cursor:pointer}
 #errBar .x{background:transparent;color:#fff;font-size:16px;padding:2px 6px}
+
+/* ===== v12 UI 全面大改：场景化 / 资源条 / 五栏导航 / 宣纸金边 ===== */
+:root{--ink:#2b2118;--red:#a81e24;--red-d:#6d1218;--gold:#c9a13b;--gold-l:#e9d28a;--navy:#1d3a5f;--paper:#fffdf6}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
+ background:
+  radial-gradient(ellipse 90% 340px at 50% -60px,rgba(201,161,59,.30),rgba(201,161,59,0) 70%),
+  repeating-linear-gradient(0deg,rgba(150,120,60,.035) 0 1px,transparent 1px 5px),
+  repeating-linear-gradient(90deg,rgba(150,120,60,.028) 0 1px,transparent 1px 7px),
+  linear-gradient(180deg,#f7efdb,#f1e5cb 45%,#eadfc4);
+ padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 24px}
+h1,h2,.sheet h2,.card h2,.nextbtn,.titlescreen .bigtitle{font-family:"Songti SC","STSong","SimSun","PingFang SC",serif}
+/* 顶部资源条 */
+.topbar{position:sticky;top:0;z-index:55;margin:0 -12px;padding:10px 14px 10px;color:#fff;
+ background:linear-gradient(120deg,#5d0e13,#8f1d22 45%,#a81e24 70%,#7d161c);
+ border-bottom:2px solid var(--gold);box-shadow:0 8px 22px rgba(93,14,19,.45)}
+.toprow{display:flex;align-items:center;gap:10px}
+.toprow .avwrap{border:2px solid var(--gold-l);box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.topname{flex:1;min-width:0;line-height:1.25}
+.topname .tn{font-size:17px;font-weight:900;letter-spacing:2px;font-family:"Songti SC","STSong",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topname .tr{font-size:11.5px;color:#ffd9a8;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar h1{font-size:15px;letter-spacing:3px;font-weight:900;text-align:right;line-height:1.3}
+.topbar h1 .turn{display:block;font-size:12.5px;letter-spacing:1px;color:#ffe3ae;font-weight:800;white-space:nowrap}
+.topbar .unit{font-size:12px;color:rgba(255,255,255,.88);letter-spacing:1px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resbar{display:flex;gap:7px;margin-top:9px}
+.res{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:rgba(0,0,0,.28);
+ border:1px solid rgba(233,210,138,.55);border-radius:99px;padding:5px 4px;font-size:12.5px;font-weight:800;color:#ffe9bd;white-space:nowrap}
+.res svg{width:15px;height:15px;stroke:var(--gold-l);flex:none}
+.res b{color:#fff;font-size:13.5px}
+.capsules{display:none!important}
+/* 场景头图 */
+.scene{position:relative;margin:0 -12px;height:172px;overflow:hidden;background:#bcd7ea}
+.scene svg{width:100%;height:100%;display:block}
+.scene .scenetag{position:absolute;left:14px;bottom:44px;color:#fff;font-family:"Songti SC","STSong",serif;
+ font-size:13px;font-weight:900;letter-spacing:4px;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.flagwave{transform-origin:0 0;animation:flagw 2.6s ease-in-out infinite}
+@keyframes flagw{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-2.4deg)}}
+.cloudmove{animation:cloudm 46s linear infinite}
+.cloudmove2{animation:cloudm 68s linear infinite reverse}
+@keyframes cloudm{from{transform:translateX(-30px)}to{transform:translateX(46px)}}
+/* 主角立绘卡 */
+.profile{position:relative;z-index:3;margin-top:-38px;background:linear-gradient(175deg,#fffef9,#faf1da);
+ border:1px solid #d9c48a;border-radius:18px;padding:15px 16px 13px;
+ box-shadow:0 16px 34px rgba(80,55,18,.24),inset 0 3px 0 var(--gold)}
+.profile .phead{display:flex;gap:14px;align-items:center}
+.profile .avwrap{width:78px!important;height:78px!important;border:3px solid var(--gold);border-radius:18px;
+ box-shadow:0 8px 20px rgba(80,55,18,.35)}
+.profile .name{font-size:23px;font-weight:900;letter-spacing:3px;font-family:"Songti SC","STSong",serif;color:#3a2410}
+.profile .rank{background:linear-gradient(135deg,#c92a30,#8f1d22);border:1px solid #e9d28a;border-radius:7px;padding:2px 10px}
+.profile .grade{background:linear-gradient(135deg,#24466e,#12263f);color:var(--gold-l);border:1px solid rgba(233,210,138,.7);border-radius:7px}
+.herotags{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px}
+.herotags span{font-size:11.5px;font-weight:800;color:#7a5a10;background:linear-gradient(180deg,#fdf3d0,#f7e6b4);
+ border:1px solid #d9c48a;border-radius:99px;padding:2px 10px}
+.profile .meta{font-size:12.5px;color:#7a6a4d}
+.promo{background:linear-gradient(180deg,#fdf8e8,#f7edcb);border:1px solid #d9c48a;border-radius:12px}
+.promo button{background:linear-gradient(180deg,#2c5a8f,#16324f);border:1px solid var(--gold);border-bottom:4px solid #0d2036;
+ color:#ffe9bd;border-radius:11px;padding:12px 0;letter-spacing:3px}
+.promo button:active{transform:translateY(2px);border-bottom-width:2px}
+/* 账号条 */
+#acctBar{margin-top:12px;padding:10px 14px!important}
+#acctBarBtn{width:auto;padding:8px 18px!important}
+/* 通用面板：宣纸金边 */
+.card{background:linear-gradient(175deg,#fffef9,#fbf4e1);border:1px solid #ddc992;border-radius:16px;
+ padding:15px 16px;margin-top:13px;box-shadow:0 10px 24px rgba(80,55,18,.13),inset 0 3px 0 rgba(201,161,59,.75)}
+.card h2{font-size:16.5px;font-weight:900;color:#3a2410;letter-spacing:4px;margin-bottom:12px;
+ border-left:5px solid var(--red);padding-left:9px;line-height:1.25}
+.card h2:after{content:'';display:block;height:1px;margin-top:7px;margin-left:-14px;
+ background:linear-gradient(90deg,rgba(201,161,59,.85),rgba(201,161,59,0))}
+/* 属性条 */
+.stats{gap:11px 18px}
+.stat .row{font-size:13px;font-weight:700;color:#5c4a2a;align-items:center}
+.stat .row span{display:inline-flex;align-items:center;gap:5px}
+.stat .row svg{width:15px;height:15px;stroke:#a87f24}
+.stat .row b{background:linear-gradient(180deg,#fdf3d0,#f3dfa4);border:1px solid #d9c48a;color:#7a5a10;
+ border-radius:99px;padding:0 8px;font-size:12px;line-height:19px;min-width:34px;text-align:center}
+.stat .bar{height:11px;background:#eadfc2;border:1px solid #ddc992;box-shadow:inset 0 2px 4px rgba(80,55,18,.22)}
+.stat .fill{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),linear-gradient(90deg,#16324f,#2c5a8f 55%,#57a7e8);
+ box-shadow:inset 0 -2px 3px rgba(0,0,0,.22)}
+.stat.warn .fill{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 45%),linear-gradient(90deg,#8f1d22,#e05252)}
+.moneyline .box{background:linear-gradient(180deg,#fdf8e8,#f7edcb);border:1px solid #ddc992;border-radius:12px}
+.moneyline .k{color:#8a6d2f;font-weight:800;letter-spacing:1px}
+.moneyline .v{color:#3a2410;font-family:"Songti SC","STSong",serif}
+.riskline{border:1px solid rgba(0,0,0,.08)}
+/* 人物立绘卡 */
+.rels{gap:10px}
+.relcard{gap:11px;background:linear-gradient(160deg,#fffef9,#f7edcb);border:1px solid #ddc992;border-radius:15px;
+ padding:10px 12px;box-shadow:0 6px 16px rgba(80,55,18,.12)}
+.relcard .avwrap{width:54px!important;height:54px!important;border:2px solid var(--gold);border-radius:14px;flex:none}
+.relcard .rn{font-size:14.5px;color:#3a2410}
+.relcard .rt{font-size:11.5px}
+.relcard .rbar{width:100%;height:7px;background:#eadfc2;border:1px solid #ddc992}
+.relcard .rfill{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),linear-gradient(90deg,#a87f24,#e3c266)}
+.relcard .rtag{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:800;color:#8f1d22;
+ background:#fbe9e4;border:1px solid #eec9bd;border-radius:99px;padding:1px 8px}
+.whorow{background:linear-gradient(160deg,#fffef9,#f7edcb);border:1px solid #ddc992;border-radius:15px;box-shadow:0 6px 16px rgba(80,55,18,.10)}
+.whorow .avwrap{width:56px!important;height:56px!important;border:2px solid var(--gold);border-radius:14px}
+/* 行动任务卡 */
+.actions{gap:11px}
+.act{position:relative;border:1px solid #ddc992;border-bottom:4px solid #cbb276;border-radius:16px;
+ background:linear-gradient(165deg,#fffef9,#faf0d4);padding:13px 12px 11px;box-shadow:0 7px 16px rgba(80,55,18,.12)}
+.act:active{transform:translateY(2px);border-bottom-width:2px}
+.act .aic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;
+ background:radial-gradient(circle at 32% 28%,#fff6da,#f3dfa4 70%);border:1.5px solid var(--gold);
+ box-shadow:0 4px 10px rgba(160,120,20,.28);margin-bottom:8px}
+.act .aic svg{width:22px;height:22px;stroke:#8a5f10}
+.act .t{font-size:15.5px;font-weight:900;color:#3a2410;letter-spacing:1px}
+.act .d{font-size:11.5px;color:#8a7550}
+.act .eff{color:#b3540a;font-weight:800}
+.nextbtn{background:linear-gradient(180deg,#c92a30,#8f1d22);color:#ffe9bd;border:1px solid var(--gold);
+ border-bottom:6px solid #5d0e13;border-radius:15px;padding:16px 0;font-size:18px;letter-spacing:5px;
+ box-shadow:0 12px 26px rgba(143,29,34,.38)}
+.nextbtn:active{transform:translateY(3px);border-bottom-width:3px;box-shadow:0 6px 16px rgba(143,29,34,.35)}
+.nextbtn:disabled{background:linear-gradient(180deg,#d8cba6,#bfb088);color:#fff8e6;border-color:#cbb276;border-bottom-color:#a08c5c;box-shadow:none}
+/* 动态与底部按钮 */
+.logbox{font-size:13px}
+.logbox>div{padding:5px 2px;border-bottom:1px dashed #e8d9b4}
+.logbox>div:last-child{border-bottom:none}
+.headbtns button{border:1px solid #ddc992;border-bottom:4px solid #cbb276;border-radius:13px;
+ background:linear-gradient(180deg,#fffef9,#f7edcb);color:#5c4a2a;padding:12px 0}
+.headbtns button:active{transform:translateY(2px);border-bottom-width:2px}
+.foot{color:#a08c5c;letter-spacing:1px}
+/* 底部五栏导航 */
+.dock{display:none!important}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;width:min(560px,100%);margin:0 auto;
+ display:grid;grid-template-columns:repeat(5,1fr);
+ background:rgba(255,252,242,.90);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+ border-top:1.5px solid rgba(201,161,59,.75);border-radius:20px 20px 0 0;
+ box-shadow:0 -12px 32px rgba(80,55,18,.26);padding:7px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{border:none;background:none;font-family:inherit;cursor:pointer;position:relative;
+ padding:5px 0 3px;border-radius:14px;color:#8a7550;min-height:56px}
+.tabbar .tic{display:flex;align-items:center;justify-content:center;width:44px;height:32px;margin:0 auto;border-radius:99px;transition:all .18s}
+.tabbar .tic svg{width:24px;height:24px;stroke:#a08c5c;transition:all .18s}
+.tabbar .tlb{display:block;font-size:11.5px;font-weight:800;letter-spacing:3px;margin-top:2px}
+.tabbar button.on{color:#8f1d22}
+.tabbar button.on .tic{background:linear-gradient(180deg,#c92a30,#8f1d22);box-shadow:0 6px 14px rgba(143,29,34,.4)}
+.tabbar button.on .tic svg{stroke:#ffe9bd}
+.tabbar .bdg{position:absolute;top:1px;right:calc(50% - 27px);background:#e02b20;color:#fff;font-size:10px;font-weight:800;
+ border-radius:99px;min-width:17px;height:17px;line-height:17px;padding:0 4px;border:1.5px solid #fffdf6}
+/* 分组入口页 */
+.entrygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px 8px;margin-top:16px}
+.entry{border:none;background:none;font-family:inherit;cursor:pointer;padding:2px 0;color:#4a3a20}
+.entry .eic{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 auto;border-radius:50%;
+ background:radial-gradient(circle at 32% 26%,#fffdf2,#f7e6b4 72%);border:1.5px solid var(--gold);
+ box-shadow:0 7px 16px rgba(160,120,20,.26),inset 0 -3px 6px rgba(160,120,20,.18);transition:transform .1s}
+.entry:active .eic{transform:scale(.93)}
+.entry .eic svg{width:27px;height:27px;stroke:#8a5f10}
+.entry .elb{display:block;font-size:12px;font-weight:800;margin-top:6px;letter-spacing:1px;line-height:1.3}
+.grouphead{display:flex;align-items:center;gap:10px}
+.grouphead .gic{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;
+ background:linear-gradient(180deg,#c92a30,#8f1d22);border:1.5px solid var(--gold);box-shadow:0 7px 16px rgba(143,29,34,.35)}
+.grouphead .gic svg{width:24px;height:24px;stroke:#ffe9bd}
+/* 弹窗与按钮 */
+.overlay{background:rgba(26,18,8,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{background:linear-gradient(178deg,#fffef9,#faf1da);border:1px solid #d9c48a;border-bottom:none;
+ border-radius:24px 24px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.4),inset 0 3px 0 var(--gold)}
+.sheet.navy{background:linear-gradient(172deg,#0e2138,#1d3a5f 58%,#24466e);border-color:var(--gold);
+ box-shadow:0 -18px 50px rgba(0,0,0,.5),inset 0 3px 0 var(--gold)}
+.sheet h2{font-weight:900;letter-spacing:2px;color:#3a2410}
+.sheet.navy h2{color:#ffe9bd}
+.sheet .kicker{letter-spacing:4px}
+.opt{border:1px solid #b9c9dc;border-bottom:4px solid #8fa9c4;border-radius:14px;
+ background:linear-gradient(180deg,#ffffff,#eef4fb);box-shadow:0 5px 13px rgba(29,58,95,.12)}
+.opt:active{transform:translateY(2px);border-bottom-width:2px}
+.opt.primary{background:linear-gradient(180deg,#c92a30,#8f1d22);border-color:var(--gold);border-bottom:5px solid #5d0e13;color:#ffe9bd;letter-spacing:2px}
+.opt.gold{background:linear-gradient(180deg,#ecd27e,#c9a13b);border-color:#a87f24;border-bottom:5px solid #8a5f10;color:#3a2a05}
+.chip{border:1px solid #ddc992;border-bottom:3px solid #cbb276;background:linear-gradient(180deg,#fffef9,#f7edcb)}
+.chip:active{transform:translateY(1px)}
+.chip.sel{background:linear-gradient(180deg,#2c5a8f,#16324f);border-color:var(--gold);color:#ffe9bd}
+.talent{border:1px solid #ddc992;border-bottom:4px solid #cbb276;border-radius:15px;background:linear-gradient(165deg,#fffef9,#faf0d4)}
+.talent.sel{border-color:#c92a30;background:linear-gradient(165deg,#fff6f2,#fbe9e4)}
+.field label{color:#7a5a10;letter-spacing:2px}
+.field input{border:1.5px solid #ddc992;background:#fffef9;border-radius:12px}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,161,59,.22)}
+.post{border:1px solid #ddc992;border-bottom:3px solid #cbb276;border-radius:14px;background:linear-gradient(165deg,#fffef9,#faf0d4)}
+.board li{border-bottom:1px dashed #e8d9b4}
+.toast{background:linear-gradient(180deg,rgba(36,48,72,.97),rgba(18,30,48,.97));border:1px solid rgba(233,210,138,.65);color:#ffe9bd}
+/* 标题屏 */
+.titlescreen{position:relative;margin:-6px -4px 4px;border-radius:20px;overflow:hidden;
+ background:linear-gradient(180deg,#7fb6dd 0%,#bcd7ea 34%,#e9e2c8 62%,#d9c48a 100%);
+ border:1px solid #d9c48a;box-shadow:0 16px 36px rgba(80,55,18,.3);padding:30px 20px 22px;text-align:center}
+.titlescreen .tscene{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;opacity:.95}
+.titlescreen .bigtitle{position:relative;font-size:52px;font-weight:900;letter-spacing:12px;color:#6d1218;
+ text-shadow:0 2px 0 #ffe9bd,0 5px 14px rgba(93,14,19,.35);margin:8px 0 2px;text-indent:12px}
+.titlescreen .subtitle{position:relative;font-size:13px;font-weight:800;letter-spacing:6px;color:#5c4a2a;text-indent:6px}
+.titlescreen .sealstamp{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:8px;
+ background:linear-gradient(160deg,#c92a30,#8f1d22);color:#ffe9bd;font-family:"Songti SC","STSong",serif;
+ font-size:15px;font-weight:900;line-height:1.15;display:flex;align-items:center;justify-content:center;
+ transform:rotate(4deg);box-shadow:0 6px 14px rgba(143,29,34,.45);letter-spacing:1px}
+.titlescreen .tsbtns{position:relative;margin-top:118px;display:flex;flex-direction:column;gap:10px}
+.titlescreen .tsnote{position:relative;margin-top:12px;font-size:12px;color:#6b5a2e;line-height:1.7}
+@media (max-width:400px){
+ .entrygrid{grid-template-columns:repeat(4,1fr);gap:11px 4px}
+ .entry .eic{width:50px;height:50px}.entry .eic svg{width:24px;height:24px}
+ .titlescreen .bigtitle{font-size:42px;letter-spacing:9px}
+ .scene{height:150px}.profile .avwrap{width:66px!important;height:66px!important}
+ .res{font-size:11.5px}.res b{font-size:12.5px}
+}
+@media (min-width:700px){.wrap{max-width:600px}.tabbar{width:600px}}
 </style>
+
 </head>
 <body>
 <div class="wrap">
  <div class="topbar">
-   <h1>青云之路<span class="turn" id="turnInfo">第 1 回合 · 2026年1月</span></h1>
+   <div class="toprow">
+     <span id="topAvatar"></span>
+     <div class="topname"><div class="tn" id="topName">青云之路</div><div class="tr" id="topRank">现代仕途模拟</div></div>
+     <h1>青云之路<span class="turn" id="turnInfo">第 1 回合 · 2026年1月</span></h1>
+   </div>
    <div class="unit" id="unitInfo">江州省江州市青溪区委办公室</div>
-   <div class="capsules">
-     <button data-panel="map">🗺️ 3D地图</button>
-     <button data-panel="visit">🧭 寻访</button>
-     <button data-panel="faction">♟️ 派系</button>
-     <button data-panel="team">👥 班子秘书</button>
-     <button data-panel="money">💰 资金运营</button>
-     <button data-panel="projects">🏗️ 重大项目</button>
-     <button data-panel="budget">🧾 财政预算</button>
-     <button data-panel="policies">📜 政策</button>
-     <button data-panel="committee">🗳️ 常委会</button>
-     <button data-panel="opinion">📣 舆情</button>
-     <button data-panel="patrol">🔍 巡视</button>
-     <button data-panel="achieve">🎖️ 成就</button>
-     <button data-panel="season">🏟️ 赛季</button>
-     <button data-panel="banquet">🍶 饭局</button>
-     <button data-panel="rescue">🚨 抢险</button>
-     <button data-panel="live">📱 直播助农</button>
-     <button data-panel="undercover">🕵️ 暗访</button>
-     <button data-panel="report">🖼️ 战报</button>
-     <button data-panel="talk9">💬 自由对话</button>
-     <button data-panel="econ9">📈 经济周期</button>
-     <button data-panel="city9">🏙️ 城市竞争</button>
-     <button data-panel="talent9">🧑‍🔬 人才争夺</button>
-     <button data-panel="health9">🩺 健康体检</button>
-     <button data-panel="speech9">🎤 述职竞聘</button>
-     <button data-panel="aid9">🏔️ 援藏援疆</button>
-     <button data-panel="partner9">🤝 双人搭档</button>
-     <button data-panel="bio9">📖 个人传记</button>
-     <button data-panel="idle9">⏰ 值班挂机</button>
-     <button data-panel="account">👤 账号登录</button>
-     <button data-panel="daily10">📅 每日任务</button>
-     <button data-panel="moments10">🌐 官场朋友圈</button>
-     <button data-panel="friend10">🤝 好友互访</button>
-     <button data-panel="mentor11">🎓 师徒传承</button>
-     <button data-panel="auction11">🔨 官场拍卖</button>
-     <button data-panel="beijing11">🏛️ 驻京办</button>
-     <button data-panel="exchange11">🧳 跨省交流</button>
-     <button data-panel="titles11">🏅 荣誉称号</button>
-     <button data-panel="annual11">🏆 年度人物</button>
+   <div class="resbar">
+     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.2A6 6 0 1 1 9 15.5"/><path d="M9 6.5v5"/><path d="M7.2 8h3.6"/></svg>资金 <b id="resMoney">0</b>万</span>
+     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M21 20c0-2.8-1.6-4.4-4-4.9"/></svg>人脉 <b id="resNet">0</b></span>
+     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>行动 <b id="resActs">2 次</b></span>
+     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>廉政 <b id="resRisk">低</b></span>
+   </div>
+   <div class="capsules" aria-hidden="true">
+     <button data-panel="map">map</button>
+     <button data-panel="visit">visit</button>
+     <button data-panel="faction">faction</button>
+     <button data-panel="team">team</button>
+     <button data-panel="money">money</button>
+     <button data-panel="projects">projects</button>
+     <button data-panel="budget">budget</button>
+     <button data-panel="policies">policies</button>
+     <button data-panel="committee">committee</button>
+     <button data-panel="opinion">opinion</button>
+     <button data-panel="patrol">patrol</button>
+     <button data-panel="achieve">achieve</button>
+     <button data-panel="season">season</button>
+     <button data-panel="banquet">banquet</button>
+     <button data-panel="rescue">rescue</button>
+     <button data-panel="live">live</button>
+     <button data-panel="undercover">undercover</button>
+     <button data-panel="report">report</button>
+     <button data-panel="talk9">talk9</button>
+     <button data-panel="econ9">econ9</button>
+     <button data-panel="city9">city9</button>
+     <button data-panel="talent9">talent9</button>
+     <button data-panel="health9">health9</button>
+     <button data-panel="speech9">speech9</button>
+     <button data-panel="aid9">aid9</button>
+     <button data-panel="partner9">partner9</button>
+     <button data-panel="bio9">bio9</button>
+     <button data-panel="idle9">idle9</button>
+     <button data-panel="account">account</button>
+     <button data-panel="daily10">daily10</button>
+     <button data-panel="moments10">moments10</button>
+     <button data-panel="friend10">friend10</button>
+     <button data-panel="mentor11">mentor11</button>
+     <button data-panel="auction11">auction11</button>
+     <button data-panel="beijing11">beijing11</button>
+     <button data-panel="exchange11">exchange11</button>
+     <button data-panel="titles11">titles11</button>
+     <button data-panel="annual11">annual11</button>
    </div>
  </div>
- <div class="card" id="acctBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div id="acctBarText" style="font-size:14px;font-weight:700">👤 游客模式（本地存档）</div><button class="opt" id="acctBarBtn" style="width:auto;padding:8px 16px">登录 / 激活</button></div>
- <div class="profile">
+ <div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 560 172" preserveAspectRatio="xMidYMid slice">
+   <defs><linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop id="skyTop" offset="0" stop-color="#8fc7e8"/><stop id="skyBot" offset="1" stop-color="#e6f4e2"/>
+   </linearGradient></defs>
+   <rect x="0" y="0" width="560" height="172" fill="url(#skyGrad)"/>
+   <circle id="sceneSun" cx="420" cy="34" r="17" fill="#ffe9a8" opacity="0.95"/>
+   <g class="cloudmove" fill="#ffffff" opacity="0.85"><ellipse cx="96" cy="34" rx="42" ry="12"/><ellipse cx="126" cy="27" rx="28" ry="10"/></g>
+   <g class="cloudmove2" fill="#ffffff" opacity="0.7"><ellipse cx="452" cy="52" rx="48" ry="12"/><ellipse cx="486" cy="45" rx="28" ry="9"/></g>
+   <path d="M0 128 L70 84 L132 118 L206 76 L282 116 L356 80 L430 118 L496 88 L560 122 L560 172 L0 172 Z" fill="#7d9db5" opacity="0.55"/>
+   <g fill="#4d6d8a" opacity="0.75"><rect x="14" y="92" width="30" height="80"/><rect x="52" y="72" width="24" height="100"/><rect x="84" y="102" width="34" height="70"/><rect x="442" y="78" width="28" height="94"/><rect x="478" y="98" width="36" height="74"/><rect x="520" y="84" width="26" height="88"/></g>
+   <g fill="#f7e6b4" opacity="0.9"><rect x="22" y="104" width="5" height="7"/><rect x="34" y="120" width="5" height="7"/><rect x="59" y="88" width="5" height="7"/><rect x="59" y="108" width="5" height="7"/><rect x="95" y="116" width="5" height="7"/><rect x="451" y="94" width="5" height="7"/><rect x="490" y="112" width="5" height="7"/><rect x="529" y="100" width="5" height="7"/></g>
+   <g>
+    <rect x="196" y="116" width="168" height="56" fill="#8f1d22"/>
+    <path d="M184 116 L280 80 L376 116 Z" fill="#6d1218"/>
+    <rect x="206" y="110" width="148" height="7" fill="#c9a13b"/>
+    <g fill="#f7e6b4"><rect x="214" y="124" width="10" height="44"/><rect x="240" y="124" width="10" height="44"/><rect x="266" y="124" width="10" height="44"/><rect x="292" y="124" width="10" height="44"/><rect x="318" y="124" width="10" height="44"/><rect x="340" y="124" width="10" height="44"/></g>
+    <rect x="278.5" y="30" width="3" height="54" fill="#5c4a2a"/>
+    <g class="flagwave"><path d="M281.5 31 C297 26 310 33 325 29 L325 46 C310 50 297 43 281.5 48 Z" fill="#c0161d"/></g>
+   </g>
+   <g fill="none" stroke="#c9a13b" stroke-width="2" opacity="0.55">
+    <path d="M18 158 a10 10 0 1 1 10-10 a7 7 0 1 0 7 7"/><path d="M64 164 a8 8 0 1 1 8-8 a6 6 0 1 0 6 6"/>
+    <path d="M486 160 a10 10 0 1 1 10-10 a7 7 0 1 0 7 7"/><path d="M528 166 a7 7 0 1 1 7-7 a5 5 0 1 0 5 5"/>
+   </g>
+   <rect x="0" y="168" width="560" height="4" fill="#a87f24"/>
+  </svg>
+  <div class="scenetag">江 州 省 · 青 云 直 上</div>
+ </div>
+ <div class="card" id="acctBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div id="acctBarText" style="font-size:14px;font-weight:700">游客模式（本地存档）</div><button class="opt" id="acctBarBtn" style="width:auto;padding:8px 16px">登录 / 激活</button></div>
+ <div class="profile" id="profile">
    <div class="phead"><span id="heroAvatar"></span><div>
    <span class="name" id="pName">—</span><span class="rank" id="pRank">科员</span><span class="grade" id="pGrade">四级主任科员</span>
-   <div class="meta" id="pMeta">—</div></div></div>
+   <div class="meta" id="pMeta">—</div><div class="herotags" id="heroTags"></div></div></div>
    <div class="promo" id="promoBox"></div>
  </div>
  <div class="card" id="modeCard" style="display:none"></div>
@@ -637,9 +874,9 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
    <h2>个人档案</h2>
    <div class="stats" id="stats"></div>
    <div class="moneyline">
-     <div class="box"><div class="k">💰 个人资金（万元）</div><div class="v" id="mMoney">0</div></div>
-     <div class="box"><div class="k">🤝 综合人脉</div><div class="v" id="mNet">0</div></div>
-     <div class="box"><div class="k">🎯 本月行动</div><div class="v" id="mActs">2 次</div></div>
+     <div class="box"><div class="k">个人资金（万元）</div><div class="v" id="mMoney">0</div></div>
+     <div class="box"><div class="k">综合人脉</div><div class="v" id="mNet">0</div></div>
+     <div class="box"><div class="k">本月行动</div><div class="v" id="mActs">2 次</div></div>
    </div>
  </div>
  <div class="card">
@@ -657,23 +894,19 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
  </div>
  <div class="headbtns">
    <button id="resignBtn">辞职下海</button>
-   <button id="repairBtn">🛠️ 修复存档</button>
+   <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v11</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v12</span></div>
 </div>
 
-<div class="dock" id="dock">
- <button data-panel="wechat"><span class="ic" style="background:#07c160">💬</span><span class="lb">微信</span><span class="bdg" id="wxBadge" style="display:none">0</span></button>
- <button data-panel="oa"><span class="ic" style="background:#1d6fb8">🗂️</span><span class="lb">OA办公</span></button>
- <button data-panel="news"><span class="ic" style="background:#c0161d">📺</span><span class="lb">新闻</span></button>
- <button data-panel="map"><span class="ic" style="background:#2e8b6e">🗺️</span><span class="lb">地图</span></button>
- <button data-panel="bank"><span class="ic" style="background:#b97a10">🏦</span><span class="lb">银行</span></button>
- <button data-panel="family"><span class="ic" style="background:#b0526b">👨‍👩‍👧</span><span class="lb">家族</span></button>
- <button data-panel="life"><span class="ic" style="background:#7a5fb0">🏠</span><span class="lb">生活</span></button>
- <button data-panel="board"><span class="ic" style="background:#d9a41b">🏆</span><span class="lb">排行榜</span></button>
- <button data-panel="achieve"><span class="ic" style="background:#8a5a10">🎖️</span><span class="lb">成就</span></button>
-</div>
+<nav class="tabbar" id="tabbar" aria-label="主导航">
+ <button data-tab="career" class="on"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 5c4-2 8 2 14 0v9c-6 2-10-2-14 0"/></svg></span><span class="tlb">仕途</span></button>
+ <button data-tab="work" class=""><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M3 13h18"/></svg></span><span class="tlb">工作</span></button>
+ <button data-tab="map" class=""><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg></span><span class="tlb">地图</span></button>
+ <button data-tab="social" class=""><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M21 20c0-2.8-1.6-4.4-4-4.9"/></svg></span><span class="tlb">社交</span><span class="bdg" id="wxBadge" style="display:none">0</span></button>
+ <button data-tab="mine" class=""><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span><span class="tlb">我的</span></button>
+</nav>
 <div id="errBar" role="alert"><span id="errMsg"></span><button id="errFix" type="button">一键修复并刷新</button><button class="x" id="errClose" type="button" aria-label="关闭">×</button></div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -764,8 +997,8 @@ var LEVELS=['科员级','副科级','正科级','副处级','正处级','副处�
 var SALARY=[9,11,13,16,19,23,27,32,38,45,55];
 var MINMONTHS=[0,18,24,24,30,30,36,36,42,42,48];
 var STATS=[
-['cap','🧠 能力'],['exe','⚙️ 执行力'],['exp','📚 经验'],['grit','🔥 魄力'],
-['clean','🪷 廉洁'],['loyal','🚩 忠诚'],['amb','👑 野心'],['health','💪 健康']
+['cap','能力'],['exe','执行力'],['exp','经验'],['grit','魄力'],
+['clean','廉洁'],['loyal','忠诚'],['amb','野心'],['health','健康']
 ];
 var LABEL={cap:'能力',exe:'执行力',exp:'经验',grit:'魄力',clean:'廉洁',loyal:'忠诚',amb:'野心',
 health:'健康',net:'人脉',money:'资金',babi:'把柄',child:'子女成才',happy:'家庭幸福',
@@ -8535,6 +8768,263 @@ try{
 }catch(e){}
 
 
+
+// ===== v12 UI 全面大改：SVG图标 / 资源条 / 场景头图 / 五栏导航 / 标题屏 =====
+var ICON12={
+briefcase:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M3 13h18"/>',
+map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M21 20c0-2.8-1.6-4.4-4-4.9"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+home:'<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+chart:'<path d="M3 21h18"/><path d="M6 21v-7"/><path d="M11 21V5"/><path d="M16 21v-10"/><path d="M21 21V8"/>',
+doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5"/><path d="M10 16h5"/>',
+scale:'<path d="M12 4v15"/><path d="M6 21h12"/><path d="M12 6H5"/><path d="M12 6h7"/><path d="M5 6l-2.5 6a3.6 3.6 0 0 0 5 0L5 6z"/><path d="M19 6l-2.5 6a3.6 3.6 0 0 0 5 0L19 6z"/>',
+shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+flag:'<path d="M5 21V4"/><path d="M5 5c4-2 8 2 14 0v9c-6 2-10-2-14 0"/>',
+medal:'<circle cx="12" cy="14" r="5"/><path d="M8.5 9.8 6 3h4l2 4 2-4h4l-2.5 6.8"/>',
+trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 4"/><path d="M17 5h3a3 3 0 0 1-3.2 4"/><path d="M12 14v3"/><path d="M8.5 21h7"/><path d="M12 17l-1.5 4h3L12 17z"/>',
+chat:'<path d="M4 5h16v11H9.5L4 20z"/><path d="M8 9.5h8"/><path d="M8 12.5h5"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.5 3 14.5 0 18"/><path d="M12 3c-3 3.5-3 14.5 0 18"/>',
+bank:'<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v9"/><path d="M9.7 10v9"/><path d="M14.3 10v9"/><path d="M19 10v9"/><path d="M3 21h18"/><path d="M3 19h18"/>',
+heart:'<path d="M12 20.5S4.7 16.2 3 11.4A5 5 0 0 1 12 7.6a5 5 0 0 1 9 3.8c-1.7 4.8-9 9.1-9 9.1z"/>',
+book:'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
+star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/><circle cx="12" cy="12" r="1"/>',
+building:'<rect x="6" y="3" width="12" height="18"/><path d="M9.5 7h2"/><path d="M13.5 7h2"/><path d="M9.5 11h2"/><path d="M13.5 11h2"/><path d="M10.5 21v-4h3v4"/>',
+coins:'<circle cx="9" cy="9" r="6"/><path d="M14.5 5.2A6 6 0 1 1 9 15.5"/><path d="M9 6.5v5"/><path d="M7.2 8h3.6"/>',
+calendar:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M8 15h3"/>',
+gavel:'<path d="M13.5 5.5l5 5"/><path d="M10.5 2.8l7 7-2.8 2.8-7-7z"/><path d="M9.5 12.5 4 18"/><path d="M3 21h9"/>',
+swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/>',
+award:'<circle cx="12" cy="10" r="6"/><path d="M8.6 15 7 21l5-3 5 3-1.6-6"/>',
+crown:'<path d="M3.5 18 2.5 8.5 8 12l4-7.5L16 12l5.5-3.5-1 9.5z"/><path d="M3.5 21h17"/>',
+target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+eye:'<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
+mountain:'<path d="M3 20 9 8l4 6 3-4.5L21 20z"/><path d="M9 8l1.6 2.4L9 12l-1.8-1.4z"/>',
+pen:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
+trend:'<path d="M3 17.5 9 11l4 4 7.5-8"/><path d="M15 6.5h5.5V12"/>',
+city:'<path d="M4 21V9h6v12"/><path d="M10 21V4h7v17"/><path d="M17 21v-8h4v8"/><path d="M2.5 21h19"/><path d="M13 8h1.6"/><path d="M13 12h1.6"/>',
+flask:'<path d="M10 3h4"/><path d="M11 3v6l-5 9.2A2 2 0 0 0 7.8 21h8.4a2 2 0 0 0 1.8-2.8L13 9V3"/><path d="M8.5 15h7"/>',
+health:'<path d="M3 12h4l2.5-6.5L14 19l2.5-7H21"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+image:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 4-4 5 5"/>',
+hardhat:'<path d="M4.5 17.5a8 8 0 0 1 5.5-7.4V7h4v3.1a8 8 0 0 1 5.5 7.4z"/><path d="M2.5 20.5h19"/>',
+scroll:'<path d="M7 4h10.5A2.5 2.5 0 0 1 20 6.5v11A2.5 2.5 0 0 1 17.5 20H7z"/><path d="M7 4a2.5 2.5 0 0 0 0 5h13"/><path d="M10 12h6"/><path d="M10 15.5h6"/>',
+vote:'<path d="M4 12.5h16V21H4z"/><path d="M8 12.5V4h8v8.5"/><path d="M10.2 8.2l1.6 1.6 2.6-2.8"/>',
+mega:'<path d="M3.5 10.5v3.5l3.5.8L18 20V4.5L7 9.7H3.5z"/><path d="M7 14.8V19a1.8 1.8 0 0 0 3.6 0v-3.2"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M16.3 16.3 21 21"/>',
+cup:'<path d="M6 4h12l-1.4 7.6a4.7 4.7 0 0 1-9.2 0z"/><path d="M12 16.5V20"/><path d="M8 21h8"/>',
+alert:'<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5"/><path d="M12 17.3h.01"/>',
+play:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.5 15 12l-4.5 2.5z"/>',
+cap:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.8c0 1.6 11 1.6 11 0v-4.8"/><path d="M21.5 9.5V16"/>',
+layers:'<path d="M12 3.5 21 8l-9 4.5L3 8z"/><path d="M3.5 12.5 12 17l8.5-4.5"/><path d="M3.5 16.5 12 21l8.5-4.5"/>',
+pawn:'<circle cx="12" cy="7" r="3.2"/><path d="M8 21c0-4.2 1.2-7 4-7s4 2.8 4 7z"/><path d="M5 21h14"/>',
+door:'<path d="M14 4h5.5v16H14"/><path d="M14 12H4"/><path d="M7.5 8 4 12l3.5 4"/>',
+wrench:'<path d="M14.5 6.5a4.2 4.2 0 0 1 5.6-4L17.5 5l1.5 2.5 2.8-.8a4.2 4.2 0 0 1-5.3 4.6L8 19.8a2 2 0 0 1-2.8-2.8l8.3-8.5a4.2 4.2 0 0 1 1-2z"/>',
+refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 3.5v4h-4"/>',
+sprout:'<path d="M12 21v-8"/><path d="M12 13c0-3.5-2.8-5.5-7-5.5 0 4.2 2.3 6.3 7 5.5z"/><path d="M12 10c0-3.2 2.5-5 6.5-5 0 3.8-2 5.8-6.5 5z"/>',
+wheat:'<path d="M12 21V9"/><path d="M12 9C12 6 10.5 4 8 3c0 3 .8 5 4 6z"/><path d="M12 9c0-3 1.5-5 4-6 0 3-.8 5-4 6z"/><path d="M12 14c0-3-1.5-5-4-6 0 3 .8 5 4 6z"/><path d="M12 14c0-3 1.5-5 4-6 0 3-.8 5-4 6z"/>'
+};
+function icon12(name){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON12[name]||ICON12.star)+'</svg>';
+}
+function stripEmoji12(s){
+ s=String(s==null?'':s);var out='';
+ for(var i=0;i<s.length;i++){
+  var c=s.charCodeAt(i);
+  if(c>=0xD800&&c<=0xDBFF){i++;continue;}
+  if(c===0xFE0F||c===0x200D||c===0x20E3)continue;
+  if(c>=0x2190&&c<=0x2BFF&&c!==0x2192&&c!==0x2191&&c!==0x2193)continue;
+  out+=s.charAt(i);
+ }
+ return out.replace(/^\\s+/,'').replace(/\\s+$/,'');
+}
+function cleanNode12(el){
+ if(!el)return;
+ Array.prototype.forEach.call(el.childNodes,function(n){
+  if(n.nodeType===3)n.textContent=stripEmoji12(n.textContent);
+  else if(n.nodeType===1)cleanNode12(n);
+ });
+}
+var NAV12=[
+ {id:'career',n:'仕途',ic:'flag',title:'仕途之路',sub:'档案 · 晋升 · 荣誉',items:[
+  ['scroll:profile','个人档案','doc'],['scroll:stats','八维属性','chart'],['scroll:promoBox','组织考察','trend'],
+  ['panel:faction','派系站队','pawn'],['panel:team','班子秘书','users'],['panel:partner9','双人搭档','users'],
+  ['panel:titles11','荣誉称号','award'],['panel:achieve','成就图鉴','medal'],['panel:annual11','年度人物','trophy'],
+  ['panel:speech9','述职竞聘','mic'],['panel:bio9','个人传记','book'],['panel:report','仕途战报','image']]},
+ {id:'work',n:'工作',ic:'briefcase',title:'政务工作',sub:'行动 · 项目 · 决策',items:[
+  ['scroll:actions','本月行动','target'],['panel:daily10','每日任务','calendar'],['panel:projects','重大项目','hardhat'],
+  ['panel:budget','财政预算','chart'],['panel:policies','政策出台','scroll'],['panel:committee','常委会','vote'],
+  ['panel:money','资金运营','coins'],['panel:opinion','舆情媒体','mega'],['panel:patrol','巡视专项','search'],
+  ['panel:econ9','经济周期','trend'],['panel:city9','城市竞争','city'],['panel:talent9','人才争夺','flask'],
+  ['panel:talk9','自由对话','chat'],['panel:undercover','暗访微服','eye'],['panel:live','直播助农','play'],
+  ['panel:auction11','官场拍卖','gavel'],['panel:idle9','值班挂机','clock'],['panel:oa','OA办公','doc'],
+  ['panel:news','江州新闻','image']]},
+ {id:'map',n:'地图',ic:'map',title:'江州大地',sub:'地图 · 寻访 · 交流',items:[
+  ['panel:map','3D地图','map'],['panel:visit','出发寻访','compass'],['panel:beijing11','驻京办','bank'],
+  ['panel:exchange11','跨省交流','swap'],['panel:rescue','抢险调度','alert'],['panel:aid9','援藏援疆','mountain']]},
+ {id:'social',n:'社交',ic:'users',title:'人情世故',sub:'微信 · 朋友圈 · 师徒',items:[
+  ['panel:wechat','微信','chat'],['panel:moments10','官场朋友圈','globe'],['scroll:rels','人脉网络','users'],
+  ['panel:mentor11','师徒传承','cap'],['panel:friend10','好友互访','user'],['panel:banquet','饭局座次','cup']]},
+ {id:'mine',n:'我的',ic:'user',title:'我的仕途',sub:'账号 · 家族 · 生活',items:[
+  ['panel:account','账号登录','user'],['panel:family','家族传承','heart'],['panel:life','生活起居','home'],
+  ['panel:bank','银行工资','bank'],['panel:health9','健康体检','health'],['panel:board','排行榜','trophy'],
+  ['panel:season','赛季竞争','layers'],['btn:repairBtn','修复存档','wrench'],['btn:resignBtn','辞职下海','door'],
+  ['btn:restartBtn','重新开始','refresh']]}
+];
+var DIRECT12={wechat:function(){panelWechat();},oa:function(){panelOA();},news:function(){panelNews();},
+ bank:function(){panelBank();},family:function(){panelFamily();},life:function(){panelLife();},board:function(){panelBoard();}};
+function openEntry12(code){
+ hideSheet();
+ var parts=code.split(':'),kind=parts[0],key=parts[1];
+ setTimeout(function(){
+  try{
+   if(kind==='scroll'){
+    var el=document.getElementById(key);
+    if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});
+   }else if(kind==='btn'){
+    var b=document.getElementById(key);if(b)b.click();
+   }else if(kind==='panel'){
+    if(key==='account'){panelAccount();return;}
+    if(DIRECT12[key]){if(busy||!S)return;DIRECT12[key]();return;}
+    var btn=document.querySelector('[data-panel="'+key+'"]');
+    if(btn)btn.click();
+   }
+  }catch(e){if(window.__qingyunShowErr)window.__qingyunShowErr(e&&e.message||e);}
+ },60);
+}
+function openGroup12(tab){
+ var g=null;
+ NAV12.forEach(function(x){if(x.id===tab)g=x;});
+ if(!g)return;
+ Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'),function(b){
+  b.className=b.getAttribute('data-tab')===tab?'on':'';
+ });
+ var html='<div class="grouphead"><span class="gic">'+icon12(g.ic)+'</span><div>'+
+  '<div class="kicker">'+g.sub+'</div><h2 style="margin:2px 0 0">'+g.title+'</h2></div></div>'+
+  '<div class="entrygrid">'+g.items.map(function(it){
+   return '<button class="entry" data-entry="'+it[0]+'"><span class="eic">'+icon12(it[2])+'</span><span class="elb">'+it[1]+'</span></button>';
+  }).join('')+'</div>'+
+  '<div class="opts"><button class="opt" id="groupClose" style="text-align:center">返回主界面</button></div>';
+ showSheet(html);
+ Array.prototype.forEach.call(document.querySelectorAll('[data-entry]'),function(b){
+  b.addEventListener('click',function(){openEntry12(b.getAttribute('data-entry'));});
+ });
+ var gc=document.getElementById('groupClose');
+ if(gc)gc.addEventListener('click',hideSheet);
+}
+Array.prototype.forEach.call(document.querySelectorAll('.tabbar button[data-tab]'),function(b){
+ b.addEventListener('click',function(){
+  if(!S){toast('先开始仕途，再使用导航');return;}
+  openGroup12(b.getAttribute('data-tab'));
+ });
+});
+var STAT_ICON12=['pen','briefcase','book','flag','sprout','shield','crown','health'];
+var ACT_ICON12=['pen','building','wheat','doc','cup','door','home','cap','heart','flag'];
+function sceneSeason12(){
+ try{
+  var m=curMonth(),top=document.getElementById('skyTop'),bot=document.getElementById('skyBot'),sun=document.getElementById('sceneSun');
+  var conf={winter:['#a9c3d6','#e8eef2'],spring:['#8fc7e8','#e6f4e2'],summer:['#5fb2e8','#d8f0ff'],autumn:['#e8b878','#fdeeda']};
+  var k=(m===12||m<=2)?'winter':(m<=5?'spring':(m<=8?'summer':'autumn'));
+  if(top)top.setAttribute('stop-color',conf[k][0]);
+  if(bot)bot.setAttribute('stop-color',conf[k][1]);
+  if(sun)sun.setAttribute('cx',String(70+m*38));
+ }catch(e){}
+}
+function decorate12(){
+ try{
+  if(!S)return;
+  var ta=document.getElementById('topAvatar');
+  if(ta)ta.innerHTML=avatarHTML('hero',42,S.name);
+  var tn=document.getElementById('topName'),tr=document.getElementById('topRank');
+  if(tn)tn.textContent=S.name||'—';
+  if(tr)tr.textContent=(RANKS[S.rank]||'')+' · '+(GRADES[S.rank]||'');
+  var rm=document.getElementById('resMoney'),rn=document.getElementById('resNet'),
+      ra=document.getElementById('resActs'),rr=document.getElementById('resRisk');
+  if(rm)rm.textContent=S.money;
+  if(rn)rn.textContent=Math.round(S.net);
+  if(ra)ra.textContent=S.acts+' 次';
+  if(rr){var rk=riskLevel();rr.textContent=rk.label;}
+  var ht=document.getElementById('heroTags');
+  if(ht){
+   var tags=[];
+   try{var v=ensureV11();var t=v.titles.worn?titleById11(v.titles.worn):null;if(t)tags.push(stripEmoji12(t.n));}catch(e){}
+   try{if(S.faction&&S.faction.mine&&FACTIONS[S.faction.mine])tags.push(FACTIONS[S.faction.mine].n);}catch(e){}
+   if(S.routeName)tags.push(S.routeName);
+   if(S.city)tags.push('任职 · '+S.city);
+   ht.innerHTML=tags.map(function(x){return '<span>'+esc(x)+'</span>';}).join('');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#stats .stat'),function(el,i){
+   var row=el.querySelector('.row span');
+   if(row&&!row.querySelector('svg'))row.innerHTML=icon12(STAT_ICON12[i]||'star')+'<span>'+stripEmoji12(row.textContent)+'</span>';
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#actions .act'),function(el){
+   var i=+el.getAttribute('data-act');
+   var t=el.querySelector('.t');
+   if(t&&!el.querySelector('.aic')){
+    var ic=document.createElement('span');ic.className='aic';ic.innerHTML=icon12(ACT_ICON12[i]||'briefcase');
+    el.insertBefore(ic,el.firstChild);
+    t.textContent=stripEmoji12(t.textContent);
+   }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#rels .relcard'),function(el){
+   if(el.querySelector('.rtag'))return;
+   var rn2=el.querySelector('.rn');if(!rn2)return;
+   var m=rn2.textContent.match(/(\\d+)\\s*$/);var v=m?+m[1]:50;
+   var tag=document.createElement('span');tag.className='rtag';
+   tag.textContent=v>=70?'关系亲近':(v>=45?'关系平常':'关系疏远');
+   el.lastChild.appendChild(tag);
+  });
+  ['promoBox','riskBox','acctBarText'].forEach(function(id){
+   var el=document.getElementById(id);if(el)cleanNode12(el);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.card h2,.card button,.headbtns button,.profile button,.capsules button'),cleanNode12);
+  var wb=document.getElementById('wxBadge');
+  if(wb){var wn=S.wxBadge||0;wb.style.display=wn>0?'block':'none';wb.textContent=wn;}
+  sceneSeason12();
+ }catch(e){}
+}
+var _render12=render;
+render=function(){_render12();decorate12();};
+var _showSheet12=showSheet;
+showSheet=function(html,navy){
+ _showSheet12(html,navy);
+ try{
+  Array.prototype.forEach.call(document.querySelectorAll('#sheet h2,#sheet .kicker,#sheet .opt,#sheet .chip,#sheet .talent .tt,#sheet .post .pt'),cleanNode12);
+ }catch(e){}
+};
+var _updateAcctBar12=updateAcctBar;
+updateAcctBar=function(){_updateAcctBar12();var t=document.getElementById('acctBarText');if(t)cleanNode12(t);};
+var _showStart12=showStart;
+showStart=function(){
+ var hasSave=false;
+ try{hasSave=!!(localStorage.getItem('qingyun-save-v9')||localStorage.getItem('qingyun-save-v8')||localStorage.getItem('qingyun-save-v7'));}catch(e){}
+ var scene='<svg class="tscene" viewBox="0 0 560 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+
+  '<g fill="#5d7d99" opacity="0.55"><rect x="8" y="62" width="34" height="88"/><rect x="50" y="44" width="26" height="106"/><rect x="452" y="40" width="30" height="110"/><rect x="490" y="66" width="38" height="84"/><rect x="420" y="78" width="24" height="72"/><rect x="86" y="82" width="24" height="68"/></g>'+
+  '<g><rect x="196" y="96" width="168" height="54" fill="#8f1d22"/><path d="M186 96 L280 62 L374 96 Z" fill="#6d1218"/>'+
+  '<g fill="#f7e6b4"><rect x="214" y="104" width="10" height="42"/><rect x="240" y="104" width="10" height="42"/><rect x="266" y="104" width="10" height="42"/><rect x="292" y="104" width="10" height="42"/><rect x="318" y="104" width="10" height="42"/><rect x="340" y="104" width="10" height="42"/></g>'+
+  '<rect x="278" y="18" width="3" height="48" fill="#5c4a2a"/><path d="M281 19 C296 14 308 20 322 16 L322 32 C308 36 296 30 281 35 Z" fill="#c0161d"/></g>'+
+  '<rect x="0" y="146" width="560" height="4" fill="#a87f24"/></svg>';
+ showSheet('<div class="titlescreen">'+scene+'<div class="sealstamp">青云<br>之路</div>'+
+  '<div class="subtitle">现 代 仕 途 模 拟</div><div class="bigtitle">青云之路</div>'+
+  '<div class="subtitle">江 州 省 · 二 零 二 六</div>'+
+  '<div class="tsbtns">'+
+  '<button class="opt primary" id="tsStart">开始仕途</button>'+
+  (hasSave?'<button class="opt gold" id="tsContinue">继续进度</button>':'')+
+  '<button class="opt" id="tsAccount">账号登录 / 激活</button></div>'+
+  '<div class="tsnote">每月一回合 · 组织考察概率晋升 · 廉洁是底线<br>把柄攒多了，巡视组会找上门</div></div>');
+ var bs=document.getElementById('tsStart');
+ if(bs)bs.addEventListener('click',function(){_showStart12();});
+ var bc=document.getElementById('tsContinue');
+ if(bc)bc.addEventListener('click',function(){
+  try{var s2=load();if(s2){S=s2;ensureAllSafe();}}catch(e){}
+  hideSheet();render();toast('已恢复进度');
+ });
+ var ba=document.getElementById('tsAccount');
+ if(ba)ba.addEventListener('click',function(){panelAccount();});
+};
+try{updateAcctBar();}catch(e){}
+
 (function boot(){
  try{S=load();}catch(e){S=null;}
  try{healDex();}catch(e){try{DEX={ach:{},endings:{},events:{},posts:[],scriptWins:[],challengeWins:[],talentPoints:0};}catch(e2){}}
@@ -8571,5 +9061,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v11 listening on port ' + port);
+ console.log('qingyun modern career sim v12 listening on port ' + port);
 });
