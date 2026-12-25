@@ -1,7 +1,198 @@
 const express = require('express');
 const app = express();
 const port = process.env.PORT || 3000;
-app.use(express.json({ limit: '10kb' }));
+app.use('/api/save', express.json({ limit: '600kb' }));
+app.use(express.json({ limit: '64kb' }));
+
+
+// ===== v10 账号系统：激活码 + 登录 + 云存档 =====
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const QY_CODE_HASHES = new Set(["d84d2316f000db2fc1e516d204a512aab1933bf96ae0c1fea57872da48755506"]);
+const QY_DATA_FILE = process.env.QINGYUN_DATA_FILE || path.join(process.cwd(), 'qingyun-data.json');
+let qyData = { users: {}, usedCodes: [], tokens: {}, seq: 0 };
+function qyLoadData() {
+  try {
+    if (!fs.existsSync(QY_DATA_FILE)) return;
+    const raw = fs.readFileSync(QY_DATA_FILE, 'utf8');
+    const obj = JSON.parse(raw);
+    if (obj && typeof obj === 'object' && obj.users && typeof obj.users === 'object') {
+      qyData = { users: obj.users || {}, usedCodes: Array.isArray(obj.usedCodes) ? obj.usedCodes : [],
+        tokens: (obj.tokens && typeof obj.tokens === 'object') ? obj.tokens : {}, seq: Number(obj.seq) || 0 };
+    } else { throw new Error('bad shape'); }
+  } catch (e) {
+    try { fs.renameSync(QY_DATA_FILE, QY_DATA_FILE + '.bak-' + Date.now()); } catch (e2) {}
+    qyData = { users: {}, usedCodes: [], tokens: {}, seq: 0 };
+  }
+}
+function qySaveData() {
+  try {
+    const tmp = QY_DATA_FILE + '.tmp-' + process.pid;
+    fs.writeFileSync(tmp, JSON.stringify(qyData));
+    fs.renameSync(tmp, QY_DATA_FILE);
+  } catch (e) { console.error('qingyun data save failed', e && e.message); }
+}
+qyLoadData();
+function qyHash(s) { return crypto.createHash('sha256').update(String(s)).digest('hex'); }
+function qyPwHash(salt, pw) { return qyHash(salt + ':' + pw); }
+const qyAttempts = {};
+function qyRateLimited(key, max, windowMs) {
+  const now = Date.now();
+  const arr = (qyAttempts[key] || []).filter(t => now - t < windowMs);
+  qyAttempts[key] = arr;
+  return arr.length >= max;
+}
+function qyRecordAttempt(key) {
+  if (!qyAttempts[key]) qyAttempts[key] = [];
+  qyAttempts[key].push(Date.now());
+}
+function qyIp(req) { return String(req.ip || (req.socket && req.socket.remoteAddress) || 'unknown'); }
+function qyAuthUser(req) {
+  const h = String(req.headers.authorization || '');
+  if (!h.startsWith('Bearer ')) return null;
+  const th = qyHash(h.slice(7).trim());
+  const t = qyData.tokens[th];
+  if (!t || t.exp < Date.now()) { if (t) { delete qyData.tokens[th]; qySaveData(); } return null; }
+  return qyData.users[t.user] ? t.user : null;
+}
+function qyIssueToken(user) {
+  const token = crypto.randomBytes(32).toString('hex');
+  qyData.tokens[qyHash(token)] = { user, exp: Date.now() + 30 * 864e5 };
+  return token;
+}
+function qyPublicUser(name) {
+  const u = qyData.users[name];
+  return { user: name, cardNo: u.cardNo, createdAt: u.createdAt, saveAt: u.saveAt || null,
+    notices: Array.isArray(u.notices) ? u.notices.slice(-20) : [] };
+}
+const QY_USER_RE = /^[A-Za-z0-9_一-龥]{2,12}$/;
+app.post('/api/auth/register', (req, res) => {
+  const ipKey = 'reg:' + qyIp(req);
+  if (qyRateLimited(ipKey, 10, 10 * 60 * 1000)) return res.status(429).json({ ok: false, error: '尝试过于频繁，请稍后再试' });
+  const b = req.body || {};
+  const code = String(b.code || '').trim().toUpperCase();
+  const user = String(b.user || '').trim();
+  const pw = String(b.password || '');
+  const codeHash = qyHash(code);
+  const generic = '注册信息有误，请检查激活码、用户名与密码';
+  if (!QY_USER_RE.test(user) || pw.length < 6 || pw.length > 64 ||
+      !QY_CODE_HASHES.has(codeHash) || qyData.usedCodes.includes(codeHash) || qyData.users[user]) {
+    qyRecordAttempt(ipKey);
+    return res.status(400).json({ ok: false, error: generic });
+  }
+  const salt = crypto.randomBytes(16).toString('hex');
+  qyData.seq += 1;
+  const cardNo = 'QY2026-' + String(qyData.seq).padStart(4, '0');
+  qyData.users[user] = { salt, pwHash: qyPwHash(salt, pw), codeHash, cardNo, createdAt: Date.now(),
+    save: null, saveAt: null, profile: null, notices: [], cheerDay: '', cheerCount: 0, cheeredTotal: 0 };
+  qyData.usedCodes.push(codeHash);
+  const token = qyIssueToken(user);
+  qySaveData();
+  res.json({ ok: true, token, ...qyPublicUser(user) });
+});
+app.post('/api/auth/login', (req, res) => {
+  const b = req.body || {};
+  const user = String(b.user || '').trim();
+  const pw = String(b.password || '');
+  const key = 'login:' + qyIp(req) + ':' + user;
+  if (qyRateLimited(key, 5, 10 * 60 * 1000)) return res.status(429).json({ ok: false, error: '登录失败次数过多，请10分钟后再试' });
+  const u = qyData.users[user];
+  if (!u || u.pwHash !== qyPwHash(u.salt, pw)) {
+    qyRecordAttempt(key);
+    return res.status(401).json({ ok: false, error: '用户名或密码不正确' });
+  }
+  delete qyAttempts[key];
+  const token = qyIssueToken(user);
+  qySaveData();
+  res.json({ ok: true, token, ...qyPublicUser(user) });
+});
+app.post('/api/auth/logout', (req, res) => {
+  const h = String(req.headers.authorization || '');
+  if (h.startsWith('Bearer ')) { delete qyData.tokens[qyHash(h.slice(7).trim())]; qySaveData(); }
+  res.json({ ok: true });
+});
+app.get('/api/auth/me', (req, res) => {
+  const user = qyAuthUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: '未登录或登录已过期' });
+  res.json({ ok: true, ...qyPublicUser(user) });
+});
+app.post('/api/auth/password', (req, res) => {
+  const user = qyAuthUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: '未登录或登录已过期' });
+  const b = req.body || {};
+  const u = qyData.users[user];
+  if (u.pwHash !== qyPwHash(u.salt, String(b.oldPassword || '')) ||
+      String(b.newPassword || '').length < 6 || String(b.newPassword || '').length > 64) {
+    return res.status(400).json({ ok: false, error: '旧密码不正确或新密码不符合要求（至少6位）' });
+  }
+  u.salt = crypto.randomBytes(16).toString('hex');
+  u.pwHash = qyPwHash(u.salt, String(b.newPassword));
+  qySaveData();
+  res.json({ ok: true });
+});
+app.post('/api/auth/notices/clear', (req, res) => {
+  const user = qyAuthUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: '未登录或登录已过期' });
+  qyData.users[user].notices = [];
+  qySaveData();
+  res.json({ ok: true });
+});
+app.get('/api/save', (req, res) => {
+  const user = qyAuthUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: '未登录或登录已过期' });
+  const u = qyData.users[user];
+  res.json({ ok: true, save: u.save || null, saveAt: u.saveAt || null });
+});
+app.put('/api/save', (req, res) => {
+  const user = qyAuthUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: '未登录或登录已过期' });
+  const b = req.body || {};
+  const state = b.state;
+  if (!state || typeof state !== 'object' || Array.isArray(state)) {
+    return res.status(400).json({ ok: false, error: '存档格式不正确' });
+  }
+  let size = 0;
+  try { size = Buffer.byteLength(JSON.stringify(state), 'utf8'); } catch (e) { size = Infinity; }
+  if (size > 512 * 1024) return res.status(413).json({ ok: false, error: '存档过大' });
+  const u = qyData.users[user];
+  u.save = state;
+  u.saveAt = Date.now();
+  if (b.profile && typeof b.profile === 'object') {
+    const clean = v => String(v == null ? '' : v).replace(/[<>&"']/g, '').trim().slice(0, 40);
+    u.profile = { unit: clean(b.profile.unit), rankName: clean(b.profile.rankName),
+      grade: clean(b.profile.grade), turn: Math.max(0, Math.min(100000, Math.floor(Number(b.profile.turn) || 0))),
+      score: Math.max(0, Math.min(10000000, Math.floor(Number(b.profile.score) || 0))),
+      achievements: Math.max(0, Math.min(10000, Math.floor(Number(b.profile.achievements) || 0))) };
+  }
+  qySaveData();
+  res.json({ ok: true, saveAt: u.saveAt });
+});
+app.get('/api/friend/:name', (req, res) => {
+  const name = String(req.params.name || '').trim();
+  const u = qyData.users[name];
+  if (!u) return res.status(404).json({ ok: false, error: '没有找到这位干部，请核对账号名' });
+  res.json({ ok: true, card: { user: name, cardNo: u.cardNo, profile: u.profile || null,
+    cheeredTotal: u.cheeredTotal || 0 } });
+});
+app.post('/api/friend/cheer', (req, res) => {
+  const user = qyAuthUser(req);
+  if (!user) return res.status(401).json({ ok: false, error: '登录后才能助威' });
+  const target = String((req.body || {}).name || '').trim();
+  const tu = qyData.users[target];
+  if (!tu || target === user) return res.status(400).json({ ok: false, error: '助威对象不正确' });
+  const today = new Date().toISOString().slice(0, 10);
+  const me = qyData.users[user];
+  if (me.cheerDay !== today) { me.cheerDay = today; me.cheerCount = 0; }
+  if (me.cheerCount >= 5) return res.status(429).json({ ok: false, error: '今日助威次数已用完（每天5次）' });
+  me.cheerCount += 1;
+  tu.cheeredTotal = (tu.cheeredTotal || 0) + 1;
+  if (!Array.isArray(tu.notices)) tu.notices = [];
+  tu.notices.push({ from: user, type: 'cheer', at: Date.now() });
+  if (tu.notices.length > 50) tu.notices = tu.notices.slice(-50);
+  qySaveData();
+  res.json({ ok: true, left: 5 - me.cheerCount });
+});
 
 function beijingTime(date) {
  return new Intl.DateTimeFormat('zh-CN', {
@@ -13,7 +204,7 @@ function beijingTime(date) {
 const scores = [];
 app.get('/api/scores', (req, res) => { res.json({ scores: scores.slice(0, 10) }); });
 app.post('/api/score', (req, res) => {
- let name = String((req.body && req.body.name) || '无名玩家').replace(/[<>&"']/g, '').trim().slice(0, 12) || '无名玩家';
+ let name = qyAuthUser(req) || String((req.body && req.body.name) || '无名玩家').replace(/[<>&"']/g, '').trim().slice(0, 12) || '无名玩家';
  let score = Math.floor(Number(req.body && req.body.score));
  if (!Number.isFinite(score) || score < 0 || score > 10000000) {
    return res.status(400).json({ ok: false, error: 'bad score' });
@@ -52,7 +243,7 @@ app.get('/api/season', (req, res) => {
 });
 app.post('/api/season', (req, res) => {
  const b = req.body || {};
- const name = String(b.name || '无名玩家').replace(/[<>&"']/g, '').trim().slice(0, 12) || '无名玩家';
+ const name = qyAuthUser(req) || String(b.name || '无名玩家').replace(/[<>&"']/g, '').trim().slice(0, 12) || '无名玩家';
  const score = Math.floor(Number(b.score));
  if (!Number.isFinite(score) || score < 0 || score > 10000000) {
    return res.status(400).json({ ok: false, error: 'bad score' });
@@ -98,7 +289,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v9.3 -->
+<!-- qingyun-version: v10 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -421,8 +612,13 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
      <button data-panel="partner9">🤝 双人搭档</button>
      <button data-panel="bio9">📖 个人传记</button>
      <button data-panel="idle9">⏰ 值班挂机</button>
+     <button data-panel="account">👤 账号登录</button>
+     <button data-panel="daily10">📅 每日任务</button>
+     <button data-panel="moments10">🌐 官场朋友圈</button>
+     <button data-panel="friend10">🤝 好友互访</button>
    </div>
  </div>
+ <div class="card" id="acctBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div id="acctBarText" style="font-size:14px;font-weight:700">👤 游客模式（本地存档）</div><button class="opt" id="acctBarBtn" style="width:auto;padding:8px 16px">登录 / 激活</button></div>
  <div class="profile">
    <div class="phead"><span id="heroAvatar"></span><div>
    <span class="name" id="pName">—</span><span class="rank" id="pRank">科员</span><span class="grade" id="pGrade">四级主任科员</span>
@@ -457,7 +653,7 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
    <button id="repairBtn">🛠️ 修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v9.3</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v10</span></div>
 </div>
 
 <div class="dock" id="dock">
@@ -764,7 +960,7 @@ S.log.unshift({t:curYear()+'年'+curMonth()+'月',m:msg,c:cls||''});
 if(S.log.length>70)S.log.length=70;
 }
 function history(msg){S.history.push({y:curYear(),m:msg});}
-function save(){try{localStorage.setItem('qingyun-save-v9',JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem('qingyun-save-v9',JSON.stringify(S));}catch(e){}try{if(window.__qyCloudSync)window.__qyCloudSync();}catch(e){}}
 function _unwrapSave(obj,depth){
  depth=depth||0;if(depth>5||obj==null)return null;
  if(typeof obj==='string'){
@@ -945,6 +1141,175 @@ var sh=$('sheet');sh.innerHTML=html;sh.className='sheet'+(navy?' navy':'');
 $('overlay').classList.add('show');busy=true;render();
 }
 function hideSheet(){$('overlay').classList.remove('show');busy=false;if(typeof mapAnim!=='undefined'&&mapAnim)cancelAnimationFrame(mapAnim);render();}
+
+// ===== v10 账号 / 云存档 / 每日 / 朋友圈 / 好友 =====
+function authInfo(){try{return JSON.parse(localStorage.getItem('qingyun-auth')||'null');}catch(e){return null;}}
+function setAuth(a){try{if(a)localStorage.setItem('qingyun-auth',JSON.stringify(a));else localStorage.removeItem('qingyun-auth');}catch(e){}updateAcctBar();}
+function authHeaders(){var h={'Content-Type':'application/json'};var a=authInfo();if(a&&a.token)h['Authorization']='Bearer '+a.token;return h;}
+function apiFetch(url,opt){opt=opt||{};opt.headers=authHeaders();return fetch(url,opt).then(function(r){return r.json().then(function(d){return{status:r.status,data:d};});});}
+function updateAcctBar(){var t=$('acctBarText'),b=$('acctBarBtn');if(!t||!b)return;var a=authInfo();
+ if(a&&a.user){t.textContent='👤 '+a.user+' · '+(a.cardNo||'')+(a.syncAt?' · 云同步 '+a.syncAt:' · 已登录');b.textContent='账号';}
+ else{t.textContent='👤 游客模式（本地存档）';b.textContent='登录 / 激活';}}
+function profileOf(){var ach=0;try{ach=Object.keys(DEX.ach||{}).length;}catch(e){}
+ return{unit:S?S.unit:'',rankName:(typeof RANKS!=='undefined'&&S)?RANKS[S.rank]:'',grade:S?S.grade:'',
+ turn:S?S.turn:0,score:S?Math.round(avgAttr()*100+S.turn*10):0,achievements:ach};}
+var _syncTimer=null;
+window.__qyCloudSync=function(){var a=authInfo();if(!a||!a.token||!S)return;
+ clearTimeout(_syncTimer);_syncTimer=setTimeout(function(){
+  apiFetch('/api/save',{method:'PUT',body:JSON.stringify({state:S,profile:profileOf()})}).then(function(r){
+   if(r.data&&r.data.ok){var a2=authInfo();if(a2){a2.syncAt=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});setAuth(a2);}}
+  }).catch(function(){});
+ },1500);};
+function applyCloudSave(state){S=state;try{healState(S);}catch(e){}try{ensureAllSafe();}catch(e){}
+ try{localStorage.setItem('qingyun-save-v9',JSON.stringify(S));}catch(e){}hideSheet();render();}
+function afterLoginChoice(){apiFetch('/api/save').then(function(r){
+ var cloud=r.data&&r.data.save;
+ if(cloud&&S){showSheet('<div class="kicker">云存档</div><h2>选择要保留的进度</h2>'+
+  '<p>云端已有进度（第 '+(cloud.turn||'?')+' 回合），本机也有进度（第 '+S.turn+' 回合）。选一个为准，另一个会被覆盖。</p>'+
+  '<div class="opts"><button class="opt primary" id="qyUseCloud">下载云端进度（覆盖本机）</button>'+
+  '<button class="opt" id="qyUseLocal">上传本机进度（覆盖云端）</button></div>');
+  $('qyUseCloud').addEventListener('click',function(){applyCloudSave(cloud);toast('已恢复云端进度');});
+  $('qyUseLocal').addEventListener('click',function(){hideSheet();window.__qyCloudSync();toast('本机进度已绑定账号');});
+ }else if(cloud){applyCloudSave(cloud);toast('已恢复云端进度');}
+ else{window.__qyCloudSync();toast('本机进度已上传云端');}
+}).catch(function(){toast('云存档拉取失败，稍后再试');});}
+function panelAccount(){var a=authInfo();
+ if(a&&a.user){
+  showSheet('<div class="kicker">干部账号</div><h2>'+esc(a.user)+'</h2>'+
+  '<p>专属干部编号：<b>'+esc(a.cardNo||'—')+'</b><br>云同步状态：'+(a.syncAt?('已同步 '+esc(a.syncAt)):'登录后保存自动同步')+'</p>'+
+  '<p style="font-size:12px;opacity:.75">云存档保存在服务器数据文件中，服务重启不丢；若服务器重建，云端数据可能丢失，请保留本地进度。</p>'+
+  '<div class="opts"><button class="opt" id="qySyncNow">立即同步到云端</button>'+
+  '<button class="opt" id="qyPull">拉取云端进度</button>'+
+  '<button class="opt" id="qyPw">修改密码</button>'+
+  '<button class="opt" id="qyLogout">退出登录</button></div>');
+  $('qySyncNow').addEventListener('click',function(){window.__qyCloudSync();toast('正在同步…');});
+  $('qyPull').addEventListener('click',function(){afterLoginChoice();});
+  $('qyPw').addEventListener('click',function(){
+   showSheet('<div class="kicker">修改密码</div><h2>设置新密码</h2>'+
+   '<p><input id="qyOldPw" type="password" placeholder="旧密码" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px"></p>'+
+   '<p style="margin-top:8px"><input id="qyNewPw" type="password" placeholder="新密码（至少6位）" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px"></p>'+
+   '<div class="opts"><button class="opt primary" id="qyPwGo">确认修改</button></div>');
+   $('qyPwGo').addEventListener('click',function(){
+    apiFetch('/api/auth/password',{method:'POST',body:JSON.stringify({oldPassword:$('qyOldPw').value,newPassword:$('qyNewPw').value})})
+    .then(function(r){toast(r.data.ok?'密码已修改':(r.data.error||'修改失败'));if(r.data.ok)hideSheet();});
+   });});
+  $('qyLogout').addEventListener('click',function(){
+   apiFetch('/api/auth/logout',{method:'POST',body:'{}'}).catch(function(){});
+   setAuth(null);hideSheet();toast('已退出登录，本地进度保留');});
+  apiFetch('/api/auth/me').then(function(r){
+   if(r.data&&r.data.notices&&r.data.notices.length&&S){
+    var n=r.data.notices.length;applyDelta({net:Math.min(3,n)});
+    log('🤝 收到 '+n+' 位好友助威，人脉 +'+Math.min(3,n));save();render();
+    apiFetch('/api/auth/notices/clear',{method:'POST',body:'{}'}).catch(function(){});
+    toast('收到 '+n+' 位好友助威！');
+   }}).catch(function(){});
+  return;
+ }
+ showSheet('<div class="kicker">政务账号</div><h2>登录 / 激活账号</h2>'+
+ '<p>每个人的进度独立保存。先用专属激活码激活账号，之后用用户名密码登录，换设备也能继续玩。不登录也能以游客模式玩本地存档。</p>'+
+ '<p style="margin-top:10px"><input id="qyCode" placeholder="激活码（注册时填，如 QY-XXXX-XXXX）" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;text-transform:uppercase"></p>'+
+ '<p style="margin-top:8px"><input id="qyUser" placeholder="用户名（2-12字）" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px"></p>'+
+ '<p style="margin-top:8px"><input id="qyPw2" type="password" placeholder="密码（至少6位）" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px"></p>'+
+ '<div class="opts"><button class="opt primary" id="qyLogin">登录</button>'+
+ '<button class="opt" id="qyRegister">用激活码注册</button></div>'+
+ '<p style="font-size:12px;opacity:.75">云存档保存在服务器数据文件中，服务重启不丢；若服务器重建，云端数据可能丢失。</p>');
+ $('qyLogin').addEventListener('click',function(){
+  apiFetch('/api/auth/login',{method:'POST',body:JSON.stringify({user:$('qyUser').value.trim(),password:$('qyPw2').value})})
+  .then(function(r){if(r.data.ok){setAuth({token:r.data.token,user:r.data.user,cardNo:r.data.cardNo});
+    toast('欢迎回来，'+r.data.user+'（'+r.data.cardNo+'）');hideSheet();afterLoginChoice();}
+   else toast(r.data.error||'登录失败');}).catch(function(){toast('网络异常，稍后再试');});});
+ $('qyRegister').addEventListener('click',function(){
+  apiFetch('/api/auth/register',{method:'POST',body:JSON.stringify({code:$('qyCode').value.trim().toUpperCase(),user:$('qyUser').value.trim(),password:$('qyPw2').value})})
+  .then(function(r){if(r.data.ok){setAuth({token:r.data.token,user:r.data.user,cardNo:r.data.cardNo});
+    toast('激活成功！专属干部编号 '+r.data.cardNo);hideSheet();afterLoginChoice();}
+   else toast(r.data.error||'注册失败');}).catch(function(){toast('网络异常，稍后再试');});});
+}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function ensureV10(){if(!S.v10||typeof S.v10!=='object')S.v10={};
+ var v=S.v10;if(!v.claimed)v.claimed={};if(!Array.isArray(v.moments))v.moments=[];if(!v.liked)v.liked={};
+ var t=todayStr();
+ if(v.day!==t){v.day=t;v.baseTurn=S.turn;v.baseNet=S.net;v.baseMoney=S.money;v.baseAvg=avgAttr();v.claimed={};}
+ return v;}
+function panelDaily10(){var v=ensureV10();var t=todayStr();var signed=v.signLast===t;
+ var tasks=[
+  {id:'turn',n:'推进仕途 1 个月',cur:Math.max(0,S.turn-v.baseTurn),goal:1,reward:{exp:2},rt:'经验 +2'},
+  {id:'net',n:'人脉或资金有增长（合计 +2）',cur:Math.max(0,Math.round((S.net-v.baseNet)+(S.money-v.baseMoney))),goal:2,reward:{money:1},rt:'资金 +1万'},
+  {id:'avg',n:'综合属性提升 1 点',cur:Math.max(0,Math.floor(avgAttr()-v.baseAvg)),goal:1,reward:{cap:1},rt:'能力 +1'}];
+ var html='<div class="kicker">每日任务</div><h2>📅 今日任务与签到</h2>'+
+ '<p>连续签到 <b>'+(v.streak||0)+'</b> 天'+(signed?'（今日已签到）':'')+'</p>'+
+ '<div class="opts"><button class="opt primary" id="qySign" '+(signed?'disabled style="opacity:.5"':'')+'>'+(signed?'今日已签到':'签到领奖励')+'</button></div>';
+ tasks.forEach(function(tk){var done=tk.cur>=tk.goal;var claimed=!!v.claimed[tk.id];
+  html+='<div class="card" style="margin-top:10px"><b>'+tk.n+'</b><br>进度 '+Math.min(tk.cur,tk.goal)+'/'+tk.goal+' · 奖励 '+tk.rt+
+  '<div class="opts"><button class="opt" data-task="'+tk.id+'" '+((!done||claimed)?'disabled style="opacity:.5"':'')+'>'+(claimed?'已领取':(done?'领取奖励':'未完成'))+'</button></div></div>';});
+ showSheet(html);
+ var sb=$('qySign');if(sb&&!signed)sb.addEventListener('click',function(){
+  var y=new Date(Date.now()-864e5);var ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+  v.streak=(v.signLast===ys)?((v.streak||0)+1):1;v.signLast=t;
+  var gain=Math.min(3,0.5*v.streak);applyDelta({money:gain,exp:1});
+  log('📅 每日签到（连签 '+v.streak+' 天），资金 +'+gain+'万、经验 +1');save();render();panelDaily10();});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-task]'),function(btn){
+  btn.addEventListener('click',function(){var id=btn.getAttribute('data-task');
+   var tk=tasks.filter(function(x){return x.id===id;})[0];if(!tk||v.claimed[id])return;
+   v.claimed[id]=1;applyDelta(tk.reward);log('📅 完成每日任务：'+tk.n+'，'+tk.rt);
+   save();render();panelDaily10();});});
+}
+function panelMoments10(){var v=ensureV10();
+ var feed=[
+  {id:'m1',who:'孙浩然 · 同事',txt:'刚参加完全市重点项目推进会，收获满满，继续加油！',likes:12},
+  {id:'m2',who:'赵国梁 · 领导',txt:'到基层调研了一整天，群众的诉求就是我们工作的方向。',likes:38},
+  {id:'m3',who:'周文斌 · 组织部',txt:'新一批干部培训班开班，年轻干部要沉下心来练本领。',likes:21},
+  {id:'m4',who:'林小梅 · 家人',txt:'周末去江边走了走，江州的秋天真美。',likes:9}];
+ v.moments.forEach(function(m,i){feed.unshift({id:'own'+i,who:(S.name||'我')+' · 我',txt:m,likes:3+i*2});});
+ var html='<div class="kicker">官场朋友圈</div><h2>🌐 朋友圈</h2>'+
+ '<div class="opts"><button class="opt" id="qyPostLow">低调发圈（汇报工作）</button>'+
+ '<button class="opt" id="qyPostHigh">高调发圈（晒政绩，有舆情风险）</button></div>';
+ feed.forEach(function(m){var liked=!!v.liked[m.id];
+  html+='<div class="card" style="margin-top:10px"><b>'+esc(m.who)+'</b><p style="margin:6px 0">'+esc(m.txt)+'</p>'+
+  '<button class="opt" data-like="'+m.id+'" style="width:auto;padding:6px 14px">'+(liked?'❤️ 已赞':'🤍 点赞')+' '+(m.likes+(liked?1:0))+'</button> '+
+  '<button class="opt" data-comment="'+m.id+'" style="width:auto;padding:6px 14px">💬 评论</button></div>';});
+ showSheet(html);
+ $('qyPostLow').addEventListener('click',function(){
+  v.moments.unshift('扎实推进本月重点工作，向组织和群众交一份踏实答卷。');
+  applyDelta({net:1});log('🌐 低调发朋友圈，人脉 +1');save();render();panelMoments10();});
+ $('qyPostHigh').addEventListener('click',function(){
+  v.moments.unshift('本月工作再创佳绩！感谢组织的信任和群众的支持！');
+  if(Math.random()<0.35){applyDelta({net:2});log('🌐 高调晒政绩引发网友质疑，舆情升温（人脉 +2）','bad');
+   try{if(S.opinion)S.opinion.heat=Math.min(100,(S.opinion.heat||0)+15);}catch(e){}}
+  else{applyDelta({net:3});log('🌐 高调发圈收获一片点赞，人脉 +3','gold');}
+  save();render();panelMoments10();});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-like]'),function(btn){
+  btn.addEventListener('click',function(){var id=btn.getAttribute('data-like');
+   if(v.liked[id])return;v.liked[id]=1;applyDelta({net:1});save();render();panelMoments10();});});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-comment]'),function(btn){
+  btn.addEventListener('click',function(){var id=btn.getAttribute('data-comment');
+   if(v.liked['c'+id]){toast('已经评论过了');return;}v.liked['c'+id]=1;
+   applyDelta({net:1,loyal:1});log('💬 在朋友圈留言互动，人脉 +1、忠诚 +1');save();render();panelMoments10();});});
+}
+function panelFriend10(){
+ showSheet('<div class="kicker">好友互访</div><h2>🤝 查看好友仕途名片</h2>'+
+ '<p>输入好友的账号名，查看其公开名片（最高职务、评分、成就数），不涉及存档细节。登录后每天可助威 5 次。</p>'+
+ '<p style="margin-top:10px"><input id="qyFriendName" placeholder="好友账号名" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px"></p>'+
+ '<div class="opts"><button class="opt primary" id="qyFriendGo">查看名片</button></div><div id="qyFriendCard"></div>');
+ $('qyFriendGo').addEventListener('click',function(){
+  var name=$('qyFriendName').value.trim();if(!name)return;
+  fetch('/api/friend/'+encodeURIComponent(name)).then(function(r){return r.json();}).then(function(d){
+   if(!d.ok){toast(d.error||'没有找到');return;}
+   var c=d.card;var pr=c.profile||{};
+   $('qyFriendCard').innerHTML='<div class="card" style="margin-top:12px"><b>'+esc(c.user)+'</b> · '+esc(c.cardNo)+
+   '<br>现任：'+esc(pr.unit||'—')+'<br>职务职级：'+esc(pr.rankName||'—')+' / '+esc(pr.grade||'—')+
+   '<br>回合：第 '+(pr.turn||0)+' 回合 · 评分 '+(pr.score||0)+' · 成就 '+(pr.achievements||0)+' 个'+
+   '<br>累计收到助威：'+(c.cheeredTotal||0)+' 次'+
+   '<div class="opts"><button class="opt primary" id="qyCheer">👏 为他助威</button></div></div>';
+   $('qyCheer').addEventListener('click',function(){
+    apiFetch('/api/friend/cheer',{method:'POST',body:JSON.stringify({name:name})}).then(function(r){
+     toast(r.data.ok?('助威成功，今日还剩 '+r.data.left+' 次'):(r.data.error||'助威失败'));})
+    .catch(function(){toast('网络异常');});});
+  }).catch(function(){toast('网络异常，稍后再试');});});
+}
+try{var _ab=$('acctBarBtn');if(_ab)_ab.addEventListener('click',function(){panelAccount();});}catch(e){}
+try{updateAcctBar();}catch(e){}
+
+
 function showResult(kicker,title,body,sum,cb){
 showSheet('<div class="kicker">'+kicker+'</div><h2>'+title+'</h2><p>'+body+'</p>'+
  (sum?'<div class="delta">'+esc(sum)+'</div>':'')+
@@ -2239,7 +2604,7 @@ showSheet('<div class="kicker">仕途结局</div>'+
 $('againBtn').addEventListener('click',function(){hideSheet();showStart();});
 $('submitScore').addEventListener('click',function(){
  var name=$('rankName').value.trim()||S.name;
- fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},
+ fetch('/api/score',{method:'POST',headers:authHeaders(),
   body:JSON.stringify({name:name,score:fs})})
   .then(function(r){return r.json();})
   .then(function(){toast('已上榜！');})
@@ -2303,8 +2668,13 @@ toast('仕途开始！每月可行动 2 次');
 $('nextBtn').addEventListener('click',nextTurn);
 Array.prototype.forEach.call(document.querySelectorAll('[data-panel]'),function(btn){
 btn.addEventListener('click',function(){
- if(busy||!S)return;
  var p=btn.getAttribute('data-panel');
+ if(p==='account'){panelAccount();return;}
+ if(busy||!S)return;
+ if(p==='daily10')panelDaily10();
+ else if(p==='moments10')panelMoments10();
+ else if(p==='friend10')panelFriend10();
+ else if(p==='board')panelBoard();
  if(p==='board')panelBoard();
  else if(p==='map')panelMap();
  else if(p==='wechat')panelWechat();
@@ -5177,7 +5547,7 @@ var sc=mySeasonScore();
 if(!force&&sc<=S.season7.reported&&S.turn===S.season7.reportedTurn)return;
 S.season7.reported=Math.max(S.season7.reported,sc);
 S.season7.reportedTurn=S.turn;
-fetch('/api/season',{method:'POST',headers:{'Content-Type':'application/json'},
+fetch('/api/season',{method:'POST',headers:authHeaders(),
  body:JSON.stringify({name:S.name,score:sc,rank:S.rank,turn:S.turn,
   ending:S.over?endingOf(S.cause).t:''})}).catch(function(){});
 }
@@ -7423,5 +7793,5 @@ render=function(){
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v9.3 listening on port ' + port);
+ console.log('qingyun modern career sim v10 listening on port ' + port);
 });
