@@ -290,7 +290,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v18 -->
+<!-- qingyun-version: v19 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1625,7 +1625,7 @@ body{background-color:#F4F6FA}
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v18</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v19</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -10703,10 +10703,10 @@ try{
  var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
  if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
 }catch(e){}
-window.__qy16={version:'v18',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
+window.__qy16={version:'v19',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
  genEvent:genEvent,chooseEvent:chooseEvent16,eventPool:eventPool,disciplineProb:disciplineProb,catOf:evCat16,
  state:function(){return S;}};
-window.__qy14={version:'v18',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+window.__qy14={version:'v19',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
  close:closeScene14,step:stepWalk14,collide:collide14,
  walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
  sceneOpen:function(){return scene14Open;}};
@@ -11896,7 +11896,7 @@ var _panelWechat17=panelWechat;
 panelWechat=function(){ensureWx();ensureBanzi17();wxFlushDigest17();_panelWechat17();};
 var _ensureV17w=ensureV17;
 ensureV17=function(){_ensureV17w();try{ensureBanzi17();wxState17();}catch(e){}};
-window.__v17={version:'v18',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
+window.__v17={version:'v19',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
  deptOf17:deptOf17,postIntro17:postIntro17,genPosts:genPosts,chooseEvent:chooseEvent16,
  deptEvent17:deptEvent17,sim17:sim17,state:function(){return S;},
  setTrack:function(t){selTrack17=t;},actions:function(){return ACTIONS;},
@@ -13124,7 +13124,7 @@ try{
  DIRECT12.check18=function(){panelCheck18();};
  DIRECT12.records18=function(){panelRecords18();};
 }catch(e){}
-window.__v18={version:'v18',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
+window.__v18={version:'v19',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
  panelDocs18:panelDocs18,panelDocDetail18:panelDocDetail18,panelCheck18:panelCheck18,panelRecords18:panelRecords18,
  dispose18:dispose18,cosign18:cosign18,interview18:interview18,parseNote18:parseNote18,freeEvent18:freeEvent18,
  doStep18:doStep18,resolveSituation18:resolveSituation18,taskAction18:taskAction18,addTask18:addTask18,
@@ -13134,6 +13134,668 @@ window.__v18={version:'v18',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist
  state:function(){return S;}};
 try{if(S)ensureV18();}catch(e){}
 
+
+/* ===== v19 随机事项生成器 + 按钮流程化 =====
+   组合式生成：事项类型×主题域×对象×具体问题×金额/人数/时限×经办人×背景，
+   统一供批文件/落实清单/突发事件/班子群/微信请示/会议议题取材；
+   行动按钮全部进入多步办理流程，结算时才扣行动，中途可暂存。 */
+var TYPE19=[
+ ['request','请示','doc'],['report','报告','doc'],['plan','方案','doc'],['personnel','人事任免','doc'],
+ ['funds','资金拨付','doc'],['minutes','会议纪要','doc'],['supervise','督查督办','doc'],['research','调研','flow'],
+ ['meeting','会议','flow'],['reception','接待','flow'],['inspect','检查考核','flow'],['coord','协调','flow'],
+ ['dispose','处置','flow'],['petition','信访化解','flow'],['emergency','应急','flow'],['project','项目推进','flow'],
+ ['reform','改革','flow'],['training','培训','flow'],['publicity','宣传','flow'],['audit','审计整改','flow'],
+ ['safety','安全生产','flow'],['livelihood','民生实事','flow']];
+var BG19=['上级部署要求','群众集中反映','媒体曝光关注','审计发现问题','年度考核要求','巡察反馈指出',
+ '人大代表建议','政协委员提案','领导批示交办','信访积案倒逼','专项督查发现','基层单位请示'];
+var PLACE19=['青溪','白沙','临港','云山','平原','丰乐','安澜','长兴','石桥','柳林','枫桥','竹山','梅岭','杏花',
+ '桃花','桂花','荷塘','松柏','杨柳','槐树','枣园','梨园','桃源','清泉','碧水','金山','银滩','玉带','龙潭',
+ '凤凰','江湾','湖滨','城南','城北','新区','老城'];
+function DOM19(key,name,depts,tracks,objs,probs){
+ return {key:key,name:name,depts:depts,tracks:tracks,objs:objs,probs:probs};}
+var DOMAIN19=[
+DOM19('caizheng','财政',['caizheng','fagai','zhengban'],['gov','soe'],['财政所','预算单位','国库支付中心','评审中心','政府采购中心'],
+ ['预算执行进度明显滞后','专项资金沉淀闲置','政府采购围标串标嫌疑','惠民补贴重复发放','债务率逼近警戒线','绩效评价结果运用不到位','非税收入征缴不规范','国有资产闲置浪费','三公经费超预算','乡镇财政困难保工资吃紧','政府投资项目超概算','涉农资金整合不到位','预算公开信息不完整','库款调度紧张','财政票据管理混乱']),
+DOM19('renshi','人事',['zuzhi','dangban'],['gov','police','soe'],['组织科','人事科','干部教育中心','人才服务中心','老干部局'],
+ ['干部档案出生年月不一致','民主推荐程序不规范','年轻干部储备不足','班子年龄结构老化','借调人员长期不归编','考核排名争议较大','人才引进政策兑现慢','基层党组织软弱涣散','党员发展程序不规范','干部交流轮岗不到位','专业技术人才流失','公务员招录岗位空缺','职级晋升积压较多','干部监督信息不共享','驻村干部管理松散']),
+DOM19('xiangmu','项目',['fagai','zhujian','zhengban'],['gov','soe'],['重点项目指挥部','开发区管委会','产业园区','城投公司','交通建设公司'],
+ ['征地拆迁进度卡壳','项目用地指标不足','施工扬尘污染被投诉','工程款拨付滞后','招投标程序瑕疵','项目超工期未完工','配套基础设施未跟上','安全生产隐患未整改','项目谋划储备不足','投资完成率排名靠后','环评手续办理缓慢','农民工工资拖欠','项目建成后闲置','设计变更频繁超概算','要素保障协调不畅']),
+DOM19('minsheng','民生',['zhengban','xiangzhen','weijian'],['gov'],['街道办事处','社区服务中心','民政局','人社局','退役军人事务局'],
+ ['低保对象识别不精准','老旧小区改造意见不一','停车难问题突出','养老服务供给不足','托育机构收费偏高','就业招聘匹配率低','困难群众救助不及时','社区食堂运营亏损','无障碍设施不完善','殡葬服务收费争议','物业服务质量投诉多','公交线路覆盖不足','菜市场改造进度慢','残疾人就业扶持不足','退役军人安置争议']),
+DOM19('anquan','安全',['zhengfa','gongan','xiangzhen'],['gov','police','soe'],['应急管理局','消防救援大队','安监站','危化品企业','建筑工地'],
+ ['危化品储存不规范','消防通道被占用堵塞','建筑工地高空坠落隐患','燃气管道老化泄漏','电动车违规充电','矿山超能力生产','烟花爆竹非法经营','校园周边交通隐患','防汛物资储备不足','森林防火巡查不到位','特种设备超期未检','有限空间作业违规','食品安全抽检不合格','防溺水宣传不到位','应急演练流于形式']),
+DOM19('huanbao','环保',['zhujian','xiangzhen','fagai'],['gov','soe'],['生态环境分局','污水处理厂','垃圾填埋场','工业园区','河长制办公室'],
+ ['企业偷排废水被举报','黑臭水体整治反弹','建筑垃圾乱倾倒','餐饮油烟扰民','河道漂浮物清理不及时','秸秆焚烧屡禁不止','噪声污染投诉集中','土壤污染修复进度慢','入河排污口未整治','垃圾分类推进缓慢','矿山生态修复滞后','扬尘管控不到位','饮用水源地保护不力','畜禽养殖污染','环保督察问题整改缓慢']),
+DOM19('jiaoyu','教育',['jiaoyu'],['gov'],['实验小学','第一中学','中心幼儿园','职业学校','教师进修学校'],
+ ['学位供给紧张大班额','校外培训违规办学','教师编制结构性缺编','校园食品安全隐患','学生心理健康问题','课后服务质量参差','校舍维修资金不足','招生入学公平争议','师德师风投诉','职业教育产教融合不深','学前教育普惠率低','校园欺凌事件','教师待遇落实不到位','教育信息化设备闲置','控辍保学压力大']),
+DOM19('yiliao','医疗',['weijian'],['gov'],['人民医院','中医院','乡镇卫生院','疾控中心','妇幼保健院'],
+ ['医保基金监管漏洞','基层医疗人才短缺','药品供应保障不足','医患纠纷调解难','公共卫生应急能力弱','家庭医生签约率低','医疗设备闲置浪费','过度医疗检查投诉','传染病防控漏洞','妇幼健康服务短板','中医药服务能力不足','院感防控不规范','医疗废物处置违规','分级诊疗推进缓慢','健康扶贫政策兑现慢']),
+DOM19('jiaotong','交通',['zhujian','gongan','fagai'],['gov','police'],['交通运输局','公路管理站','交警大队','客运站','港航管理处'],
+ ['农村公路养护不到位','货车超限超载严重','客运班线经营困难','交通拥堵节点治理','危桥改造进度慢','非法营运车辆猖獗','道路交通安全隐患','停车场建设滞后','公交补贴拨付滞后','水上交通安全监管','驾校培训不规范','公路绿化管护差','治超站点执法争议','农村物流配送难','交通标志标线缺失']),
+DOM19('nongye','农业',['nongye','xiangzhen'],['gov'],['农业技术推广站','供销合作社','种粮合作社','畜牧兽医站','农机合作社'],
+ ['高标准农田建设质量','粮食收购仓容不足','农资价格上涨','畜禽疫病防控压力','农村集体资产清查','土地流转纠纷','农产品滞销','灌溉设施老化失修','化肥农药减量困难','新型农业经营主体扶持','农村人居环境整治','脱贫户返贫风险','农机购置补贴兑现慢','种子市场监管漏洞','渔业资源保护不力']),
+DOM19('gongye','工业',['fagai','guoqi'],['gov','soe'],['工业园区','装备制造企业','纺织企业','化工园区','中小企业服务中心'],
+ ['企业用电成本偏高','工业用地闲置低效','技改项目推进缓慢','中小企业融资难','产业链供应链短板','能耗双控压力大','企业用工短缺','安全生产标准化未达标','落后产能淘汰阻力','数字化转型投入不足','园区配套设施滞后','企业拖欠账款','环保设施运行不正常','科技创新平台空转','招商引资项目落地难']),
+DOM19('shangmao','商贸',['fagai','zhengban','guoqi'],['gov','soe'],['商务局','商贸城','农产品批发市场','电子商务中心','外贸企业'],
+ ['消费市场恢复缓慢','外贸订单下滑','电商直播监管漏洞','市场主体注销增多','夜间经济秩序混乱','预付卡消费纠纷','冷链物流设施不足','会展活动效益不佳','商贸流通成本高','打击侵权假冒不力','成品油市场监管','再生资源回收无序','老字号品牌保护','跨境电商发展滞后','商业综合体空置率高']),
+DOM19('wenlv','文旅',['xuanchuan','xiangzhen'],['gov'],['文化馆','图书馆','旅游景区','博物馆','融媒体中心'],
+ ['景区旅游秩序混乱','文物保护修缮资金','公共文化服务效能低','旅游投诉处理不及时','民宿经营不规范','非遗保护传承断层','文化市场执法薄弱','乡村旅游同质化','广播电视户户通故障','文旅项目投资回报低','节庆活动安全保障','图书馆图书更新慢','导游强迫购物投诉','红色教育基地建设','文创产品开发不足']),
+DOM19('zhengfa','政法',['zhengfa','gongan','jiwei'],['gov','police'],['司法所','法律援助中心','信访局','综治中心','社区矫正中心'],
+ ['涉法涉诉信访积案','社区矫正监管漏洞','法律援助覆盖不足','矛盾纠纷调解成功率低','法治宣传形式单一','行政执法不规范','信访事项办理超期','网格化治理效能低','特殊人群管控难','扫黑除恶线索核查慢','法治政府建设短板','公证服务收费争议','人民调解员队伍薄弱','维稳风险评估不到位','普法责任制落实差']),
+DOM19('dangjian','党建',['dangban','zuzhi','xuanchuan'],['gov','police','soe'],['党群服务中心','党员教育基地','机关党委','非公企业党委','流动党员服务站'],
+ ['主题教育整改落实慢','基层党建经费保障','党内政治生活不规范','流动党员管理难','非公企业党建覆盖低','党风廉政建设责任制','意识形态阵地管理','党员教育培训实效','党组织换届程序','党费收缴使用不规范','红色资源挖掘利用','机关作风效能问题','党建品牌创建形式化','村级组织运转经费','党务公开不及时']),
+DOM19('chengjian','城建',['zhujian','xiangzhen'],['gov','soe'],['住建局','城管执法局','供水公司','燃气公司','园林绿化处'],
+ ['老旧管网漏损率居高','城市内涝积水点','违章建筑拆除难','供水水质投诉','供暖温度不达标','市容市貌脏乱差','占道经营屡禁不止','绿化养护不到位','路灯亮化故障多','建筑工地围挡不规范','物业维修资金使用难','地下管线普查滞后','海绵城市建设缓慢','公厕建设管理短板','城市更新项目推进难']),
+DOM19('zhian','治安',['gongan','zhengfa'],['police','gov'],['派出所','刑侦大队','治安大队','交警中队','特警大队'],
+ ['电信网络诈骗高发','盗窃案件串并侦查','治安巡逻防控盲区','娱乐场所监管漏洞','流动人口管理难','矛盾纠纷激化风险','重点人员管控脱管','案件积压未破','执法记录仪使用不规范','警务辅助人员管理','大型活动安保压力','枪爆物品管控','黄赌毒整治反弹','校园周边治安','涉众型经济犯罪']),
+DOM19('jingying','经营',['guoqi'],['soe'],['集团总部','子公司','生产车间','营销中心','财务部'],
+ ['经营利润未达预期','应收账款回收困难','安全生产事故隐患','混改方案推进受阻','国有资产保值压力','成本费用压降困难','市场订单竞争激烈','子公司亏损治理','内控体系不完善','薪酬绩效争议','投资项目回报不及预期','债务融资成本高','人才引进留不住','数字化转型投入大','历史遗留问题处置']),
+DOM19('jiwei','纪检',['jiwei','dangban'],['gov','police','soe'],['纪检监察组','巡察办','信访室','案件审理室','党风政风监督室'],
+ ['信访举报线索积压','巡察整改虚假整改','违规吃喝隐形变异','工程建设领域腐败','群众身边微腐败','一把手监督难','谈话函询质量不高','案件审理时限超期','廉政教育形式单一','监督执纪问责不精准','派驻监督作用弱化','作风问题反弹回潮','容错纠错机制运用少','纪检监察干部能力','政治生态研判不深入']),
+DOM19('xuanchuan','宣传',['xuanchuan','dangban'],['gov','police','soe'],['宣传部','融媒体中心','网信办','文明办','新闻中心'],
+ ['网络舆情发酵处置','意识形态风险防控','文明城市创建短板','理论宣讲覆盖不足','新闻宣传选题策划','网络谣言辟谣滞后','新时代文明实践效能','文化惠民活动组织','对外宣传影响力弱','自媒体监管漏洞','舆论引导话语权','精神文明建设测评','媒体融合深度不够','重大主题宣传声势','群众文化活动供给']),
+DOM19('keji','科技创新',['fagai','jiaoyu','guoqi'],['gov','soe'],['科技局','高新区管委会','研究院','科技企业孵化器','重点实验室'],
+ ['科技成果转化率低','研发投入强度不足','高新技术企业培育','科技人才引进困难','创新平台空转','知识产权保护薄弱','科技金融支持不足','产学研合作不深','数字经济新业态监管','人工智能应用场景','科技项目验收滞后','双创载体运营亏损','技术合同登记不规范','科技特派员服务','创新券兑现缓慢']),
+DOM19('tongchou','综合协调',['zhengban','dangban','tongchou'],['gov','police','soe'],['办公室','综合科','督查室','研究室','机关事务中心'],
+ ['跨部门事项推诿扯皮','会议活动过多过频','文件运转效率低','督查督办落实差','信息报送迟报漏报','机关运行成本高','公务用车管理不规范','办公用房清理整改','档案管理数字化滞后','保密工作存在隐患','应急值守排班冲突','建议提案办理质量','政务公开更新不及时','调研活动扎堆基层','形式主义官僚主义'])
+];
+function ensureV19(){
+ if(!S)return null;
+ if(!S.v19||typeof S.v19!=='object'||Array.isArray(S.v19))S.v19={};
+ var v=S.v19;
+ if(!Array.isArray(v.fpHist))v.fpHist=[];
+ if(!Array.isArray(v.titleHist))v.titleHist=[];
+ if(v.flow===undefined)v.flow=null;
+ if(!isFinite(v.seq))v.seq=0;
+ if(!isFinite(v.genTotal))v.genTotal=0;
+ if(!isFinite(v.wxGenTurn))v.wxGenTurn=0;
+ return v;
+}
+function matterStats19(){
+ var types=TYPE19.length,doms=DOMAIN19.length,probs=0,objs=0,i;
+ for(i=0;i<doms;i++){probs+=DOMAIN19[i].probs.length;objs+=DOMAIN19[i].objs.length*PLACE19.length;}
+ return {types:types,domains:doms,problems:probs,objects:objs,backgrounds:BG19.length,
+  combos:types*probs*objs*BG19.length};
+}
+function fpRecent19(fp){
+ var v=ensureV19();if(!v)return false;
+ for(var i=0;i<v.fpHist.length;i++){
+  if(v.fpHist[i].fp===fp&&S.turn-v.fpHist[i].turn<36)return true;}
+ return false;
+}
+function titleRecent19(t){
+ var v=ensureV19();if(!v)return false;
+ for(var i=0;i<v.titleHist.length;i++){
+  if(v.titleHist[i].t===t&&S.turn-v.titleHist[i].turn<36)return true;}
+ return false;
+}
+function recordMatter19(m){
+ var v=ensureV19();if(!v||!m)return;
+ v.fpHist.push({fp:m.fp,turn:S.turn});
+ v.titleHist.push({t:m.title,turn:S.turn});
+ v.fpHist=v.fpHist.filter(function(x){return S.turn-x.turn<48;});
+ v.titleHist=v.titleHist.filter(function(x){return S.turn-x.turn<48;});
+ if(v.fpHist.length>2600)v.fpHist.splice(0,v.fpHist.length-2600);
+ if(v.titleHist.length>2600)v.titleHist.splice(0,v.titleHist.length-2600);
+}
+var TITLE19={
+ request:['关于{obj}{prob}有关事项的请示','关于申请解决{obj}{prob}问题的请示','关于{obj}{prob}处置工作的请示'],
+ report:['{obj}{prob}工作情况报告','关于{obj}{prob}的专题报告','{obj}关于{prob}的汇报'],
+ plan:['{obj}{prob}整改提升方案','关于推进{obj}{prob}治理的实施方案','{obj}{prob}专项工作方案'],
+ personnel:['关于{obj}有关人事事项的请示','关于调整{obj}班子分工的请示','关于{obj}干部选拔任用的请示'],
+ funds:['资金拨付审批单：{obj}{prob}','关于核拨{obj}{prob}经费的请示','{obj}{prob}资金申请单'],
+ minutes:['{obj}{prob}专题会议纪要（送审稿）','研究{obj}{prob}会议纪要','{obj}{prob}协调会议纪要'],
+ supervise:['督查督办单：{obj}{prob}','关于督办{obj}{prob}的通知','{obj}{prob}整改督办单'],
+ research:['赴{obj}调研{prob}','{obj}{prob}专题调研','下沉{obj}摸排{prob}'],
+ meeting:['研究{obj}{prob}专题会议','{obj}{prob}工作推进会','部署{obj}{prob}会议'],
+ reception:['接待{obj}考察团来访','{obj}来访接待安排','陪同调研{obj}{prob}'],
+ inspect:['督导检查{obj}{prob}','{obj}{prob}专项检查','考核验收{obj}{prob}'],
+ coord:['协调推进{obj}{prob}','{obj}{prob}跨部门协调','统筹解决{obj}{prob}'],
+ dispose:['处置{obj}{prob}','{obj}{prob}问题处置','化解{obj}{prob}风险'],
+ petition:['化解{obj}{prob}信访事项','接访{obj}群众反映{prob}','{obj}{prob}积案攻坚'],
+ emergency:['应急处置{obj}{prob}','{obj}{prob}突发情况应对','防范{obj}{prob}风险'],
+ project:['推进{obj}{prob}项目','{obj}{prob}工程调度','攻坚{obj}{prob}建设'],
+ reform:['推进{obj}{prob}改革','{obj}{prob}机制创新','深化{obj}{prob}治理'],
+ training:['组织{obj}{prob}培训','{obj}干部能力提升培训','{prob}专题培训班'],
+ publicity:['宣传{obj}{prob}成效','{obj}{prob}主题宣传','营造{obj}{prob}氛围'],
+ audit:['审计整改{obj}{prob}','{obj}{prob}审计发现问题整改','核查{obj}{prob}账目'],
+ safety:['排查{obj}{prob}隐患','{obj}{prob}安全整治','守牢{obj}安全底线'],
+ livelihood:['办好{obj}{prob}实事','解决{obj}群众{prob}','{obj}{prob}民生改善']};
+function genMatter19(opts){
+ opts=opts||{};
+ var v=ensureV19();if(!v)return null;
+ var seg=opts.seg==null?seg17():opts.seg;
+ var track=opts.track||S.track||'gov';
+ var deptKey=opts.deptKey||deptOf17(S.unit).key;
+ var rng=opts.rng||Math.random;
+ function rp(a){return a[Math.floor(rng()*a.length)];}
+ var m=null,tries=0;
+ while(tries<80){
+  tries++;
+  var domPool=DOMAIN19.filter(function(d){
+   return d.tracks.indexOf(track)>=0;});
+  var deptPool=domPool.filter(function(d){return d.depts.indexOf(deptKey)>=0;});
+  var dom=(deptPool.length&&rng()<0.55)?rp(deptPool):rp(domPool.length?domPool:DOMAIN19);
+  if(opts.domain){var dd=DOMAIN19.filter(function(d){return d.key===opts.domain;})[0];if(dd)dom=dd;}
+  var typePool=TYPE19;
+  if(opts.types)typePool=TYPE19.filter(function(t){return opts.types.indexOf(t[0])>=0;});
+  if(!typePool.length)typePool=TYPE19;
+  var ty=rp(typePool);
+  var pi=Math.floor(rng()*dom.probs.length),prob=dom.probs[pi];
+  var obj=rp(PLACE19)+rp(dom.objs);
+  var fp=ty[0]+'|'+dom.key+'|'+pi;
+  if(!opts.noDedupe&&fpRecent19(fp))continue;
+  var title=rp(TITLE19[ty[0]]).split('{obj}').join(obj).split('{prob}').join(prob);
+  if(!opts.noDedupe&&titleRecent19(title))continue;
+  var base=[10,45,180,900,4500][seg];
+  var mult={request:1,report:0,plan:0.8,personnel:0,minutes:0,supervise:0.3,funds:1.4,research:0.1,
+   meeting:0.05,reception:0.2,inspect:0.2,coord:0.3,dispose:0.6,petition:0.2,emergency:0.8,project:1.6,
+   reform:0.7,training:0.3,publicity:0.4,audit:0.2,safety:0.5,livelihood:0.9}[ty[0]];
+  if(mult==null)mult=0.5;
+  var amount=mult===0?0:Math.max(2,Math.round(base*mult*(0.5+rng()*1.3)));
+  var people=3+Math.floor(rng()*(seg>=3?300:(seg>=2?80:25)));
+  var days=[3,5,7,10,15,20,30][Math.floor(rng()*7)];
+  var urgR=rng(),urgency=urgR<0.15?2:(urgR<0.5?1:0);
+  var bg=rp(BG19),handler=rndName();
+  var dept=null,i;
+  for(i=0;i<DEPT17.length;i++)if(DEPT17[i].key===dom.depts[0])dept=DEPT17[i];
+  v.seq++;v.genTotal++;
+  m={id:'mat19_'+v.seq,fp:fp,type:ty[0],typeName:ty[1],domain:dom.key,domainName:dom.name,
+   obj:obj,prob:prob,probIdx:pi,title:title,bg:bg,handler:handler,amount:amount,people:people,
+   days:days,urgency:urgency,deptKey:dept?dept.key:deptKey,deptName:dept?dept.name:'',
+   seg:seg,track:track,turn:S.turn,
+   body:['背景：'+bg+'。'+obj+'在'+dom.name+'领域出现「'+prob+'」问题，涉及群众及相关人员约 '+people+' 人。',
+    '事项：围绕'+prob+'，需在 '+days+' 天内拿出处置意见并抓好落实'+(amount?'，涉及经费约 '+fmtAmt18(amount):'')+'。',
+    '要求：坚持依法依规、实事求是，明确责任单位与完成时限，落实情况及时反馈；严防形式主义与廉政风险。']};
+  break;
+ }
+ if(m&&!opts.noRecord)recordMatter19(m);
+ return m;
+}
+/* ---- 生成器统一供六路取材 ---- */
+function docType19(m){
+ var track=S.track||'gov';
+ if(track==='police'){
+  if(m.domain==='zhian')return 'case18';
+  if(m.type==='funds')return 'equip18';
+  if(m.type==='dispose'||m.type==='emergency'||m.type==='safety')return 'deploy18';
+ }
+ if(track==='soe'){
+  if(m.type==='project'||m.domain==='jingying')return 'invest18';
+  if(m.type==='plan'||m.type==='reform')return 'operate18';
+ }
+ if(['request','report','plan','personnel','funds','minutes','supervise'].indexOf(m.type)>=0)return m.type;
+ if(m.type==='inspect'||m.type==='audit'||m.type==='safety')return 'supervise';
+ if(m.type==='meeting')return 'minutes';
+ if(m.type==='reform'||m.type==='training'||m.type==='publicity')return 'plan';
+ return 'request';
+}
+function makeDoc19(m,ctx){
+ var v=ensureV18(),seg=seg17(),track=S.track||'gov';
+ var type=docType19(m);
+ var sender=null,i;
+ for(i=0;i<DEPT17.length;i++)if(DEPT17[i].key===m.deptKey)sender=DEPT17[i];
+ if(!sender||sender.key===ctx.dept.key)sender=senderDept18(Math.random,ctx.dept.key);
+ if(type==='personnel')sender=DEPT17.filter(function(d){return d.key==='zuzhi';})[0];
+ if(type==='funds')sender=DEPT17.filter(function(d){return d.key==='caizheng';})[0];
+ var amount=m.amount,attachAmt=amount,realAmt=amount;
+ var trap=0,trapKind='',clue='';
+ var trappable=['request','plan','personnel','funds','equip18','invest18','operate18','case18'].indexOf(type)>=0;
+ var body=m.body.slice();
+ body.push('呈报单位：'+sender.name+'。考核关联：'+ctx.dept.name+'「'+ctx.dept.kpi+'」；当前财政收入约 '+
+  ctx.rev.total+' 亿元，债务率 '+ctx.debt+'%，民生保障占比 '+ctx.allocMin+'%。');
+ var attach=['事项说明及测算表'+(amount?'（合计 '+fmtAmt18(amount)+'）':''),'责任分工与时限表','风险评估意见'];
+ if(trappable&&Math.random()<0.2){
+  trap=1;v.stats.trapSeen++;
+  var kinds=['budgetMismatch','supplier','welfare','inflated'];
+  trapKind=kinds[Math.floor(Math.random()*kinds.length)];
+  if(trapKind==='budgetMismatch'&&amount>0){
+   attachAmt=Math.max(1,Math.round(amount*0.62));realAmt=attachAmt;
+   clue='附件测算表合计 '+fmtAmt18(attachAmt)+'，与正文申请 '+fmtAmt18(amount)+' 对不上，差额去向未说明';
+   attach[0]='事项说明及测算表（合计 '+fmtAmt18(attachAmt)+'）';
+   body.push('附件说明：测算表合计 '+fmtAmt18(attachAmt)+'（与正文金额请核对）。');
+  }else if(trapKind==='supplier'){
+   clue='附件拟指定供应商「江州宏达商贸有限公司」，其法定代表人与经办人'+m.handler+'同姓且注册地址相近，疑似利益关联';
+   attach.push('拟指定供应商：江州宏达商贸有限公司（单一来源说明）');
+   body.push('因工期紧张，建议单一来源采购，由江州宏达商贸有限公司承接。');
+  }else if(trapKind==='welfare'){
+   clue='预算含超标准接待与变相福利支出，与厉行节约、公务接待标准不符';
+   attach.push('接待费及福利费明细（超标准部分未单列）');
+   body.push('预算含接待保障及职工福利相关支出，请一并核拨。');
+  }else if(trapKind==='inflated'&&amount>0){
+   realAmt=Math.max(1,Math.round(amount*0.55));
+   clue='正文称该笔支出占财政收入比例很低，但按财政收入约 '+ctx.rev.total+' 亿元测算，实际占比明显高于所报，金额疑似虚报（合理测算约 '+fmtAmt18(realAmt)+'）';
+   body.push('该笔支出占财政收入比例极低，对债务率影响可忽略。');
+  }else{trap=0;trapKind='';}
+ }
+ v.seq++;
+ var prefix=DOC18_PREFIX[sender.key]||'江综发';
+ var ckey=prefix+curYear();
+ v.counters[ckey]=(v.counters[ckey]||0)+1;
+ return {id:'doc18_'+v.seq,no:prefix+'〔'+curYear()+'〕'+v.counters[ckey]+'号',type:type,
+  kind:m.typeName,title:m.title,from:sender.name,deptKey:sender.key,handler:m.handler,
+  urgency:m.urgency,created:S.turn,dueTurn:S.turn+(m.urgency===2?0:(m.urgency===1?1:2)),
+  amount:amount,attachAmt:attachAmt,realAmt:realAmt,
+  projName:ctx.proj?ctx.proj.name:'',policyName:ctx.pol[0],policyId:ctx.polId,
+  personName:m.handler,body:body,attach:attach,status:'pending',trap:trap,trapKind:trapKind,clue:clue,
+  interviewed:0,interview:[],revised:0,cosign:[],cosignOpinions:[],note:'',result:'',
+  lastUrgeTurn:0,urgentNoted:0,deferCount:0,matter19:m.fp,
+  ref:{dept:ctx.dept.name,kpi:ctx.dept.kpi,proj:ctx.proj?ctx.proj.name:'',
+   projProgress:ctx.proj?Math.round(ctx.proj.progress||0):null,
+   projInvest:ctx.proj?ctx.proj.invest:null,debt:ctx.debt,allocMin:ctx.allocMin,revTotal:ctx.rev.total,
+   wind:ctx.wind,meet:ctx.meet,track:track,seg:seg,domain:m.domainName,obj:m.obj,prob:m.prob,bg:m.bg}};
+}
+var _genDocs18=genDocs18;
+genDocs18=function(force){
+ var v=ensureV18();if(!v||S.over)return [];
+ if(!force&&v.genTurn===S.turn)return [];
+ v.genTurn=S.turn;
+ var seg=seg17();
+ var counts=[[2,3],[3,4],[4,5],[5,6],[5,6]][seg];
+ var n=counts[0]+Math.floor(Math.random()*(counts[1]-counts[0]+1));
+ var ctx=ctx18(),made=[],i;
+ for(i=0;i<n;i++){
+  var m=genMatter19({kind:'doc',
+   types:['request','report','plan','personnel','funds','minutes','supervise','dispose','reform','audit','safety','livelihood','project']});
+  if(!m)continue;
+  var doc=makeDoc19(m,ctx);
+  v.docs.unshift(doc);made.push(doc);
+ }
+ if(v.docs.length>60)v.docs.length=60;
+ log('📥 本月收件箱新增 '+made.length+' 份待批文件（随机事项生成，'+perm18().label+'），请到「批文件」工作台逐份办理。');
+ return made;
+};
+var _genChecklist18=genChecklist18;
+genChecklist18=function(force){
+ var v=ensureV18();if(!v||S.over)return [];
+ if(!force&&v.checkGenTurn===S.turn)return [];
+ v.checkGenTurn=S.turn;
+ var ctx=ctx18(),made=[];
+ var members=[];
+ try{members=banziMembers17().map(function(x){return x.name;});}catch(e){}
+ function owner(i){return members.length?members[i%members.length]:rndName();}
+ var n=3+Math.floor(Math.random()*3),i;
+ var stepKind={project:'project',supervise:'dept',inspect:'dept',reform:'policy',coord:'generic',
+  dispose:'generic',livelihood:'generic',safety:'generic',audit:'budget',petition:'generic',emergency:'generic'};
+ for(i=0;i<n;i++){
+  var m=genMatter19({kind:'task',
+   types:['supervise','project','livelihood','dispose','reform','coord','inspect','safety','audit','petition']});
+  if(!m)continue;
+  made.push(addTask18(m.title,m.bg+' · '+m.domainName+' · '+m.obj,owner(i),m.urgency,
+   stepKind[m.type]||'generic',{dept:ctx.dept.name,kpi:ctx.dept.kpi,matter19:m.fp,
+   domain:m.domainName,obj:m.obj,prob:m.prob,amount:m.amount}));
+ }
+ if(ctx.proj&&made.length<5){
+  made.push(addTask18('盯办在建项目「'+ctx.proj.name+'」（进度 '+Math.round(ctx.proj.progress||0)+'%'+
+   (ctx.proj.problem?'，问题：'+ctx.proj.problem:'')+'）','在建项目',owner(9),ctx.proj.problem?2:1,'project',
+   {proj:ctx.proj.name,progress:Math.round(ctx.proj.progress||0),problem:ctx.proj.problem||''}));
+ }
+ log('✅ 本月落实清单已生成 '+made.length+' 项重点工作（随机事项），请逐项办理步骤、按期交账。');
+ return made;
+};
+function matterEvent19(){
+ var m=genMatter19({kind:'event',
+  types:['dispose','emergency','petition','inspect','coord','livelihood','safety','supervise']});
+ if(!m)return null;
+ var seg=seg17(),k=[0.75,0.9,1,1.2,1.4][seg];
+ function D(o){var r={},key;for(key in o)r[key]=Math.round(o[key]*k);return r;}
+ return {id:'mat19ev_'+m.id,cat:m.domainName,i:'📌',t:m.title,gen:true,
+  memKind:'generic',memPlace:m.obj,memPerson:m.handler,
+  d:m.body.join('')+' 经办人'+m.handler+'已到场，请你定处置办法。',
+  o:[['亲自牵头，现场处置并限期办结',D({loyal:4,exp:3,grit:2,health:-2}),
+      '你亲自到'+m.obj+'现场处置，「'+m.prob+'」当场定方案、定责任、定时限，群众和基层都服气。'],
+     ['交办责任单位，督办反馈',D({exe:3,exp:2,net:-1}),
+      '你把事项交办下去并纳入督办台账，责任单位限期反馈，落实清单同步挂账。'],
+     ['先稳控局面，补充核实再定',D({cap:2,clean:1,exe:-1}),
+      '你先稳住局面、要求核实数据再决策，稳妥但进度慢了半拍。'],
+     ['压一压，拖一拖再说',D({loyal:-4,exe:-2,babi:3}),
+      '你把事情压了下来，群众意见发酵，督查时被点了名。']]};
+}
+var _chooseEvent16=chooseEvent16;
+chooseEvent16=function(){
+ if(Math.random()<0.55){
+  var ev=matterEvent19();
+  if(ev)return recordEv16(ev);
+ }
+ return _chooseEvent16();
+};
+try{if(window.__v17)window.__v17.chooseEvent=chooseEvent16;}catch(e){}
+try{if(window.__qy16)window.__qy16.chooseEvent=chooseEvent16;}catch(e){}
+var _meetIssues14=meetIssues14;
+meetIssues14=function(){
+ var issues=_meetIssues14();
+ try{
+  var m=genMatter19({kind:'meet',types:['meeting','coord','project','reform','dispose','livelihood']});
+  if(m)issues.unshift({kind:'matter19',title:m.title,controversy:4+m.urgency*6,
+   desc:m.body.join(' '),
+   apply:function(pass){
+    return pass?('会议决定：围绕「'+m.prob+'」明确责任单位与 '+m.days+' 天时限，纳入落实清单督办。'):
+     ('「'+m.prob+'」方案未获通过，要求补充论证、完善风险评估后再上会。');
+   }});
+ }catch(e){}
+ return issues;
+};
+var _banziCmd19=banziCmd17;
+banziCmd17=function(kind,idx,opt){
+ var r=_banziCmd19(kind,idx,opt);
+ try{
+  if(r&&S&&!S.over&&(kind==='assign'||kind==='meet'||kind==='approve')){
+   var m=genMatter19({kind:'banzi',
+    types:kind==='assign'?['research','supervise','inspect','dispose']:
+     (kind==='meet'?['meeting','coord','project']:['request','plan','funds'])});
+   if(m)banziPush17('banzi:'+(r.member||'班子成员'),
+    '补充汇报具体事项：'+m.title+'。'+m.body[0]+'请按批示抓好落实，'+m.days+' 天内反馈。');
+  }
+ }catch(e){}
+ return r;
+};
+try{if(window.__v17)window.__v17.banziCmd17=banziCmd17;}catch(e){}
+function v19Monthly(){
+ var v=ensureV19();if(!v||S.over)return;
+ if(v.wxGenTurn!==S.turn){
+  v.wxGenTurn=S.turn;
+  var m=genMatter19({kind:'wx',types:['request','report','petition','dispose','coord']});
+  if(m)wxNote18('请示汇报：'+m.title+'。经办人'+m.handler+'请示处置方向（'+m.bg+'，时限 '+m.days+' 天）。');
+ }
+ save();
+}
+var _v5Monthly19=v5Monthly;
+v5Monthly=function(){_v5Monthly19();try{v19Monthly();}catch(e){}};
+var _ensureAllSafe19=ensureAllSafe;
+ensureAllSafe=function(){_ensureAllSafe19();try{ensureV19();}catch(e){}};
+/* ---- 按钮流程化：每个行动打开真实办理流程 ---- */
+function classifyAct19(act){
+ var n=act.n||'';
+ function has(w){return n.indexOf(w)>=0;}
+ if(has('审批')||has('签发')||has('批示'))return 'docs';
+ if(has('会议')||has('常委会')||has('大会'))return 'meet';
+ if(has('调研')||has('下基层')||has('走访')||has('市场信息'))return 'research';
+ if(has('接待')||has('窗口值班'))return 'reception';
+ if(has('检查')||has('督导')||has('督查')||has('督办')||has('巡查')||has('考核')||has('迎检')||has('排查')||has('巡逻'))return 'inspect';
+ if(has('学习')||has('进修')||has('培训'))return 'study';
+ if(has('办文')||has('起草')||has('写材料')||has('档案')||has('台账')||has('统计')||has('报送')||has('整理')||has('讲话稿'))return 'docwrite';
+ if(has('协调')||has('调度')||has('统筹')||has('对接')||has('谈话')||has('拜访')||has('跑市场')||has('跑项目')||has('招商')||has('争取')||has('调解'))return 'coord';
+ return 'generic';
+}
+var SIT19=['对方汇报的数据与台账对不上，有人当场支支吾吾。','群众代表闻讯赶来，情绪激动地反映新情况。',
+ '陪同的部门负责人私下提醒：这事背后牵扯利益关系，处置要慎重。','现场发现一处此前未报告的隐患/短板。',
+ '上级临时来电询问进展，要求今天反馈初步结果。','经办人坦言人手和经费都紧，按原计划推进有困难。'];
+function opt19(label,sub,score,bonus){return {label:label,sub:sub||'',score:score||0,bonus:bonus||{}};}
+function steps19(kind,act,m){
+ var sit=pick(SIT19);
+ var head='事项：<b>'+esc(m.title)+'</b><br>'+esc(m.body[0])+'<br>'+esc(m.body[1]);
+ if(kind==='research')return [
+  {t:'选定调研地点',d:head+'<br>先定下去哪儿、看什么。',opts:[
+   opt19('直奔'+m.obj+'一线','不打招呼，看真实情况',2,{loyal:2}),
+   opt19('先到主管部门听汇报','摸清面上情况再下沉',1,{cap:1}),
+   opt19('选一个先进典型点位','总结经验，面上好看',0,{net:1})]},
+  {t:'定带队成员与方式',d:'调研组怎么组、怎么走，直接影响能不能看到真问题。',opts:[
+   opt19('轻车简从，随机抽查','不预设路线，随机入户',2,{exp:2}),
+   opt19('相关部门陪同，座谈+现场','协调方便，但容易被安排',1,{net:1}),
+   opt19('带专家与纪检人员随行','专业把关，震慑造假',2,{clean:1,cap:1})]},
+  {t:'现场环节',d:'听汇报、看现场、访群众轮番进行。突发情况：'+sit,opts:[
+   opt19('当场核实，追问到底','把问题问透，不留死角',2,{grit:2,exp:1}),
+   opt19('记录在案，回去再核','稳妥，但时效打折',0,{}),
+   opt19('以汇报口径为准','省事，风险自担',-2,{babi:2})]},
+  {t:'形成调研报告并批示落实',d:'调研结束，报告结论口径由你定，并批示落实。',opts:[
+   opt19('问题导向，如实反映并限期整改','报告进落实清单督办',2,{loyal:2,exe:2}),
+   opt19('肯定成绩为主，问题点到为止','各方都满意，整改力度弱',0,{net:1}),
+   opt19('只报喜不报忧','面上光鲜，隐患留存',-2,{babi:3,clean:-2})]}];
+ if(kind==='coord')return [
+  {t:'选定协调对象与底线',d:head+'<br>协调前先想清：底线在哪、能让什么。',opts:[
+   opt19('守住底线，方案带备选','有备而来，进退有据',2,{cap:1}),
+   opt19('先摸对方诉求再表态','后发制人',1,{net:1}),
+   opt19('先答应下来再说','推进快，后患多',-1,{babi:2})]},
+  {t:'谈判回合一：对方诉求',d:'对方提出诉求：要政策、要资金、要时限宽限，态度强硬。突发情况：'+sit,opts:[
+   opt19('依法依规，明确可办与不可办','原则问题不让步',2,{grit:2,clean:1}),
+   opt19('适当让步，换取配合','各退一步，事情推进',1,{net:2}),
+   opt19('全面答应，先推进再说','口头承诺，兑现风险',-2,{babi:3})]},
+  {t:'谈判回合二：你的回应',d:'写下你的协调意见（可自由发挥），系统按意图与语气判定效果。',
+   input:{label:'协调意见',ph:'如：同意协调解决，但须依法依规、限期办结，相关部门会签后推进'}},
+  {t:'达成纪要',d:'协调结束，形成纪要口径。',opts:[
+   opt19('纪要明确责任、时限、反馈','进落实清单督办',2,{exe:2}),
+   opt19('原则性纪要，细节再议','留有余地，落实打折',0,{}),
+   opt19('口头约定，不留纪要','省事，无据可查',-2,{babi:2})]}];
+ if(kind==='inspect')return [
+  {t:'选定检查对象',d:head+'<br>检查谁、查什么，先定下来。',opts:[
+   opt19('问题导向，抽查'+m.obj,'哪儿有问题查哪儿',2,{grit:1}),
+   opt19('按计划全覆盖检查','面面俱到，重点不突出',1,{exe:1}),
+   opt19('提前通知，迎检式检查','对方有准备，查不出真问题',-1,{})]},
+  {t:'查台账',d:'台账摆了一桌子。突发情况：'+sit,opts:[
+   opt19('逐项核对原始凭证','数据真伪一查便知',2,{cap:2,clean:1}),
+   opt19('抽查重点科目','效率与深度兼顾',1,{exe:1}),
+   opt19('看汇总表即可','走马观花',-2,{babi:2})]},
+  {t:'看现场 · 问人员',d:'到现场实地核查，并随机询问经办人员与群众。',opts:[
+   opt19('不打招呼随机访谈','听到真话，发现真问题',2,{loyal:2,exp:1}),
+   opt19('按安排路线看点位','看到的是准备好的样子',0,{net:1}),
+   opt19('听汇报代替看现场','省时省力，流于形式',-2,{loyal:-2})]},
+  {t:'下达整改通知',d:'问题清单已形成，整改要求由你定。',opts:[
+   opt19('清单式整改，限期销号并回头看','进落实清单督办',2,{exe:2,grit:1}),
+   opt19('口头提醒，自行整改','力度弱，效果看自觉',0,{}),
+   opt19('问题内部消化，不通报','保面子，隐患留存',-2,{babi:3,clean:-2})]}];
+ if(kind==='study')return [
+  {t:'选定课程',d:head+'<br>学什么，决定补哪块短板。',opts:[
+   opt19('政治理论与政策法规','站位与规矩意识',2,{loyal:2}),
+   opt19('业务能力与专业知识','岗位胜任力',2,{cap:2}),
+   opt19('领导力与沟通协调','带队伍本事',1,{net:1,grit:1})]},
+  {t:'学习投入',d:'工作再忙，学习投入多少由你定。突发情况：'+sit,opts:[
+   opt19('脱产集中学，认真做笔记','投入足，收获大',2,{cap:2,health:-1}),
+   opt19('业余自学，挤时间','细水长流',1,{cap:1}),
+   opt19('挂名听课，应付考勤','混个学时',-2,{loyal:-1})]},
+  {t:'写学习心得',d:'结合工作写一段心得（自由输入，按内容与态度评分）。',
+   input:{label:'学习心得',ph:'如：把学习成果转化为解决实际问题的办法，依法依规、担当作为……'}}];
+ if(kind==='reception')return [
+  {t:'定接待规格',d:head+'<br>接待规格先定，廉政底线先划。',opts:[
+   opt19('简朴接待，按标准执行','守规矩，口碑好',2,{clean:2}),
+   opt19('标准接待，热情周到','合规又体面',1,{net:1}),
+   opt19('超标准接待，排场拉满','面子有了，把柄也留了',-3,{babi:4,clean:-3,net:2})]},
+  {t:'陪同环节',d:'陪同考察、座谈交流。突发情况：'+sit,opts:[
+   opt19('如实介绍情况，不夸大','诚信待人，长期合作',2,{loyal:1,net:1}),
+   opt19('扬长避短，突出亮点','宣传效果好',1,{net:1}),
+   opt19('夸大其词，承诺过头','兑现不了要失信',-2,{babi:2})]},
+  {t:'送别与反馈',d:'接待收尾，后续跟进由你定。',opts:[
+   opt19('形成接待纪要，事项进清单','闭环落实',2,{exe:2}),
+   opt19('互留联系方式，保持沟通','人脉维护',1,{net:2}),
+   opt19('送走算完，不再跟进','热闹一场，无下文',-1,{})]}];
+ if(kind==='docwrite')return [
+  {t:'选定文种',d:head+'<br>先定文种：通知、报告、请示还是讲话稿。',opts:[
+   opt19('报告：情况、问题、建议齐全','结构完整',1,{cap:1}),
+   opt19('请示：一文一事，理由充分','程序规范',1,{exe:1}),
+   opt19('通知：事项明确，时限清楚','执行力强',1,{exe:1})]},
+  {t:'拟定标题',d:'标题定调，选一个或在下一步要点中体现。',opts:[
+   opt19('关于'+m.obj+m.prob+'有关工作的报告','规范稳妥',1,{}),
+   opt19('直面问题：'+m.prob+'怎么办','问题导向，醒目',2,{grit:1}),
+   opt19('关于进一步加强有关工作的通知','四平八稳',0,{})]},
+  {t:'撰写要点',d:'写下文件核心要点（自由输入，按内容质量评分）。突发情况：'+sit,
+   input:{label:'文件要点',ph:'如：明确责任、限期办结、依法依规、加强督查反馈……'}},
+  {t:'呈领导审签',d:'稿子送审，领导批改意见反馈回来。',opts:[
+   opt19('按领导批改逐条修改再报','精益求精',2,{rL:2,cap:1}),
+   opt19('简单改改就再报','应付了事',-1,{rL:-1}),
+   opt19('与领导当面沟通思路','对齐意图，稿件一次过',2,{rL:3,net:1})]}];
+ if(kind==='docs')return [
+  {t:'收件箱概览',d:head+'<br>批文件不是点一下：逐份看正文、核数据、手写批示。',opts:[
+   opt19('进入收件箱逐份批阅','打开批文件工作台',0,{})]},
+  {t:'本轮批阅结算',d:'批完回来结算本轮行动（至少处置 1 份文件）。',opts:[
+   opt19('完成本轮批阅，结算','按处置情况结算',0,{})]}];
+ if(kind==='meet')return [
+  {t:'定议题',d:head+'<br>先定上会议题。',opts:[
+   opt19('以「'+m.title+'」为议题上会','随机事项上会审议',1,{grit:1}),
+   opt19('换一个议题','重新生成事项',0,{})]},
+  {t:'定参会人',d:'参会范围由你定。',opts:[
+   opt19('班子全员参会','集体决策，程序规范',1,{exe:1}),
+   opt19('相关部门负责人列席','专业意见充分',1,{cap:1}),
+   opt19('扩大到基层代表','听取一线声音',2,{loyal:1})]},
+  {t:'进入会议室主持',d:'议题与参会人已定，进入会议室：听汇报、表态、点名发言、表决。正式会议耗 1 次行动（会议室内结算）。',opts:[
+   opt19('进入会议室','打开会议室场景',0,{})]}];
+ return [
+  {t:'受理研判',d:head+'<br>先研判：这事的性质、风险、时限。',opts:[
+   opt19('深入研判，摸清底数','决策有据',2,{cap:1}),
+   opt19('按惯例办理','轻车熟路',1,{exe:1}),
+   opt19('先放一放，看风向','拖延观望',-2,{exe:-1})]},
+  {t:'办理方式',d:'亲自办、派人办还是协调办。突发情况：'+sit,opts:[
+   opt19('亲自牵头办理','担当作为，效果最好',2,{grit:1,health:-1}),
+   opt19('交办责任人，督办反馈','抓落实，省精力',1,{exe:1}),
+   opt19('推给其他部门','踢皮球，口碑受损',-2,{loyal:-2,net:-1})]},
+  {t:'处置批示',d:'写下你的处置意见（自由输入，按意图与语气判定）。',
+   input:{label:'处置意见',ph:'如：依法依规处置，限期办结并反馈，注意廉政风险'}},
+  {t:'办结反馈',d:'事项办结，反馈口径由你定。',opts:[
+   opt19('形成办结报告，进落实清单销号','闭环管理',2,{exe:2}),
+   opt19('口头反馈即可','简便，留痕不足',0,{}),
+   opt19('报喜不报忧','面上好看，隐患留存',-2,{babi:2})]}];
+}
+function disposedCount19(){
+ var st=ensureV18().stats;
+ return st.approved+st.rejected+st.returned+st.read+st.proposed;
+}
+function startFlow19(act){
+ var v=ensureV19();
+ if(v.flow&&v.flow.actId!==act.id){
+  toast('有未办完的事项「'+v.flow.actName+'」，先办完它');
+  panelFlow19();return;
+ }
+ if(!v.flow){
+  var kind=classifyAct19(act);
+  var m=genMatter19({kind:'flow'});
+  if(!m){toast('事项生成失败，请重试');return;}
+  v.flow={actId:act.id,actName:act.n,kind:kind,step:0,score:0,bonus:{},choices:[],
+   matter:m,steps:steps19(kind,act,m),snapDisposed:disposedCount19(),turn:S.turn};
+  save();
+ }
+ panelFlow19();
+}
+function panelFlow19(){
+ var v=ensureV19(),f=v.flow;
+ if(!f){toast('暂无办理中的事项');return;}
+ var step=f.steps[f.step];
+ if(!step){settleFlow19();return;}
+ var html='<div class="kicker">办理流程 · '+esc(f.actName)+'（第 '+(f.step+1)+'/'+f.steps.length+' 步）</div>'+
+  '<h2>'+esc(step.t)+'</h2><p>'+step.d+'</p>';
+ if(f.choices.length)html+='<p style="color:#6B7686;font-size:13px">已办：'+
+  f.choices.map(function(c){return esc(c);}).join(' → ')+'</p>';
+ if(step.input){
+  html+='<div class="field"><label>'+esc(step.input.label)+'</label>'+
+   '<textarea id="flowInput19" rows="3" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px" '+
+   'placeholder="'+esc(step.input.ph)+'"></textarea></div>'+
+   '<div class="opts"><button class="opt primary" id="flowInputGo19">提交并继续</button></div>';
+ }else{
+  html+='<div class="opts">'+step.opts.map(function(o,i){
+   return '<button class="opt" data-flow19="'+i+'">'+esc(o.label)+
+    (o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</button>';}).join('')+'</div>';
+ }
+ html+='<div class="opts"><button class="opt" id="flowPause19">暂存退出（不耗行动，下次点该行动继续）</button></div>';
+ showSheet(html);
+ Array.prototype.forEach.call(document.querySelectorAll('[data-flow19]'),function(b){
+  b.addEventListener('click',function(){chooseFlow19(+b.getAttribute('data-flow19'));});
+ });
+ var ig=document.getElementById('flowInputGo19');
+ if(ig)ig.addEventListener('click',function(){
+  var text=(document.getElementById('flowInput19').value||'').trim();
+  if(!text){toast('先写下你的意见');return;}
+  submitFlowInput19(text);
+ });
+ var pb=document.getElementById('flowPause19');
+ if(pb)pb.addEventListener('click',function(){
+  save();hideSheet();toast('已暂存，下次点「'+f.actName+'」继续办理');
+ });
+}
+function advanceFlow19(){
+ var v=ensureV19(),f=v.flow;
+ f.step++;save();
+ if(f.step>=f.steps.length){settleFlow19();return;}
+ panelFlow19();
+}
+function chooseFlow19(i){
+ var v=ensureV19(),f=v.flow;if(!f)return;
+ var step=f.steps[f.step],o=step.opts[i];if(!o)return;
+ if(f.kind==='docs'&&f.step===0){
+  f.choices.push(o.label);f.step=1;save();
+  hideSheet();setTimeout(panelDocs18,60);return;
+ }
+ if(f.kind==='docs'&&f.step===1){
+  if(disposedCount19()<=f.snapDisposed){
+   toast('先到收件箱至少处置 1 份文件，再回来结算');return;
+  }
+  f.score+=2;f.choices.push(o.label);advanceFlow19();return;
+ }
+ if(f.kind==='meet'&&f.step===0&&i===1){
+  var m=genMatter19({kind:'flow'});
+  if(m){f.matter=m;f.steps=steps19('meet',{n:f.actName},m);f.step=0;save();panelFlow19();}
+  return;
+ }
+ if(f.kind==='meet'&&f.step===f.steps.length-1){
+  v.flow=null;save();hideSheet();
+  setTimeout(panelMeet14,60);return;
+ }
+ f.score+=o.score||0;
+ for(var k in (o.bonus||{}))f.bonus[k]=(f.bonus[k]||0)+o.bonus[k];
+ f.choices.push(o.label);
+ advanceFlow19();
+}
+function submitFlowInput19(text){
+ var v=ensureV19(),f=v.flow;if(!f)return;
+ var parse=parseNote18(text);
+ f.score+=clamp(parse.score,-4,6);
+ if(parse.cats.indexOf('violate')>=0)f.bonus.babi=(f.bonus.babi||0)+4;
+ if(parse.cats.indexOf('clean')>=0||parse.cats.indexOf('integrity')>=0)
+  f.bonus.clean=(f.bonus.clean||0)+2;
+ if(parse.cats.indexOf('responsible')>=0)f.bonus.loyal=(f.bonus.loyal||0)+2;
+ if(parse.cats.indexOf('shirk')>=0)f.bonus.loyal=(f.bonus.loyal||0)-3;
+ f.choices.push('意见：'+text.slice(0,40));
+ advanceFlow19();
+}
+function settleFlow19(){
+ var v=ensureV19(),f=v.flow;if(!f)return;
+ var act=null,i;
+ for(i=0;i<ACTIONS.length;i++)if(ACTIONS[i].id===f.actId)act=ACTIONS[i];
+ v.flow=null;
+ if(S.acts<=0){save();toast('本月行动次数已用完，事项已办结但未结算');hideSheet();return;}
+ var eff=effOf(f.actId);
+ S.fatigue[f.actId]=(S.fatigue[f.actId]||0)+1;
+ var mul=clamp(0.7+f.score*0.06,0.6,1.35);
+ var run=act?act.run():{d:{exp:2},t:'事项办理完毕。'};
+ var sum=applyDelta(run.d,eff*mul);
+ var sum2=applyDelta(f.bonus||{});
+ if(sum2)sum=sum?sum+' · '+sum2:sum2;
+ S.acts--;
+ var grade=f.score>=6?'办理出色':(f.score>=3?'办理扎实':(f.score>=0?'中规中矩':'办理粗糙'));
+ log('🧾 '+f.actName+'（流程办理·'+grade+'）：'+f.matter.title+'。'+run.t+(sum?'（'+sum+'）':''),'good');
+ if(f.kind==='research'||f.kind==='inspect'||f.kind==='coord'){
+  addTask18('落实「'+f.actName+'」结论：'+f.matter.title,'办理流程 · '+f.actName,
+   f.matter.handler,f.matter.urgency,'doc',{matter19:f.matter.fp});
+ }
+ /* 落实清单联动（与 v18 行动联动一致） */
+ try{
+  var open=openTasks18();
+  for(i=0;i<open.length;i++){
+   var t=open[i];
+   var keys=[t.title,t.source,(t.ref&&t.ref.proj)||'',(t.ref&&t.ref.kpi)||''].join(' ');
+   var hit=false;
+   ['项目','招商','调研','督查','督办','指标','财政','资金','政策','会议','材料','汇报','群众','基层','审批','文件'].forEach(function(k){
+    if(keys.indexOf(k)>=0&&f.actName.indexOf(k)>=0)hit=true;
+   });
+   if(hit){
+    var idx=-1,j;for(j=0;j<t.steps.length;j++)if(!t.steps[j].done){idx=j;break;}
+    if(idx>=0)finishStep18(t,idx,'self','本月行动「'+f.actName+'」流程办理联动推进');
+    break;
+   }
+  }
+ }catch(e){}
+ save();render();
+ showResult('办理完成',f.actName+' · '+grade,
+  '事项：'+esc(f.matter.title)+'<br>办理过程：'+f.choices.map(function(c){return esc(c);}).join(' → ')+
+  '<br>'+esc(run.t),sum);
+ maybeEvent(0.26);
+}
+var _doAction19=doAction;
+doAction=function(act){
+ if(busy||S.over||S.acts<=0)return;
+ startFlow19(act);
+};
+window.__v19={version:'v19',genMatter19:genMatter19,matterStats19:matterStats19,
+ classifyAct19:classifyAct19,startFlow19:startFlow19,panelFlow19:panelFlow19,
+ chooseFlow19:chooseFlow19,submitFlowInput19:submitFlowInput19,settleFlow19:settleFlow19,
+ ensureV19:ensureV19,matterEvent19:matterEvent19,state:function(){return S;}};
+try{if(S)ensureV19();}catch(e){}
 
 /* ===== v12.1 浮层关闭体系：右上角✕ / 点遮罩 / Esc / 手机返回键 =====
    全游戏共用一个 overlay+sheet（108 处 showSheet），在此统一注入关闭能力，
@@ -13363,5 +14025,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v18 listening on port ' + port);
+ console.log('qingyun modern career sim v19 listening on port ' + port);
 });
