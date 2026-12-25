@@ -163,7 +163,8 @@ app.put('/api/save', (req, res) => {
     u.profile = { unit: clean(b.profile.unit), rankName: clean(b.profile.rankName),
       grade: clean(b.profile.grade), turn: Math.max(0, Math.min(100000, Math.floor(Number(b.profile.turn) || 0))),
       score: Math.max(0, Math.min(10000000, Math.floor(Number(b.profile.score) || 0))),
-      achievements: Math.max(0, Math.min(10000, Math.floor(Number(b.profile.achievements) || 0))) };
+      achievements: Math.max(0, Math.min(10000, Math.floor(Number(b.profile.achievements) || 0))),
+      title: clean(b.profile.title), titles: Math.max(0, Math.min(1000, Math.floor(Number(b.profile.titles) || 0))) };
   }
   qySaveData();
   res.json({ ok: true, saveAt: u.saveAt });
@@ -289,7 +290,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v10 -->
+<!-- qingyun-version: v11 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -616,6 +617,12 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
      <button data-panel="daily10">📅 每日任务</button>
      <button data-panel="moments10">🌐 官场朋友圈</button>
      <button data-panel="friend10">🤝 好友互访</button>
+     <button data-panel="mentor11">🎓 师徒传承</button>
+     <button data-panel="auction11">🔨 官场拍卖</button>
+     <button data-panel="beijing11">🏛️ 驻京办</button>
+     <button data-panel="exchange11">🧳 跨省交流</button>
+     <button data-panel="titles11">🏅 荣誉称号</button>
+     <button data-panel="annual11">🏆 年度人物</button>
    </div>
  </div>
  <div class="card" id="acctBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div id="acctBarText" style="font-size:14px;font-weight:700">👤 游客模式（本地存档）</div><button class="opt" id="acctBarBtn" style="width:auto;padding:8px 16px">登录 / 激活</button></div>
@@ -653,7 +660,7 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
    <button id="repairBtn">🛠️ 修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v10</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v11</span></div>
 </div>
 
 <div class="dock" id="dock">
@@ -1297,7 +1304,7 @@ function panelFriend10(){
    var c=d.card;var pr=c.profile||{};
    $('qyFriendCard').innerHTML='<div class="card" style="margin-top:12px"><b>'+esc(c.user)+'</b> · '+esc(c.cardNo)+
    '<br>现任：'+esc(pr.unit||'—')+'<br>职务职级：'+esc(pr.rankName||'—')+' / '+esc(pr.grade||'—')+
-   '<br>回合：第 '+(pr.turn||0)+' 回合 · 评分 '+(pr.score||0)+' · 成就 '+(pr.achievements||0)+' 个'+
+   '<br>回合：第 '+(pr.turn||0)+' 回合 · 评分 '+(pr.score||0)+' · 成就 '+(pr.achievements||0)+' 个'+(pr.title?'<br>佩戴称号：'+esc(pr.title):'')+
    '<br>累计收到助威：'+(c.cheeredTotal||0)+' 次'+
    '<div class="opts"><button class="opt primary" id="qyCheer">👏 为他助威</button></div></div>';
    $('qyCheer').addEventListener('click',function(){
@@ -2674,6 +2681,12 @@ btn.addEventListener('click',function(){
  if(p==='daily10')panelDaily10();
  else if(p==='moments10')panelMoments10();
  else if(p==='friend10')panelFriend10();
+ else if(p==='mentor11')panelMentor11();
+ else if(p==='auction11')panelAuction11();
+ else if(p==='beijing11')panelBeijing11();
+ else if(p==='exchange11')panelExchange11();
+ else if(p==='titles11')panelTitles11();
+ else if(p==='annual11')panelAnnual11();
  else if(p==='board')panelBoard();
  if(p==='board')panelBoard();
  else if(p==='map')panelMap();
@@ -7757,6 +7770,771 @@ render=function(){
  }
 };
 
+
+// ===== v11: 师徒传承 / 官场拍卖会 / 驻京办 / 跨省交流 / 荣誉称号墙 / 年度人物 =====
+function ensureV11(){
+if(!S)return null;
+if(!S.v11||typeof S.v11!=='object'||Array.isArray(S.v11))S.v11={};
+var v=S.v11;
+if(!v.mentor||typeof v.mentor!=='object')v.mentor={master:null,masterPending:null,disciples:[],disciplePending:null,heritage:0,teachYear:0,teachLeft:2,graduated:0,incident:null};
+if(!Array.isArray(v.mentor.disciples))v.mentor.disciples=[];
+if(!v.auction||typeof v.auction!=='object')v.auction={session:null,wins:0,charityTotal:0,collection:[]};
+if(!Array.isArray(v.auction.collection))v.auction.collection=[];
+if(!v.beijing||typeof v.beijing!=='object')v.beijing={director:45,ministry:30,active:null,wins:0,trips:0};
+if(!v.exchange||typeof v.exchange!=='object')v.exchange={active:null,done:0,offer:null,offerYear:0};
+if(!v.titles||typeof v.titles!=='object')v.titles={worn:null};
+if(!v.annual||typeof v.annual!=='object')v.annual={history:[],lastYear:0,pendingYear:0,wins:0,campaign:null};
+if(!Array.isArray(v.annual.history))v.annual.history=[];
+if(!v.counters||typeof v.counters!=='object')v.counters={};
+try{if(!DEX.titles||typeof DEX.titles!=='object'||Array.isArray(DEX.titles))DEX.titles={};}catch(e){}
+return v;
+}
+function v11Count(k){var v=ensureV11();v.counters[k]=(v.counters[k]||0)+1;return v.counters[k];}
+function v11Spend(){if(!S||S.over){toast('仕途已落幕');return false;}return spendAct();}
+function v11Bar(label,val,color){
+return '<div class="v9dim"><span>'+label+'</span><b>'+Math.round(val)+'</b></div><div class="v9bar"><div class="v9fill" style="width:'+clamp(val,0,100)+'%;background:'+(color||'#a81e24')+'"></div></div>';
+}
+
+// ---------- 一、师徒传承 ----------
+var MASTER_NPCS=[
+{name:'马长青',title:'退休老领导 · 门生故吏遍江州',style:'稳扎稳打',bonus:'exp'},
+{name:'江文澜',title:'省委书记 · 书记派领袖',style:'大局意识',bonus:'loyal'},
+{name:'沈江河',title:'省长 · 政府口实权派',style:'抓经济有一套',bonus:'cap'},
+{name:'周文斌',title:'组织部长 · 识人用人',style:'干部工作门清',bonus:'net'},
+{name:'高铁军',title:'纪委干部 · 廉洁守门人',style:'守底线',bonus:'clean'}];
+var DISCIPLE_NPCS=[
+{name:'陈小舟',title:'新入职选调生',cap:52},{name:'刘一诺',title:'乡镇年轻干部',cap:48},
+{name:'王浩然',title:'科室业务新兵',cap:57},{name:'张清扬',title:'驻村工作队员',cap:50},
+{name:'李思远',title:'刚考进来的研究生',cap:61}];
+function panelMentor11(){
+var v=ensureV11();var m=v.mentor;
+var html='<div class="kicker">师徒传承</div><h2>🎓 师门谱系</h2>';
+html+='<p>传承值 <b>'+Math.round(m.heritage)+'</b> · 已出师弟子 <b>'+m.graduated+'</b> 人 · 本年可传授心得 <b>'+(m.teachYear===curYear()?m.teachLeft:2)+'</b> 次<br>'+
+'拜师后每月经验有师父点拨；收徒后徒弟晋升你得声望。师父落马牵连审查，徒弟出事师父担责——师门是一荣俱荣、一损俱损。</p>';
+html+='<div class="cityinfo"><b>师门谱系</b><br>师父：'+(m.master?esc(m.master.name)+'（'+esc(m.master.title)+'）':(m.masterPending?'拜师申请待确认：'+esc(m.masterPending.name)+'（下月回复）':'暂无'))+
+'<br>本门弟子：'+esc(S.name)+'（你）'+(m.disciples.length?'':'<br>你的徒弟：暂无')+
+m.disciples.map(function(d){return '<br>　└ 徒弟 '+esc(d.name)+'（'+esc(d.title)+' · 跟随 '+d.months+' 个月 · 能力 '+Math.round(d.cap)+'）';}).join('')+
+(m.disciplePending?'<br>收徒邀请待确认：'+esc(m.disciplePending.name)+'（下月回复）':'')+'</div>';
+if(m.incident){
+ html+='<div class="card" style="margin-top:10px"><b>⚠️ 师门风波</b><p>'+esc(m.incident.text)+'</p><div class="opts">'+
+ '<button class="opt" id="mIncFace">主动担责，配合调查<small>声望受损，但组织看担当</small></button>'+
+ '<button class="opt" id="mIncCut">切割关系，撇清责任<small>保住自己，师门寒心</small></button></div></div>';
+}
+if(!m.master&&!m.masterPending){
+ html+='<div class="field"><label>拜师（NPC 老干部）</label></div><div class="opts">'+
+ MASTER_NPCS.map(function(x,i){return '<button class="opt" data-master="'+i+'">拜 '+x.name+' 为师<small>'+x.title+' · 风格：'+x.style+'</small></button>';}).join('')+'</div>'+
+ '<div class="field"><label>拜账号好友为师（异步确认）</label>'+
+ '<input id="mFriendMaster" placeholder="输入好友账号名"></div>'+
+ '<div class="opts"><button class="opt" id="mFriendMasterGo">向好友递拜师帖</button></div>';
+}
+if(m.master){
+ html+='<div class="opts"><button class="opt" id="mVisitMaster">登门请教（耗1行动）<small>听师父讲一堂仕途课</small></button>'+
+ '<button class="opt" id="mLeaveMaster">出师独立门户<small>结束师徒关系，传承值结算声望</small></button></div>';
+}
+if(S.rank>=3&&m.disciples.length<3&&!m.disciplePending){
+ html+='<div class="field"><label>收徒（NPC 新人）</label></div><div class="opts">'+
+ DISCIPLE_NPCS.filter(function(x){return !m.disciples.some(function(d){return d.name===x.name;});}).slice(0,3).map(function(x){
+  return '<button class="opt" data-disciple="'+esc(x.name)+'">收 '+x.name+' 为徒<small>'+x.title+' · 能力 '+x.cap+'</small></button>';}).join('')+'</div>'+
+ '<div class="field"><label>收账号好友为徒（异步确认）</label>'+
+ '<input id="mFriendDisc" placeholder="输入好友账号名"></div>'+
+ '<div class="opts"><button class="opt" id="mFriendDiscGo">向好友发收徒帖</button></div>';
+}else if(S.rank<3){
+ html+='<p style="margin-top:8px">晋升副处级后才有资格收徒带新人。</p>';
+}
+if(m.disciples.length){
+ html+='<div class="opts"><button class="opt primary" id="mTeach">传授词条心得（耗1行动）<small>把你的看家本领教给徒弟，师父涨声望</small></button></div>';
+}
+html+=panelClose();
+showSheet(html);bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-master]'),function(btn){
+ btn.addEventListener('click',function(){
+  var x=MASTER_NPCS[+btn.getAttribute('data-master')];
+  m.masterPending={name:x.name,title:x.title,style:x.style,bonus:x.bonus,account:false,turn:S.turn};
+  log('🎓 你向'+x.name+'递了拜师帖，静候回音。');save();render();panelMentor11();
+ });});
+Array.prototype.forEach.call(document.querySelectorAll('[data-disciple]'),function(btn){
+ btn.addEventListener('click',function(){
+  var nm=btn.getAttribute('data-disciple');
+  var x=DISCIPLE_NPCS.filter(function(d){return d.name===nm;})[0];
+  m.disciplePending={name:x.name,title:x.title,cap:x.cap,account:false,turn:S.turn};
+  log('🎓 你向'+x.name+'发了收徒帖，静候回音。');save();render();panelMentor11();
+ });});
+function friendApply(inputId,kind){
+ var el=$(inputId);var name=el?el.value.trim():'';
+ if(!name){toast('先输入好友账号名');return;}
+ fetch('/api/friend/'+encodeURIComponent(name)).then(function(r){return r.json();}).then(function(d){
+  if(!d.ok){toast(d.error||'没有找到这个账号');return;}
+  if(kind==='master')m.masterPending={name:name,title:'账号好友 · '+(d.card.cardNo||''),style:'同道中人',bonus:'exp',account:true,turn:S.turn};
+  else m.disciplePending={name:name,title:'账号好友 · '+(d.card.cardNo||''),cap:55,account:true,turn:S.turn};
+  log('🎓 已向好友'+name+(kind==='master'?'递拜师帖':'发收徒帖')+'，异步确认中，下月回复。');
+  save();render();panelMentor11();
+ }).catch(function(){toast('网络异常，稍后再试');});
+}
+var fmg=$('mFriendMasterGo');if(fmg)fmg.addEventListener('click',function(){friendApply('mFriendMaster','master');});
+var fdg=$('mFriendDiscGo');if(fdg)fdg.addEventListener('click',function(){friendApply('mFriendDisc','disciple');});
+var vm=$('mVisitMaster');
+if(vm)vm.addEventListener('click',function(){
+ if(!v11Spend())return;
+ var d={exp:ri(2,4)};d[m.master.bonus]=(d[m.master.bonus]||0)+ri(1,3);
+ var sum=applyDelta(d);m.heritage=clamp(m.heritage+2,0,999);
+ log('🎓 登门请教师父'+m.master.name+'，一席话胜读十年书。（'+sum+'）','good');
+ hideSheet();afterChange();toast('🎓 请教完成：'+sum);
+});
+var lm=$('mLeaveMaster');
+if(lm)lm.addEventListener('click',function(){
+ var gain=Math.round(m.heritage/8);
+ var sum=applyDelta({net:Math.min(8,2+gain),amb:2});
+ log('🎓 出师仪式：你向师父'+m.master.name+'三鞠躬，独立门户。（'+sum+'）','gold');
+ history('出师独立门户，师承'+m.master.name);
+ m.master=null;save();render();panelMentor11();
+});
+var tc=$('mTeach');
+if(tc)tc.addEventListener('click',function(){
+ if(m.teachYear!==curYear()){m.teachYear=curYear();m.teachLeft=2;}
+ if(m.teachLeft<=0){toast('今年传授心得次数已用完');return;}
+ if(!v11Spend())return;
+ m.teachLeft--;
+ var trait=(S.traits&&S.traits.length)?pick(S.traits):null;
+ m.disciples.forEach(function(d){d.cap=clamp(d.cap+ri(3,6),0,100);});
+ m.heritage=clamp(m.heritage+4,0,999);
+ var sum=applyDelta({net:2,loyal:1});
+ log('🎓 你把'+(trait?'词条心得':'多年经验')+'倾囊相授，徒弟们茅塞顿开。（'+sum+'）','good');
+ hideSheet();afterChange();toast('🎓 传授完成');
+});
+var incF=$('mIncFace'),incC=$('mIncCut');
+if(incF)incF.addEventListener('click',function(){
+ var sum=applyDelta({net:-2,loyal:3,clean:2});
+ log('🎓 师门风波中你主动担责配合调查，组织看在眼里。（'+sum+'）','gold');
+ m.incident=null;save();render();panelMentor11();
+});
+if(incC)incC.addEventListener('click',function(){
+ var sum=applyDelta({net:-5,loyal:-3});
+ m.heritage=clamp(m.heritage-10,0,999);
+ log('🎓 你与师门切割撇清，保住了位置，寒了人心。（'+sum+'）','bad');
+ m.incident=null;save();render();panelMentor11();
+});
+}
+function mentorMonthly(){
+var v=ensureV11();var m=v.mentor;
+if(m.masterPending&&S.turn>m.masterPending.turn){
+ if(Math.random()<0.82){
+  m.master=m.masterPending;
+  var sum=applyDelta({exp:2,net:3});
+  log('🎓 '+m.master.name+'收下拜师帖，你正式入门。（'+sum+'）','gold');
+  history('拜'+m.master.name+'为师');
+ }else log('🎓 '+m.masterPending.name+'婉拒了拜师帖：缘分未到，再历练历练。','bad');
+ m.masterPending=null;
+}
+if(m.disciplePending&&S.turn>m.disciplePending.turn){
+ if(Math.random()<0.85){
+  var d=m.disciplePending;d.months=0;d.rank=0;
+  m.disciples.push(d);
+  var sum2=applyDelta({net:2,amb:1});
+  log('🎓 '+d.name+'拜入你的门下，你也当师父了。（'+sum2+'）','gold');
+ }else log('🎓 '+m.disciplePending.name+'婉拒了收徒帖，已另投名师。','bad');
+ m.disciplePending=null;
+}
+if(m.master){
+ S.st.exp=clamp(S.st.exp+1,0,100);
+ m.heritage=clamp(m.heritage+1,0,999);
+ if(Math.random()<0.05&&!m.incident){
+  if(S.babi>=55&&S.st.clean<60){
+   m.incident={text:'师父'+m.master.name+'被巡视组约谈，你作为门生被要求说明情况。'};
+   log('🎓 师父被约谈，你被牵连要求说明情况（师徒面板处理）。','bad');
+  }else{
+   log('🎓 师父'+m.master.name+'来电点拨：最近风声紧，守好底线。');
+  }
+ }
+}
+m.disciples.slice().forEach(function(d){
+ d.months++;d.cap=clamp(d.cap+ri(0,2),0,100);
+ if(d.months>=18&&Math.random()<0.3){
+  m.disciples=m.disciples.filter(function(x){return x!==d;});
+  m.graduated++;m.heritage=clamp(m.heritage+8,0,999);
+  var sum3=applyDelta({net:4,amb:2});
+  log('🎓 徒弟'+d.name+'晋升出师，师门添光，你也涨了声望。（'+sum3+'）','gold');
+  history('徒弟'+d.name+'出师晋升');
+ }else if(Math.random()<0.04&&!m.incident){
+  m.incident={text:'徒弟'+d.name+'在项目中出了纰漏被问责，组织问你这个师父怎么带的人。'};
+  log('🎓 徒弟'+d.name+'出事，你被要求担责说明（师徒面板处理）。','bad');
+ }
+});
+}
+
+// ---------- 二、官场拍卖会 ----------
+var AUCTION_TYPES={
+ charity:{n:'慈善拍卖',icon:'❤️',lots:[
+  {n:'名家书法《江州春晓》',base:3},{n:'扶贫村孩子的手绘长卷',base:1},
+  {n:'老干部捐赠的端砚',base:2},{n:'非遗大师亲手绣的屏风',base:4}]},
+ vehicle:{n:'公务用车拍卖',icon:'🚗',lots:[
+  {n:'退役公务用车（车况良好）',base:6},{n:'吉祥车牌号段竞拍资格',base:2},
+  {n:'封存老酒一批（公务接待结余）',base:5},{n:'机关闲置办公楼租赁权',base:20}]},
+ land:{n:'土地出让竞拍',icon:'🏗️',lots:[
+  {n:'城东新区商住地块',base:300},{n:'开发区工业用地（带指标）',base:180},
+  {n:'老城区棚改地块',base:240},{n:'文旅小镇冠名权',base:60}]}
+};
+var AUCTION_NPCS=[
+{name:'江州城投集团',fac:'gov'},{name:'本地房企老板',fac:'local'},
+{name:'外地投资商',fac:'air'},{name:'书记派企业家',fac:'sec'},{name:'收藏家协会会长',fac:'local'}];
+function panelAuction11(){
+var v=ensureV11();var a=v.auction;
+if(a.session){drawAuction11();return;}
+var html='<div class="kicker">官场拍卖会</div><h2>🔨 拍卖大厅</h2>'+
+'<p>个人资金 <b>'+S.money+' 万元</b> · 累计慈善捐赠 <b>'+a.charityTotal+' 万元</b> · 收藏 <b>'+a.collection.length+'</b> 件'+
+(a.collection.length?'<br>藏品：'+a.collection.map(function(c){return esc(c);}).join('、'):'')+'</p>'+
+'<p>选一场拍卖进场。个人资金竞拍收藏涨声望；动用公款埋把柄；慈善拍卖捐款涨口碑。竞拍对手有派系背景，抢拍可能得罪人。</p><div class="opts">';
+for(var k in AUCTION_TYPES){
+ var t=AUCTION_TYPES[k];
+ html+='<button class="opt" data-auction="'+k+'">'+t.icon+' '+t.n+'<small>拍品：'+t.lots.map(function(l){return l.n;}).join('、')+'</small></button>';
+}
+html+='</div>'+panelClose();
+showSheet(html);bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-auction]'),function(btn){
+ btn.addEventListener('click',function(){startAuction11(btn.getAttribute('data-auction'));});
+});
+}
+function startAuction11(type){
+var v=ensureV11();var t=AUCTION_TYPES[type];
+var lot=pick(t.lots);var npc=pick(AUCTION_NPCS);
+var step=Math.max(0.5,Math.round(lot.base*0.12*10)/10);
+v.auction.session={type:type,lot:lot.n,price:lot.base,step:step,round:0,leader:'none',
+ npc:npc.name,fac:npc.fac,npcMax:Math.round(lot.base*(1.3+Math.random()*1.1)*10)/10,
+ pay:'personal',hammer:3,log:['拍卖师：'+lot.n+'，起拍价 '+lot.base+' 万元！']};
+save();drawAuction11();
+}
+function drawAuction11(){
+var v=ensureV11();var s=v.auction.session;
+if(!s){panelAuction11();return;}
+var t=AUCTION_TYPES[s.type];
+var facName=(typeof FACTIONS!=='undefined'&&FACTIONS[s.fac])?FACTIONS[s.fac].n:s.fac;
+var html='<div class="kicker">'+t.icon+' '+t.n+'</div><h2>🔨 '+esc(s.lot)+'</h2>'+
+'<p>当前价 <b style="font-size:22px;color:#a81e24">'+s.price+' 万元</b> · 第 '+s.round+' 轮竞价<br>'+
+'领先者：<b>'+(s.leader==='you'?'你':(s.leader==='npc'?esc(s.npc):'暂无出价'))+'</b> · 对手 '+esc(s.npc)+'（'+facName+'背景）<br>'+
+'你的个人资金 '+S.money+' 万元 · 付款方式：<b>'+(s.pay==='personal'?'个人资金':'公款（埋把柄！）')+'</b></p>'+
+'<div class="cityinfo">'+s.log.slice(-5).map(function(x){return esc(x);}).join('<br>')+'</div>'+
+'<p style="margin-top:8px">'+(s.leader==='you'?('🔨 落槌倒计时：'+s.hammer+'（放弃加价则成交）'):'轮到你出价，或放弃离场。')+'</p>'+
+'<div class="opts">'+
+'<button class="opt primary" id="aucBid">举牌加价 +'+s.step+' 万（出到 '+Math.round((s.price+s.step)*10)/10+' 万）</button>'+
+'<button class="opt" id="aucPay">切换付款方式：'+(s.pay==='personal'?'改用公款（危险）':'改回个人资金')+'</button>'+
+'<button class="opt" id="aucQuit" style="text-align:center">'+(s.leader==='you'?'不再加价，等待落槌':'放弃竞拍，离场')+'</button></div>';
+showSheet(html);
+$('aucBid').addEventListener('click',function(){bidAuction11();});
+$('aucPay').addEventListener('click',function(){
+ s.pay=s.pay==='personal'?'public':'personal';
+ if(s.pay==='public')toast('⚠️ 公款竞拍埋把柄，廉洁同步受损');
+ save();drawAuction11();
+});
+$('aucQuit').addEventListener('click',function(){
+ if(s.leader==='you'){finishAuction11(true);}
+ else{
+  log('🔨 你在'+t.n+'放弃竞拍，'+s.lot+'被'+s.npc+'以 '+s.price+' 万元拍走。');
+  v.auction.session=null;save();hideSheet();render();toast('已离场');
+ }
+});
+}
+function bidAuction11(){
+var v=ensureV11();var s=v.auction.session;
+s.price=Math.round((s.price+s.step)*10)/10;s.round++;s.leader='you';s.hammer=3;
+s.log.push('你举牌：'+s.price+' 万元！');
+var npcWilling=s.price<s.npcMax&&Math.random()<0.82;
+if(npcWilling){
+ s.price=Math.round((s.price+s.step)*10)/10;s.round++;s.leader='npc';
+ s.log.push(s.npc+'跟价：'+s.price+' 万元！');
+}else{
+ s.log.push(s.npc+'摇头放下号牌……');
+ finishAuction11(true);return;
+}
+save();drawAuction11();
+}
+function finishAuction11(won){
+var v=ensureV11();var s=v.auction.session;var t=AUCTION_TYPES[s.type];
+v.auction.session=null;
+if(!won){save();hideSheet();render();return;}
+var price=s.price;var sum='';
+if(s.pay==='public'){
+ var babiGain=s.type==='land'?14:8;
+ sum=applyDelta({babi:babiGain,net:3,amb:2});
+ log('🔨 你动用公款以 '+price+' 万元拍下'+s.lot+'，账目留下了痕迹。（'+sum+'）','bad');
+ history('公款竞拍'+s.lot);
+}else{
+ if(S.money<price){
+  sum=applyDelta({money:-price,net:-3});
+  log('🔨 你以 '+price+' 万元拍下'+s.lot+'，资金透支借了外债。（'+sum+'）','bad');
+ }else{
+  sum=applyDelta({money:-price});
+ }
+ if(s.type==='charity'){
+  v.auction.charityTotal=Math.round((v.auction.charityTotal+price)*10)/10;
+  var s2=applyDelta({loyal:3,net:3,clean:2});
+  sum=(sum?sum+' · ':'')+s2;
+  try{if(S.opinion)S.opinion.public=clamp(S.opinion.public+4,0,100);}catch(e){}
+  log('❤️ 慈善拍卖：你捐赠 '+price+' 万元拍下'+s.lot+'，口碑大涨。（'+sum+'）','gold');
+ }else{
+  v.auction.collection.push(s.lot);
+  var s3=applyDelta({net:3,amb:2});
+  sum=(sum?sum+' · ':'')+s3;
+  log('🔨 落槌成交！你以 '+price+' 万元拍下'+s.lot+'，收藏添新，声望上涨。（'+sum+'）','gold');
+ }
+}
+v.auction.wins++;v11Count('auctionWin');
+if(Math.random()<0.5&&S.faction&&S.faction.favor[s.fac]!=null){
+ S.faction.favor[s.fac]=clamp(S.faction.favor[s.fac]-4,0,100);
+ log('♟️ 抢拍得罪了'+s.npc+'背后的'+FACTIONS[s.fac].n+'，该派系好感 -4。','bad');
+}
+save();render();
+showResult(t.n,'🔨 落槌成交','你以 <b>'+price+' 万元</b>拍下「'+esc(s.lot)+'」。'+(s.pay==='public'?'<br>⚠️ 公款竞拍，纪委的账本上多了一笔。':''),sum);
+checkTitles11();
+}
+
+// ---------- 三、驻京办跑项目专线 ----------
+var BEIJING_STAGES=['准备材料','拜访部委司局','饭局联络感情','等待批复','资金下达'];
+var BEIJING_PROJECTS=['高标准农田建设专项资金','县域医疗补短板项目','老旧小区改造补助','新能源产业扶持资金','乡村振兴示范带批文','水利枢纽除险加固资金'];
+function panelBeijing11(){
+var v=ensureV11();var b=v.beijing;
+var html='<div class="kicker">驻京办跑项目专线</div><h2>🏛️ 进京跑项目</h2>'+
+'<svg viewBox="0 0 340 120" style="width:100%;border-radius:12px;background:linear-gradient(180deg,#dbe9f5,#f3ead2)">'+
+'<rect x="18" y="34" width="74" height="62" rx="4" fill="#a81e24"/><text x="55" y="62" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">驻京办</text>'+
+'<rect x="132" y="16" width="84" height="80" rx="4" fill="#1d3a5f"/><text x="174" y="52" text-anchor="middle" fill="#f5d98b" font-size="12" font-weight="bold">部委大楼</text>'+
+'<rect x="252" y="42" width="70" height="54" rx="4" fill="#b97a10"/><text x="287" y="68" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">联络饭店</text>'+
+'<path d="M92 66 L132 56 M216 60 L252 66" stroke="#8a7a55" stroke-width="3" stroke-dasharray="6 5"/>'+
+'<circle cx="'+(b.active?(55+b.active.stage*58):55)+'" cy="104" r="7" fill="#a81e24"/><text x="170" y="114" text-anchor="middle" font-size="10" fill="#5c5340">跑项目路线：驻京办 → 部委司局 → 联络饭店</text></svg>'+
+v11Bar('驻京办主任关系',b.director,'#b97a10')+v11Bar('部委人脉值',b.ministry,'#1d6fb8')+
+'<p>已跑成项目 <b>'+b.wins+'</b> 个 · 进京 <b>'+b.trips+'</b> 趟 · 本月行动剩 '+S.acts+' 次</p>';
+if(b.active){
+ var a=b.active;
+ html+='<div class="cityinfo"><b>正在跑：'+esc(a.proj)+'</b><br>进度：'+BEIJING_STAGES.map(function(x,i){
+  return (i<a.stage?'✅':(i===a.stage?'🔄':'⬜'))+' '+x;}).join(' → ')+
+ '<br>批复把握约 <b>'+beijingChance11()+'%</b>（主任关系+部委人脉+能力）</div>'+
+ '<div class="opts"><button class="opt primary" id="bjAdvance">推进：'+BEIJING_STAGES[a.stage]+'（耗1行动）</button>'+
+ (a.stage===2?'<button class="opt" id="bjGift">饭局上备一份厚礼<small>把握大涨，把柄埋雷</small></button>':'')+
+ '<button class="opt" id="bjAbort" style="text-align:center">打道回府，放弃这个项目</button></div>';
+}else{
+ html+='<p>选一个项目进京跑。跑成专项资金/批文涨政绩；跑部送礼埋把柄，与廉洁联动判定。</p><div class="opts">'+
+ BEIJING_PROJECTS.map(function(p,i){return '<button class="opt" data-bj="'+i+'">跑「'+p+'」<small>全流程 5 步，每步耗 1 行动</small></button>';}).join('')+'</div>';
+}
+html+=panelClose();
+showSheet(html);bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-bj]'),function(btn){
+ btn.addEventListener('click',function(){
+  b.active={proj:BEIJING_PROJECTS[+btn.getAttribute('data-bj')],stage:0,gift:false};
+  b.trips++;log('🏛️ 你带队进京，跑「'+b.active.proj+'」。');
+  save();render();panelBeijing11();
+ });});
+var adv=$('bjAdvance');
+if(adv)adv.addEventListener('click',function(){advanceBeijing11(false);});
+var gift=$('bjGift');
+if(gift)gift.addEventListener('click',function(){advanceBeijing11(true);});
+var ab=$('bjAbort');
+if(ab)ab.addEventListener('click',function(){
+ log('🏛️ 你放弃了「'+b.active.proj+'」，打道回府。','bad');
+ b.active=null;save();render();panelBeijing11();
+});
+}
+function beijingChance11(){
+var b=ensureV11().beijing;
+return Math.round(clamp(18+b.director*0.35+b.ministry*0.4+S.st.cap*0.25+(b.active&&b.active.gift?16:0),5,94));
+}
+function advanceBeijing11(gift){
+var v=ensureV11();var b=v.beijing;var a=b.active;
+if(!a)return;
+if(!v11Spend())return;
+if(gift){
+ a.gift=true;
+ var gs=applyDelta({babi:7,money:-2});
+ log('🏛️ 饭局上厚礼送出，对方笑纳，批复把握大涨。（'+gs+'）','bad');
+}
+var stage=a.stage;
+if(stage<3){
+ a.stage++;
+ b.director=clamp(b.director+ri(1,4),0,100);
+ b.ministry=clamp(b.ministry+ri(1,3),0,100);
+ var sum=applyDelta({exp:2,health:-1});
+ log('🏛️ 跑项目推进到「'+BEIJING_STAGES[a.stage]+'」。（'+sum+'）');
+ save();render();panelBeijing11();return;
+}
+if(stage===3){
+ var ok=Math.random()*100<beijingChance11();
+ if(ok){
+  a.stage=4;
+  log('🏛️ 部委批复下来了！就等资金下达。','gold');
+  save();render();panelBeijing11();
+ }else{
+  b.active=null;
+  var sum2=applyDelta({exp:3,amb:-2});
+  log('🏛️ 「'+a.proj+'」批复没跑下来，材料被退回补充。（'+sum2+'）','bad');
+  save();render();
+  showResult('驻京办','📋 批复未果','跑了几趟，部委以「指标已满」为由退回材料。主任关系和部委人脉都攒下了，下次再战。',sum2);
+ }
+ return;
+}
+b.active=null;b.wins++;v11Count('beijingWin');
+b.ministry=clamp(b.ministry+5,0,100);
+var fund=ri(800,3000);
+var sum3=applyDelta({exp:6,net:5,amb:3,loyal:2});
+log('🏛️🎉 「'+a.proj+'」资金 '+fund+' 万元下达！政绩添上浓墨重彩一笔。（'+sum3+'）','gold');
+history('跑成进京项目：'+a.proj);
+save();render();
+showResult('驻京办','🎉 资金下达','「'+esc(a.proj)+'」专项资金 <b>'+fund+' 万元</b>下达，地方财政松了一口气，你的政绩簿上又添一笔。',sum3);
+checkTitles11();
+}
+
+// ---------- 四、跨省交流任职 ----------
+var EXCHANGE_PROVS=[
+{name:'澜江省',desc:'水网密布的鱼米之乡，民营经济活跃，干部作风务实',food:'口味清淡，爱吃河鲜',dialect:'吴侬软语，听着像唱歌'},
+{name:'云岭省',desc:'高原山地省份，文旅资源富集，民族团结是头等大事',food:'无辣不欢，菌子火锅',dialect:'方言里带山歌腔'},
+{name:'海岱省',desc:'沿海经济大省，营商环境卷出新高度',food:'海鲜配大葱，豪爽',dialect:'倒装句听得人一愣一愣'}];
+function panelExchange11(){
+var v=ensureV11();var ex=v.exchange;
+var html='<div class="kicker">跨省交流任职</div><h2>🧳 交流干部</h2>'+
+'<p>已完成交流 <b>'+ex.done+'</b> 次。交流政绩好，回来提拔加成；异地孤军奋战，派系支持弱、风险事件多。</p>';
+if(ex.active){
+ var a=ex.active;
+ html+='<div class="cityinfo"><b>正在'+esc(a.prov)+'交流任职</b><br>'+esc(a.desc)+'<br>'+
+ '任期还剩 <b>'+Math.max(0,a.until-S.turn)+'</b> 个月 · 交流政绩分 <b>'+Math.round(a.score)+'</b><br>'+
+ '饮食适应：'+esc(a.food)+' · 方言：'+esc(a.dialect)+'</div>'+
+ v11Bar('异地班子磨合',a.fit,'#2e8b6e')+
+ '<div class="opts"><button class="opt" id="exWork">扎根调研，打开局面（耗1行动）<small>涨交流政绩与磨合度</small></button>'+
+ '<button class="opt" id="exSocial">请班子成员吃饭联络（耗1行动）<small>磨合度大涨，伤健康</small></button></div>';
+}else{
+ html+='<p>组织有意派你跨省交流，你也可以主动申请。选省份与任期：</p><div class="opts">'+
+ EXCHANGE_PROVS.map(function(p,i){
+  return '<button class="opt" data-exprov="'+i+'">去'+p.name+'交流<small>'+p.desc+'</small></button>';}).join('')+'</div>'+
+ '<div class="field"><label>任期</label><div class="chips" id="exYears">'+
+ '<button class="chip sel" data-exy="12">1年</button><button class="chip" data-exy="24">2年</button><button class="chip" data-exy="36">3年</button></div></div>';
+}
+html+=panelClose();
+showSheet(html);bindClose();
+var years=12;
+Array.prototype.forEach.call(document.querySelectorAll('[data-exy]'),function(btn){
+ btn.addEventListener('click',function(){
+  years=+btn.getAttribute('data-exy');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-exy]'),function(x){x.classList.remove('sel');});
+  btn.classList.add('sel');
+ });});
+Array.prototype.forEach.call(document.querySelectorAll('[data-exprov]'),function(btn){
+ btn.addEventListener('click',function(){
+  var p=EXCHANGE_PROVS[+btn.getAttribute('data-exprov')];
+  ex.active={prov:p.name,desc:p.desc,food:p.food,dialect:p.dialect,until:S.turn+years,
+   score:30,fit:ri(35,55),origUnit:S.unit,origCity:S.city};
+  S.unit=p.name+'交流任职（'+RANKS[S.rank]+'）';
+  var sum=applyDelta({amb:3,loyal:2,happy:-3});
+  log('🧳 你赴'+p.name+'交流任职，任期 '+(years/12)+' 年。异地为官，孤军奋战。（'+sum+'）','gold');
+  history('赴'+p.name+'交流任职');
+  save();render();panelExchange11();
+ });});
+var ew=$('exWork');
+if(ew)ew.addEventListener('click',function(){
+ if(!v11Spend())return;
+ var a=ex.active;a.score=clamp(a.score+ri(4,8),0,100);a.fit=clamp(a.fit+ri(2,5),0,100);
+ var sum=applyDelta({exp:3,cap:1,health:-1});
+ log('🧳 你在'+a.prov+'下乡调研跑遍乡镇，局面打开了。（'+sum+'）','good');
+ hideSheet();afterChange();
+});
+var es=$('exSocial');
+if(es)es.addEventListener('click',function(){
+ if(!v11Spend())return;
+ var a=ex.active;a.fit=clamp(a.fit+ri(5,9),0,100);
+ var sum=applyDelta({net:3,health:-3,money:-0.8});
+ log('🧳 一顿饭吃下来，异地班子跟你熟络了。（'+sum+'）');
+ hideSheet();afterChange();
+});
+}
+function exchangeMonthly(){
+var v=ensureV11();var ex=v.exchange;var a=ex.active;
+if(!a)return;
+a.score=clamp(a.score+(S.st.cap-50)*0.04+ri(-2,3),0,100);
+a.fit=clamp(a.fit+ri(-1,3),0,100);
+if(Math.random()<0.16){
+ log('🧳 交流日常：'+pick([
+  '方言闹了个笑话，会议室笑成一片，距离感反而没了。',
+  '食堂的菜辣得你直冒汗，同事笑称你「入乡随俗」了。',
+  '本地干部对你的新思路有保留，你决定先试点再推广。',
+  '家里来电话，孩子问你什么时候回来，你沉默了几秒。',
+  '你引进的江州经验在当地落地，班子成员开始服气。']));
+}
+if(Math.random()<0.05){
+ var sum=applyDelta({net:-3,amb:-2});
+ log('🧳 异地孤军奋战：一项人事安排没人替你说话，吃了个暗亏。（'+sum+'）','bad');
+}
+if(S.turn>=a.until){
+ ex.active=null;ex.done++;v11Count('exchangeDone');
+ var grade=a.score>=70?'优秀':(a.score>=50?'称职':'基本称职');
+ var bonus=a.score>=70?6:(a.score>=50?3:0);
+ try{ensureV9();S.v9.speech9.bonus=clamp((S.v9.speech9.bonus||0)+bonus,-10,15);}catch(e){}
+ S.unit=a.origUnit;S.city=a.origCity;
+ var sum2=applyDelta({exp:5,loyal:3,net:3});
+ log('🧳 交流期满考核「'+grade+'」，你回到江州，组织考察加成 +'+bonus+'%。（'+sum2+'）','gold');
+ history('跨省交流期满回江州，考核'+grade);
+ save();
+ if(!busy){
+  showSheet('<div class="kicker">交流期满</div><h2>🧳 考核结果：'+grade+'</h2>'+
+  '<p>你在'+esc(a.prov)+'的交流任职结束，政绩分 '+Math.round(a.score)+'。组织决定：</p>'+
+  '<div class="opts"><button class="opt primary" id="exBack">回原省任职（考察加成 +'+bonus+'%）</button>'+
+  '<button class="opt" id="exStay">申请留任'+esc(a.prov)+'<small>再交流 2 年，政绩继续累积</small></button>'+
+  '<button class="opt" id="exAgain">再去另一个省交流<small>打开交流面板重新选择</small></button></div>');
+  $('exBack').addEventListener('click',function(){hideSheet();render();});
+  $('exStay').addEventListener('click',function(){
+   a.until=S.turn+24;a.score=clamp(a.score-10,0,100);ex.active=a;
+   S.unit=a.prov+'交流任职（'+RANKS[S.rank]+'）';
+   log('🧳 你申请留任'+a.prov+'，组织批准再交流 2 年。');
+   save();hideSheet();render();
+  });
+  $('exAgain').addEventListener('click',function(){panelExchange11();});
+ }
+ checkTitles11();
+}
+}
+
+// ---------- 五、荣誉称号墙 ----------
+var TITLES11=[
+{id:'reform',i:'🚀',n:'改革先锋',d:'能力≥80 且建成2个项目',bonus:'cap',cond:function(){return S.st.cap>=80&&S.projDone&&S.projDone.length>=2;}},
+{id:'cleanmodel',i:'🪷',n:'清廉模范',d:'廉洁≥92',bonus:'clean',cond:function(){return S.st.clean>=92;}},
+{id:'invest',i:'🏭',n:'招商能手',d:'经验≥75 且人脉≥70',bonus:'net',cond:function(){return S.st.exp>=75&&S.net>=70;}},
+{id:'petition',i:'📣',n:'信访标兵',d:'忠诚≥85 且网民口碑≥70',bonus:'loyal',cond:function(){return S.st.loyal>=85&&S.opinion&&S.opinion.public>=70;}},
+{id:'poverty',i:'🌾',n:'扶贫功臣',d:'建成民生工程',bonus:'loyal',cond:function(){return !!(S.projDone&&S.projDone.some(function(p){return p.kind==='life';}));}},
+{id:'culture',i:'🎨',n:'文艺干部',d:'能力≥70 且家庭幸福≥80',bonus:'happy',cond:function(){return S.st.cap>=70&&S.happy>=80;}},
+{id:'sport',i:'🏃',n:'体育健将',d:'健康≥92',bonus:'health',cond:function(){return S.st.health>=92;}},
+{id:'learner',i:'📚',n:'终身学习者',d:'取得3个学位',bonus:'cap',cond:function(){return (S.degree||0)>=3;}},
+{id:'mentor',i:'🎓',n:'桃李满天下',d:'带出1名出师弟子',bonus:'net',cond:function(){return ensureV11().mentor.graduated>=1;}},
+{id:'disciple',i:'🙏',n:'名师高徒',d:'拜师入门',bonus:'exp',cond:function(){return !!ensureV11().mentor.master;}},
+{id:'charity',i:'❤️',n:'慈善之星',d:'慈善捐赠累计≥10万',bonus:'loyal',cond:function(){return ensureV11().auction.charityTotal>=10;}},
+{id:'collector',i:'🏺',n:'收藏大家',d:'拍卖收藏≥3件',bonus:'amb',cond:function(){return ensureV11().auction.collection.length>=3;}},
+{id:'beijing',i:'🏛️',n:'跑部能手',d:'跑成1个进京项目',bonus:'exp',cond:function(){return ensureV11().beijing.wins>=1;}},
+{id:'beijing3',i:'🏛️',n:'部委常客',d:'跑成3个进京项目',bonus:'net',cond:function(){return ensureV11().beijing.wins>=3;}},
+{id:'exchange',i:'🧳',n:'交流干部',d:'完成1次跨省交流',bonus:'cap',cond:function(){return ensureV11().exchange.done>=1;}},
+{id:'annual',i:'🏆',n:'年度人物',d:'当选年度人物',bonus:'amb',cond:function(){return ensureV11().annual.wins>=1;}},
+{id:'unity',i:'👥',n:'班子领头雁',d:'班子团结度≥85',bonus:'exe',cond:function(){return S.unity>=85;}},
+{id:'faction',i:'♟️',n:'派系中坚',d:'本派系好感≥80',bonus:'net',cond:function(){return !!(S.faction&&S.faction.mine&&S.faction.favor[S.faction.mine]>=80);}},
+{id:'rich',i:'💰',n:'理财高手',d:'个人资金≥150万',bonus:'money',cond:function(){return S.money>=150;}},
+{id:'family',i:'🏠',n:'模范家庭',d:'家庭幸福≥90',bonus:'happy',cond:function(){return S.happy>=90;}},
+{id:'child',i:'🎓',n:'教子有方',d:'子女成才≥85',bonus:'child',cond:function(){return S.child>=85;}},
+{id:'grit',i:'🔥',n:'攻坚克难',d:'魄力≥85',bonus:'grit',cond:function(){return S.st.grit>=85;}},
+{id:'loyal',i:'🚩',n:'忠诚卫士',d:'忠诚≥92',bonus:'loyal',cond:function(){return S.st.loyal>=92;}},
+{id:'veteran',i:'🌲',n:'仕途常青树',d:'仕途满20年',bonus:'health',cond:function(){return S.turn>=240;}},
+{id:'top',i:'👑',n:'封疆大吏',d:'晋升省长',bonus:'amb',cond:function(){return S.rank>=10;}},
+{id:'public',i:'🌟',n:'群众贴心人',d:'网民口碑≥85',bonus:'loyal',cond:function(){return !!(S.opinion&&S.opinion.public>=85);}}
+];
+function titleById11(id){for(var i=0;i<TITLES11.length;i++)if(TITLES11[i].id===id)return TITLES11[i];return null;}
+function checkTitles11(){
+if(!S)return;
+var v=ensureV11();
+TITLES11.forEach(function(t){
+ try{
+  if(!DEX.titles[t.id]&&t.cond()){
+   DEX.titles[t.id]=curYear()+'年'+curMonth()+'月';saveDex();
+   log('🏅 荣誉称号解锁：「'+t.n+'」——'+t.d+'（称号墙可佩戴）','gold');
+   toast('🏅 称号解锁：'+t.n);
+  }
+ }catch(e){}
+});
+}
+function panelTitles11(){
+var v=ensureV11();checkTitles11();
+var got=Object.keys(DEX.titles).length;
+var worn=v.titles.worn?titleById11(v.titles.worn):null;
+var grid=TITLES11.map(function(t){
+ var on=!!DEX.titles[t.id];var wearing=v.titles.worn===t.id;
+ return '<div class="achcard'+(on?' on':'')+'"><div style="font-size:26px">'+(on?t.i:'🔒')+'</div>'+
+ '<b>'+t.n+'</b>'+(wearing?' <span class="tag hot">佩戴中</span>':'')+
+ '<div class="achdesc">'+t.d+'</div>'+
+ (on?'<div class="achdate">'+DEX.titles[t.id]+' 获评</div>'+
+ '<button class="chip" data-wear="'+t.id+'" style="margin-top:6px;padding:4px 14px;font-size:12px">'+(wearing?'摘下':'佩戴')+'</button>':'')+'</div>';
+}).join('');
+showSheet('<div class="kicker">荣誉称号墙</div><h2>🏅 荣誉墙 '+got+' / '+TITLES11.length+'</h2>'+
+'<p>称号按真实历程解锁，跨存档保留。佩戴一个称号显示在档案与好友名片，组织考察 +1%，每月对应属性微涨。'+
+(worn?'<br>当前佩戴：<b>'+worn.i+' '+worn.n+'</b>':'<br>当前未佩戴称号')+'</p>'+
+'<div class="achgrid">'+grid+'</div>'+panelClose());
+bindClose();
+Array.prototype.forEach.call(document.querySelectorAll('[data-wear]'),function(btn){
+ btn.addEventListener('click',function(){
+  var id=btn.getAttribute('data-wear');
+  v.titles.worn=(v.titles.worn===id)?null:id;
+  log('🏅 '+(v.titles.worn?('佩戴称号「'+titleById11(id).n+'」'):'摘下称号')+'。');
+  save();render();panelTitles11();
+ });
+});
+}
+
+// ---------- 六、年度人物评选 ----------
+function annualCandidates11(){
+var cands=[{name:S.name,tag:'你 · '+RANKS[S.rank],me:true,
+ score:Math.round(avgAttr()*0.9+S.st.loyal*0.3+(S.opinion?S.opinion.public*0.25:12)+ri(0,14))}];
+ensureV7();
+(S.rivals||[]).slice(0,3).forEach(function(r){
+ cands.push({name:r.name,tag:r.tag,score:Math.round(38+r.score/90+ri(0,18))});
+});
+if(S.team&&S.team.length){
+ var tm=S.team[0];
+ cands.push({name:tm.name,tag:tm.role,score:Math.round(40+tm.cap*0.45+ri(0,14))});
+}else{
+ cands.push({name:'赵国梁',tag:'直属领导',score:ri(62,86)});
+}
+return cands;
+}
+function panelAnnual11(){
+var v=ensureV11();var an=v.annual;
+var year=curYear();
+var due=curMonth()===12&&an.lastYear<year;
+var html='<div class="kicker">年度人物评选</div><h2>🏆 江州年度人物</h2>'+
+'<p>每年12月评选：群众票40% + 专家票35% + 领导票25%。提名事迹取真实年度政绩。已当选 <b>'+an.wins+'</b> 次。</p>';
+if(due||an.pendingYear===year){
+ var cands=annualCandidates11();
+ var deed=(S.history.filter(function(h){return h.y===year;}).slice(-1)[0]||{}).m||'扎实推进本职工作';
+ html+='<div class="cityinfo"><b>'+year+'年度候选人</b><br>'+
+ cands.map(function(c){return (c.me?'⭐ ':'· ')+esc(c.name)+'（'+esc(c.tag)+'）'+(c.me?'<br>提名事迹：'+esc(deed):'');}).join('<br>')+'</div>'+
+ '<div class="opts"><button class="opt" id="anLow">低调参选<small>靠口碑自然发酵</small></button>'+
+ '<button class="opt" id="anHype">造势拉票<small>票数大涨，有舆情风险</small></button></div>';
+}else{
+ html+='<p>今年的评选在12月举行'+(an.lastYear===year?'（今年已评选完毕）':'')+'。先把政绩干出来，年底见分晓。</p>';
+}
+if(an.history.length){
+ html+='<div class="field"><label>历届年度人物</label><p style="font-size:13.5px;line-height:1.9">'+
+ an.history.slice().reverse().map(function(h){
+  return h.year+'年：<b>'+esc(h.winner)+'</b>'+(h.me?'（你）':'')+' · 得票 '+h.votes;
+ }).join('<br>')+'</p></div>';
+}
+html+=panelClose();
+showSheet(html);bindClose();
+var low=$('anLow'),hype=$('anHype');
+if(low)low.addEventListener('click',function(){runAnnual11(false);});
+if(hype)hype.addEventListener('click',function(){runAnnual11(true);});
+}
+function runAnnual11(hype){
+var v=ensureV11();var an=v.annual;var year=curYear();
+an.lastYear=year;an.pendingYear=0;
+var cands=annualCandidates11();
+cands.forEach(function(c){
+ c.mass=Math.round(c.score*(0.8+Math.random()*0.45));
+ c.expert=Math.round(c.score*(0.85+Math.random()*0.35));
+ c.leader=Math.round(c.score*(0.8+Math.random()*0.45)+(c.me&&S.rel?S.rel.rL*0.12:0));
+ if(c.me&&hype){c.mass=Math.round(c.mass*1.35);}
+ c.votes=Math.round(c.mass*0.4+c.expert*0.35+c.leader*0.25);
+});
+cands.sort(function(a,b){return b.votes-a.votes;});
+var win=cands[0];
+an.history.push({year:year,winner:win.name,me:!!win.me,votes:win.votes});
+var board=cands.map(function(c,i){
+ return (i+1)+'. '+esc(c.name)+(c.me?'（你）':'')+' · 群众票 '+c.mass+' / 专家票 '+c.expert+' / 领导票 '+c.leader+' → <b>'+c.votes+'</b>';
+}).join('<br>');
+var sum='';
+if(win.me){
+ an.wins++;v11Count('annualWin');
+ sum=applyDelta({amb:5,net:6,loyal:3,rL:4});
+ log('🏆 你当选'+year+'年度江州年度人物！（'+sum+'）','gold');
+ history('当选'+year+'年度人物');
+}else{
+ sum=applyDelta({amb:1,net:2});
+ log('🏆 '+year+'年度人物揭晓：'+win.name+'当选，你获得提名奖。（'+sum+'）');
+}
+if(hype&&Math.random()<0.4){
+ try{if(S.opinion)S.opinion.heat=clamp(S.opinion.heat+16,0,100);}catch(e){}
+ log('📣 造势拉票被网友质疑刷票，舆情升温。','bad');
+}
+save();render();
+showSheet('<div class="kicker">年度人物评选</div><h2>'+(win.me?'🏆 当选年度人物！':'🏆 年度人物揭晓')+'</h2>'+
+'<p>'+board+'</p>'+(sum?'<div class="delta">'+esc(sum)+'</div>':'')+
+'<div class="opts"><button class="opt primary" id="anOk">知道了</button></div>');
+$('anOk').addEventListener('click',function(){
+ hideSheet();
+ if(win.me)showNews(esc(S.name)+'当选'+year+'年度江州年度人物','江州新闻 · 年度人物',
+  '在今日揭晓的年度人物评选中，'+esc(S.name)+'以群众票、专家票、领导票综合第一当选。');
+});
+checkTitles11();
+}
+function annualMonthly(){
+var v=ensureV11();var an=v.annual;
+if(curMonth()===12&&an.lastYear<curYear()&&an.pendingYear!==curYear()){
+ an.pendingYear=curYear();
+ log('🏆 年度人物评选开始提名（年度人物面板参选）。','gold');
+}
+}
+
+// ---------- v11 月度总线与挂钩 ----------
+function v11Monthly(){
+if(!S||S.over)return;
+ensureV11();
+mentorMonthly();
+exchangeMonthly();
+annualMonthly();
+var v=ensureV11();
+if(v.titles.worn){
+ var t=titleById11(v.titles.worn);
+ if(t&&t.bonus&&S.st[t.bonus]!=null&&Math.random()<0.5)S.st[t.bonus]=clamp(S.st[t.bonus]+1,0,100);
+}
+checkTitles11();
+}
+function v11RenderExtra(){
+if(!S)return;
+var v=ensureV11();
+try{
+ var pm=$('pMeta');
+ if(pm&&v.titles.worn){
+  var t=titleById11(v.titles.worn);
+  if(t&&pm.innerHTML.indexOf('佩戴称号')<0)pm.innerHTML+='<br>🏅 佩戴称号 <b>'+t.i+' '+t.n+'</b>';
+ }
+}catch(e){}
+try{
+ var mc=$('modeCard');if(!mc)return;
+ var lines=[];
+ if(v.mentor.incident)lines.push('🎓 师门风波待处理（师徒传承面板）');
+ if(v.mentor.masterPending)lines.push('🎓 拜师帖待确认：'+esc(v.mentor.masterPending.name));
+ if(v.beijing.active)lines.push('🏛️ 进京跑项目：'+esc(v.beijing.active.proj)+'（'+BEIJING_STAGES[v.beijing.active.stage]+'）');
+ if(v.exchange.active)lines.push('🧳 跨省交流中：'+esc(v.exchange.active.prov)+'，还剩 '+Math.max(0,v.exchange.active.until-S.turn)+' 个月');
+ if(v.annual.pendingYear===curYear())lines.push('🏆 年度人物评选进行中（年度人物面板参选）');
+ if(!lines.length)return;
+ if(mc.style.display==='none'){mc.style.display='block';mc.innerHTML='<h2>📌 当前要务</h2>';}
+ var old=document.getElementById('v11Lines');
+ if(old)old.remove();
+ var div=document.createElement('div');
+ div.id='v11Lines';
+ div.style.cssText='font-size:13.5px;line-height:2.1';
+ div.innerHTML=lines.join('<br>');
+ mc.appendChild(div);
+}catch(e){}
+}
+var _ensureAllSafe11=ensureAllSafe;
+ensureAllSafe=function(){_ensureAllSafe11();try{ensureV11();}catch(e){}};
+var _v5Monthly11=v5Monthly;
+v5Monthly=function(){_v5Monthly11();try{v11Monthly();}catch(e){}};
+var _render11=render;
+render=function(){_render11();try{v11RenderExtra();}catch(e){}};
+var _calcInspection11=calcInspection;
+calcInspection=function(){
+ var c=_calcInspection11();
+ try{
+  var v=ensureV11();
+  if(v.titles.worn){c.factors.push(['荣誉称号佩戴',1]);c.prob=Math.round(clamp(c.prob+1,3,92)*10)/10;}
+  if(v.exchange.active){c.factors.push(['异地交流派系支持弱',-3]);c.prob=Math.round(clamp(c.prob-3,3,92)*10)/10;}
+  if(v.mentor.master){c.factors.push(['名师门生',2]);c.prob=Math.round(clamp(c.prob+2,3,92)*10)/10;}
+ }catch(e){}
+ return c;
+};
+var _doAction11=doAction;
+doAction=function(act){
+ var before=S?S.acts:0;
+ _doAction11(act);
+ try{
+  if(S&&S.acts<before&&ensureV11().mentor.master){
+   S.st.exp=clamp(S.st.exp+1,0,100);
+  }
+  checkTitles11();
+ }catch(e){}
+};
+try{
+ var _profileOf11=profileOf;
+ profileOf=function(){
+  var p=_profileOf11();
+  try{
+   var v=ensureV11();
+   var t=v.titles.worn?titleById11(v.titles.worn):null;
+   p.title=t?(t.i+' '+t.n):'';
+   p.titles=Object.keys(DEX.titles||{}).length;
+  }catch(e){}
+  return p;
+ };
+}catch(e){}
+
+
 (function boot(){
  try{S=load();}catch(e){S=null;}
  try{healDex();}catch(e){try{DEX={ach:{},endings:{},events:{},posts:[],scriptWins:[],challengeWins:[],talentPoints:0};}catch(e2){}}
@@ -7793,5 +8571,5 @@ render=function(){
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v10 listening on port ' + port);
+ console.log('qingyun modern career sim v11 listening on port ' + port);
 });
