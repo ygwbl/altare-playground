@@ -87,9 +87,18 @@ app.get('/api/time', (req, res) => {
  const now = new Date();
  res.json({ time: now.toISOString(), beijing: beijingTime(now), timestamp: now.getTime() });
 });
-app.get('/', (req, res) => { res.type('html').send(PAGE); });
+app.get('/', (req, res) => {
+ res.set({
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  'Pragma': 'no-cache',
+  'Expires': '0',
+  'Surrogate-Control': 'no-store'
+ });
+ res.type('html').send(PAGE);
+});
 
 const PAGE = `<!DOCTYPE html>
+<!-- qingyun-version: v9.2 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -373,6 +382,9 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
 .wxback{display:inline-flex;align-items:center;gap:4px;border:none;background:none;font-family:inherit;
  font-size:15px;font-weight:800;color:#1d3a5f;cursor:pointer;padding:2px 0}
 @media (max-width:400px){.dock .ic{width:35px;height:35px}.wxrow .wname{font-size:15px}}
+#errBar{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#b00020;color:#fff;padding:10px 12px;font-size:13px;line-height:1.5;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#errBar button{margin-left:8px;border:none;background:#fff;color:#b00020;font-weight:800;border-radius:7px;padding:6px 10px;font-family:inherit;cursor:pointer}
+#errBar .x{background:transparent;color:#fff;font-size:16px;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -445,7 +457,7 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
    <button id="repairBtn">🛠️ 修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门</div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v9.2</span></div>
 </div>
 
 <div class="dock" id="dock">
@@ -459,8 +471,86 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
  <button data-panel="board"><span class="ic" style="background:#d9a41b">🏆</span><span class="lb">排行榜</span></button>
  <button data-panel="achieve"><span class="ic" style="background:#8a5a10">🎖️</span><span class="lb">成就</span></button>
 </div>
+<div id="errBar" role="alert"><span id="errMsg"></span><button id="errFix" type="button">一键修复并刷新</button><button class="x" id="errClose" type="button" aria-label="关闭">×</button></div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<script>
+(function(){
+function showErr(msg){
+ try{
+  var bar=document.getElementById('errBar'),m=document.getElementById('errMsg');
+  if(!bar||!m)return;
+  m.textContent='页面出现异常：'+String(msg||'未知错误').slice(0,120)+'。可一键清除损坏存档（保留成就图鉴）后刷新。';
+  bar.style.display='block';
+ }catch(e){}
+}
+window.__qingyunShowErr=showErr;
+window.onerror=function(msg,src,line,col,err){
+ showErr((err&&err.message)||msg||'脚本错误');
+ return false;
+};
+window.addEventListener('unhandledrejection',function(ev){
+ showErr((ev&&ev.reason&&ev.reason.message)||(ev&&ev.reason)||'异步错误');
+});
+document.addEventListener('DOMContentLoaded',function(){
+ var fix=document.getElementById('errFix'),close=document.getElementById('errClose'),bar=document.getElementById('errBar');
+ if(close)close.onclick=function(){if(bar)bar.style.display='none';};
+ if(fix)fix.onclick=function(){
+  try{
+   var kill=[];
+   for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    if(k&&k.indexOf('qingyun-save')===0)kill.push(k);
+   }
+   kill.forEach(function(k){localStorage.removeItem(k);});
+  }catch(e){}
+  location.reload();
+ };
+});
+
+// 看门狗：主脚本若在启动前崩溃/卡死，静态默认值会保留——2秒后自检并保底填充，绝不空白
+setTimeout(function(){
+ try{
+  var nameEl=document.getElementById('pName');
+  var statsEl=document.getElementById('stats');
+  var overlay=document.getElementById('overlay');
+  if(overlay&&overlay.className&&overlay.className.indexOf('show')>=0)return; // 开局弹窗正常打开
+  var nameOk=nameEl&&nameEl.textContent&&nameEl.textContent.trim()&&nameEl.textContent.trim()!=='—';
+  var statsOk=statsEl&&statsEl.innerHTML&&statsEl.innerHTML.indexOf('stat')>=0;
+  if(nameOk&&statsOk)return;
+  showErr('游戏启动未完成，档案未能加载');
+  var nm='李青云';
+  try{
+   var raw=localStorage.getItem('qingyun-save-v9');
+   var o=raw?JSON.parse(raw):null;
+   if(typeof o==='string')o=JSON.parse(o);
+   if(o&&o.name)nm=String(o.name);
+  }catch(e){}
+  if(nameEl)nameEl.textContent=nm;
+  var defs=[['🧠 能力',45],['⚙️ 执行力',42],['📚 经验',30],['🔥 魄力',40],['🪷 廉洁',80],['🚩 忠诚',55],['👑 野心',45],['💪 健康',85]];
+  if(statsEl)statsEl.innerHTML=defs.map(function(d){
+   return '<div class="stat"><div class="row"><span>'+d[0]+'</span><b>'+d[1]+'</b></div><div class="bar"><div class="fill" style="width:'+d[1]+'%"></div></div></div>';
+  }).join('');
+  var rels=document.getElementById('rels');
+  if(rels&&!rels.innerHTML)rels.innerHTML=['赵国梁 · 直属领导','周文斌 · 组织部长','孙浩然 · 同事对手','林小梅 · 配偶','马长青 · 老领导','高铁军 · 纪委干部'].map(function(t){
+   return '<div class="relcard"><div><div class="rn">'+t+'</div><div class="rt">档案修复中</div></div></div>';
+  }).join('');
+  var acts=document.getElementById('actions');
+  if(acts&&acts.innerHTML.indexOf('data-act')<0){
+   acts.innerHTML='<button class="act" id="wdFix"><div class="t">🛠️ 一键修复存档</div><div class="d">清除损坏存档（保留成就图鉴）并刷新重开</div></button>';
+   var b=document.getElementById('wdFix');
+   if(b)b.onclick=function(){
+    try{var kill=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('qingyun-save')===0)kill.push(k);}
+    kill.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+    location.reload();
+   };
+  }
+  var log=document.getElementById('logbox');
+  if(log&&!log.innerHTML)log.innerHTML='<div>档案加载异常已拦截，点上方「一键修复并刷新」即可恢复游玩。</div>';
+ }catch(e){}
+},2000);
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -675,12 +765,38 @@ if(S.log.length>70)S.log.length=70;
 }
 function history(msg){S.history.push({y:curYear(),m:msg});}
 function save(){try{localStorage.setItem('qingyun-save-v9',JSON.stringify(S));}catch(e){}}
+function _unwrapSave(obj,depth){
+ depth=depth||0;if(depth>5||obj==null)return null;
+ if(typeof obj==='string'){
+  var t=obj.trim();if(!t)return null;
+  try{return _unwrapSave(JSON.parse(t),depth+1);}catch(e){return null;}
+ }
+ if(Array.isArray(obj)){
+  for(var i=0;i<obj.length;i++){var r=_unwrapSave(obj[i],depth+1);if(r)return r;}
+  return null;
+ }
+ if(typeof obj==='object'){
+  if(obj.name||obj.st||obj.turn||obj.rank!=null||obj.unit)return obj;
+  var wraps=['S','state','data','save','game','player'];
+  for(var j=0;j<wraps.length;j++){
+   if(obj[wraps[j]]!=null){var r2=_unwrapSave(obj[wraps[j]],depth+1);if(r2)return r2;}
+  }
+  return obj;
+ }
+ return null;
+}
 function load(){
 var keys=['qingyun-save-v9','qingyun-save-v8','qingyun-save-v7','qingyun-save-v6','qingyun-save-v5'];
+try{
+ for(var n=0;n<localStorage.length;n++){
+  var k=localStorage.key(n);
+  if(k&&k.indexOf('qingyun-save')===0&&keys.indexOf(k)<0)keys.push(k);
+ }
+}catch(e){}
 for(var i=0;i<keys.length;i++){
  try{
   var raw=localStorage.getItem(keys[i]);if(!raw)continue;
-  var obj=JSON.parse(raw);
+  var obj=_unwrapSave(raw,0);
   if(obj&&typeof obj==='object'&&!Array.isArray(obj)){obj._saveKey=keys[i];return obj;}
  }catch(e){/* 单个存档损坏则尝试更旧版本，不让整页崩溃 */}
 }
@@ -7031,12 +7147,36 @@ function _num(v,def,lo,hi){
 function _str(v,def){return (typeof v==='string'&&v.trim())?v:def;}
 function _obj(v){return (v&&typeof v==='object'&&!Array.isArray(v))?v:{};}
 function _arr(v){return Array.isArray(v)?v:[];}
+function _sanitizeDeep(root){
+ var nodes=0;
+ function walk(o,anc,depth){
+  if(!o||typeof o!=='object'||depth>12||nodes>8000)return;
+  if(anc.indexOf(o)>=0)return;
+  anc.push(o);
+  var keys;try{keys=Object.keys(o);}catch(e){anc.pop();return;}
+  for(var i=0;i<keys.length;i++){
+   nodes++;if(nodes>8000)break;
+   var k=keys[i],v;
+   try{v=o[k];}catch(e){try{o[k]=null;}catch(e2){}continue;}
+   var tv=typeof v;
+   if(tv==='function'||tv==='undefined'||tv==='symbol'||tv==='bigint'){
+    try{delete o[k];}catch(e){try{o[k]=null;}catch(e2){}}
+   }else if(v&&tv==='object'){
+    if(anc.indexOf(v)>=0){try{o[k]=null;}catch(e){}}
+    else walk(v,anc,depth+1);
+   }
+  }
+  anc.pop();
+ }
+ try{walk(root,[],0);}catch(e){}
+}
 function healState(st){
  if(!st||typeof st!=='object'||Array.isArray(st))return null;
+ _sanitizeDeep(st);
  var fixed=[];
  function fix(cond,label){if(cond)fixed.push(label);}
  // 身份与进度
- var name=_str(st.name,'');fix(!name,'姓名');st.name=name||'李青云';
+ var name=_str(st.name,'');if(name==='—'||name==='-'||name==='undefined'||name==='null')name='';fix(!name,'姓名');st.name=name||'李青云';
  st.originName=_str(st.originName,'工薪家庭');
  st.entryName=_str(st.entryName,'省考');
  st.talent=_str(st.talent,'bigan');
@@ -7049,7 +7189,7 @@ function healState(st){
  st.unit=_str(st.unit,'江州省江州市青溪区委办公室');
  st.city=_str(st.city,'江州市');
  st.routeName=_str(st.routeName,'党委机关');
- if(!st.route||typeof st.route!=='object'){st.route=(typeof ROUTES!=='undefined'&&ROUTES.organ)?ROUTES.organ:{};fixed.push('路线');}
+ if(!st.route||typeof st.route!=='object'||Array.isArray(st.route)){st.route=(typeof ROUTES!=='undefined'&&ROUTES.organ)?ROUTES.organ:{};fixed.push('路线');}
  // 七维属性+健康
  var stDef={cap:45,exe:42,exp:30,grit:40,clean:80,loyal:55,amb:45,health:85};
  var hadSt=!!(st.st&&typeof st.st==='object');fix(!hadSt,'属性');
@@ -7120,13 +7260,25 @@ function healState(st){
    st.wxConvs[cv]=box;
   }
  }
+ // v9.2 全字段类型守卫：错类型一律重置，防 strict 模式对字符串/数组赋属性抛错
+ ['faction','budget','wxConvs','v9','opinion','stats6','family6','secretary','script','challenge','lastPay','inspect6','patrol6','rescue','partner'].forEach(function(f){
+  if(st[f]!=null&&(typeof st[f]!=='object'||Array.isArray(st[f]))){st[f]=null;fixed.push(f);}
+ });
+ ['projects','team','secCands','docs','traits','chronicle','fp','memory','history','log'].forEach(function(f){
+  if(st[f]!=null&&!Array.isArray(st[f])){st[f]=[];fixed.push(f);}
+ });
+ if(st.v9){['econ','cities','talent','fam9','health9','speech9','aid','idle','partner'].forEach(function(f){
+  if(st.v9[f]!=null&&(typeof st.v9[f]!=='object'||Array.isArray(st.v9[f])))st.v9[f]=null;
+ });}
+ if(st.faction){st.faction.favor=_obj(st.faction.favor);st.faction.power=_obj(st.faction.power);}
+ if(st.budget){st.budget.alloc=_obj(st.budget.alloc);}
  st._healed=fixed;
  return st;
 }
 function curYearSafe(st){return 2026+Math.floor((Math.max(1,st.turn||1)-1)/12);}
 function curMonthSafe(st){return ((Math.max(1,st.turn||1)-1)%12)+1;}
 function healDex(){
- if(!DEX||typeof DEX!=='object')DEX={};
+ if(!DEX||typeof DEX!=='object'||Array.isArray(DEX))DEX={};
  DEX.ach=_obj(DEX.ach);DEX.endings=_obj(DEX.endings);DEX.events=_obj(DEX.events);
  DEX.posts=_arr(DEX.posts);DEX.scriptWins=_arr(DEX.scriptWins);DEX.challengeWins=_arr(DEX.challengeWins);
  DEX.talentPoints=Math.max(0,Math.round(_num(DEX.talentPoints,0,0,999)));
@@ -7136,6 +7288,7 @@ function ensureAllSafe(){
  if(!S)return;
  healState(S);
  try{ensureV4();}catch(e){}
+ try{if(typeof ensureV5==='function')ensureV5();}catch(e){}
  try{ensureV6();}catch(e){}
  try{ensureV7();}catch(e){}
  try{ensureV9();}catch(e){}
@@ -7166,7 +7319,49 @@ if(_repairBtn)_repairBtn.addEventListener('click',function(){if(!busy)repairSave
   }
  }catch(e){}
 });
+function fallbackState(partial){
+ var keep={};
+ try{
+  if(partial&&typeof partial==='object'&&!Array.isArray(partial)){
+   ['name','turn','rank','unit','city','money','age','monthsInRank','acts','originName','entryName','talentName','net','babi','happy','child'].forEach(function(k){
+    try{if(partial[k]!=null)keep[k]=partial[k];}catch(e){}
+   });
+   try{if(partial.st&&typeof partial.st==='object'&&!Array.isArray(partial.st))keep.st=partial.st;}catch(e){}
+   try{if(partial.rel&&typeof partial.rel==='object'&&!Array.isArray(partial.rel))keep.rel=partial.rel;}catch(e){}
+  }
+ }catch(e){}
+ var st={name:'李青云',originName:'工薪家庭',entryName:'省考',talent:'bigan',talentName:'笔杆子',
+  age:24,turn:1,acts:2,rank:0,monthsInRank:0,
+  unit:'江州省江州市青溪区委办公室',city:'江州市',flags:{},
+  route:(typeof ROUTES!=='undefined'&&ROUTES.organ)?ROUTES.organ:{},routeName:'党委机关',
+  st:{cap:45,exe:42,exp:30,grit:40,clean:80,loyal:55,amb:45,health:85},
+  net:35,money:8,babi:0,child:10,happy:65,degree:0,
+  finance:'none',lifeStyle:1,house:0,coolUntil:0,deferUntil:0,
+  rel:{rL:50,rO:45,rR:40,rS:70,rM:55,rJ:50},
+  fatigue:{},usedEv:{},fp:[],skelLast:{},memory:[],log:[],history:[],over:false,cause:null,
+  faction:null,secretary:null,secCands:null,team:null,unity:60,visits:{},wxBadge:0,lastPay:null,docs:[],
+  mode:'standard',traits:[],script:null,challenge:null,gen:1};
+ for(var k in keep){if(k!=='st'&&k!=='rel')st[k]=keep[k];}
+ if(keep.st)for(var a in st.st){if(keep.st[a]!=null)st.st[a]=keep.st[a];}
+ if(keep.rel)for(var r in st.rel){if(keep.rel[r]!=null)st.rel[r]=keep.rel[r];}
+ healState(st);
+ st.log=[{t:curYearSafe(st)+'年'+curMonthSafe(st)+'月',m:'🛠️ 存档异常已拦截，已恢复为可玩状态（保留姓名/回合/职务/资金等可读字段）。',c:'gold'}];
+ return st;
+}
+function domLooksPlayable(){
+ try{
+  var nm=$('pName');var nameOk=nm&&nm.textContent&&String(nm.textContent).trim()&&String(nm.textContent).trim()!=='—';
+  var statsHtml=($('stats')&&$('stats').innerHTML)||'';
+  var statCount=(statsHtml.match(/class="stat/g)||[]).length;
+  var actHtml=($('actions')&&$('actions').innerHTML)||'';
+  var actCount=(actHtml.match(/data-act=/g)||[]).length;
+  var relHtml=($('rels')&&$('rels').innerHTML)||'';
+  var relCount=(relHtml.match(/relcard/g)||[]).length;
+  return !!(nameOk&&statCount>=7&&actCount>=8&&relCount>=6);
+ }catch(e){return false;}
+}
 var _renderSafe=render;
+var _renderRetrying=false;
 render=function(){
  try{_renderSafe();}
  catch(e){
@@ -7179,33 +7374,54 @@ render=function(){
    }catch(e3){}
   }
  }
+ // 渲染后自检：关键 DOM 不达标则保底状态重渲染一次
+ if(S&&!_renderRetrying&&!domLooksPlayable()){
+  _renderRetrying=true;
+  try{
+   S=fallbackState(S);ensureAllSafe();save();_renderSafe();
+   toast('🛠️ 档案异常已自动修复，可继续游玩');
+  }catch(e){
+   try{if(window.__qingyunShowErr)window.__qingyunShowErr(e&&e.message||e);}catch(e2){}
+  }
+  _renderRetrying=false;
+ }
 };
 
-S=load();
-try{
- healDex();
- if(S){
-  var _wasBroken=!S.name||!S.st||!S.rel||!Array.isArray(S.log);
-  ensureAllSafe();
-  render();
-  if(_wasBroken){save();toast('🛠️ 检测到残缺存档，已自动修复，可继续游玩');}
-  else if(!S.over)toast('已恢复进度：第 '+S.turn+' 回合 · '+RANKS[S.rank]);
- }else{
-  showStart();
- }
-}catch(e){
+(function boot(){
+ try{S=load();}catch(e){S=null;}
+ try{healDex();}catch(e){try{DEX={ach:{},endings:{},events:{},posts:[],scriptWins:[],challengeWins:[],talentPoints:0};}catch(e2){}}
  try{
-  if(S){ensureAllSafe();save();render();toast('🛠️ 存档已自动修复，可继续游玩');}
-  else showStart();
- }catch(e2){
-  try{showStart();}catch(e3){}
+  if(S){
+   var _wasBroken=false;
+   try{_wasBroken=!S.name||S.name==='—'||!S.st||typeof S.st!=='object'||Array.isArray(S.st)||!S.rel||typeof S.rel!=='object'||Array.isArray(S.rel)||!Array.isArray(S.log);}catch(e){_wasBroken=true;}
+   ensureAllSafe();
+   render(); // render 内含自检，空白会自动保底重渲染
+   if(_wasBroken){try{save();}catch(e){}toast('🛠️ 检测到残缺存档，已自动修复，可继续游玩');}
+   else if(!S.over)toast('已恢复进度：第 '+S.turn+' 回合 · '+RANKS[S.rank]);
+  }else{
+   try{showStart();}
+   catch(e){
+    S=fallbackState(null);ensureAllSafe();render();
+    toast('🛠️ 开局异常已拦截，已进入可玩状态');
+   }
+  }
+ }catch(e){
+  try{
+   S=fallbackState(S);ensureAllSafe();save();render();
+   toast('🛠️ 存档异常已拦截，已恢复可玩状态');
+  }catch(e2){
+   try{if(window.__qingyunShowErr)window.__qingyunShowErr(e2&&e2.message||e2);}catch(e3){}
+   try{showStart();}catch(e4){
+    try{S=fallbackState(null);render();}catch(e5){}
+   }
+  }
  }
-}
+})();
 })();
 </script>
 </body>
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v9 listening on port ' + port);
+ console.log('qingyun modern career sim v9.2 listening on port ' + port);
 });
