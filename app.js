@@ -290,7 +290,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v15 -->
+<!-- qingyun-version: v16 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1481,6 +1481,22 @@ body{background-color:#F4F6FA}
 .tabbar{border-top-left-radius:24px;border-top-right-radius:24px;border-bottom-left-radius:24px;border-bottom-right-radius:24px}
 .nextbtn{border-top-left-radius:99px;border-top-right-radius:99px;border-bottom-left-radius:99px;border-bottom-right-radius:99px}
 
+
+/* ===== v16 瑕疵修复：胶囊对比度 / 快捷图标 / 资源条不折行 ===== */
+.hudquick button{background:#fff;color:var(--blue-d);font-weight:700;box-shadow:0 6px 18px rgba(30,50,90,.14)}
+.hudquick button.main{background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff}
+.sidebtns button:before{content:none;display:none}
+.sidebtns .sic{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 auto 6px;
+ border-radius:50%;background:var(--blue-soft)}
+.sidebtns .sic svg{width:22px;height:22px;stroke:var(--blue);display:block}
+.entry .eic svg,.act .aic svg,.tabbar .tic svg,.res svg,.stat .row svg{stroke:var(--blue)}
+.tabbar button.on .tic svg{stroke:#fff}
+.res{white-space:nowrap;min-width:0}
+.res .reslab{display:block;font-size:11.5px;color:var(--sub);font-weight:500;white-space:nowrap}
+.res .resv{display:flex;align-items:baseline;justify-content:center;gap:1px;white-space:nowrap;line-height:1.15}
+.res .resv b{white-space:nowrap}
+.res .resunit{font-size:11.5px;color:var(--sub);font-weight:600;white-space:nowrap}
+@media (max-width:400px){.res b{font-size:15px}.res .resunit{font-size:10.5px}}
 </style>
 
 </head>
@@ -1494,10 +1510,10 @@ body{background-color:#F4F6FA}
    </div>
    <div class="unit" id="unitInfo">江州省江州市青溪区委办公室</div>
    <div class="resbar">
-     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.2A6 6 0 1 1 9 15.5"/><path d="M9 6.5v5"/><path d="M7.2 8h3.6"/></svg>资金 <b id="resMoney">0</b>万</span>
-     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M21 20c0-2.8-1.6-4.4-4-4.9"/></svg>人脉 <b id="resNet">0</b></span>
-     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>行动 <b id="resActs">2 次</b></span>
-     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>廉政 <b id="resRisk">低</b></span>
+     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.2A6 6 0 1 1 9 15.5"/><path d="M9 6.5v5"/><path d="M7.2 8h3.6"/></svg><span class="reslab">资金</span><span class="resv"><b id="resMoney">0</b><span class="resunit">万</span></span></span>
+     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M21 20c0-2.8-1.6-4.4-4-4.9"/></svg><span class="reslab">人脉</span><span class="resv"><b id="resNet">0</b></span></span>
+     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span class="reslab">行动</span><span class="resv"><b id="resActs">2 次</b></span></span>
+     <span class="res"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="reslab">廉政</span><span class="resv"><b id="resRisk">低</b></span></span>
    </div>
    <div class="capsules" aria-hidden="true">
      <button data-panel="map">map</button>
@@ -1606,7 +1622,7 @@ body{background-color:#F4F6FA}
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v15</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v16</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -2729,8 +2745,49 @@ var EVENTS=[
 ,{id:'e70',i:'📞',t:'越级上访预警',d:'信访局通报：你辖区一名信访人已购票进京，要求劝返化解。',needFlag:'e10',o:[
 ['连夜上门，解决问题',{loyal:6,grit:3,health:-4},'问题解决，信访人退了车票。'],
 ['派人去车站拦截',{loyal:-6,babi:4},'拦人视频上网，舆情雪上加霜。'],
-['领导包案，限期办结',{cap:4,loyal:5},'积案化解，信访人息诉罢访。']]}
-
+['领导包案，限期办结',{cap:4,loyal:5},'积案化解，信访人息诉罢访。']]},
+{id:'v16a',i:'🏭',cat:'招商',t:'外资企业考察团',d:'一家外资企业考察团来访，对营商环境问得很细，还提出要见主要领导。',o:[['亲自陪同讲透政策',{ach:6,net:3,health:-2},'考察团印象极佳，签约意向敲定。'],['安排部门对接接待',{ach:2,net:1},'接待中规中矩，企业还在比较。'],['开出土地零地价承诺',{ach:7,babi:7,clean:-5},'承诺一出企业心动，审计风险也埋下了。']]},
+{id:'v16b',i:'🌫️',cat:'环保',t:'秸秆焚烧季',d:'秋收后秸秆焚烧多发，空气质量连续三天轻度污染，省里发来预警。',o:[['疏堵结合综合利用',{ach:5,rep:5,clean:2},'秸秆变饲料肥料，火点清零。'],['网格巡查严防死守',{ach:3,rep:2,health:-2},'巡查到位，焚烧明显减少。'],['罚款了事一罚了之',{rep:-4,money:1},'农民怨气大，夜里偷烧更隐蔽。']]},
+{id:'v16c',i:'🦺',cat:'安全',t:'燃气安全排查',d:'老旧小区燃气软管老化，入户排查发现隐患上千处，整改资金缺口不小。',o:[['争取资金免费更换',{rep:7,ach:4},'隐患清零，居民安全感拉满。'],['分批整改先重后轻',{ach:3,rep:2},'重点隐患先消除，进度稳步推进。'],['发通知让居民自查',{rep:-3},'自查流于形式，隐患依旧。']]},
+{id:'v16d',i:'🎓',cat:'教育',t:'课后服务争议',d:'家长对课后服务收费和质量意见不一，联名信寄到了教育局。',o:[['公开成本优化课程',{rep:5,ach:3},'收费透明，课程丰富，家长满意。'],['家校座谈协商方案',{rep:4,biz:2},'座谈达成共识，争议平息。'],['一刀切取消服务',{rep:-5},'双职工家长犯了难，投诉不断。']]},
+{id:'v16e',i:'🏥',cat:'医疗',t:'村医队伍流失',d:'几个村卫生室村医辞职去城里，村民看病要跑十几里路。',o:[['提高待遇定向培养',{rep:6,ach:4},'村医队伍稳住，新人也来了。'],['县医院派驻轮诊',{rep:4,ach:2},'专家下沉，村民看病方便了。'],['回复正在招人',{rep:-4},'卫生室关门，村民怨声载道。']]},
+{id:'v16f',i:'🚦',cat:'交通',t:'校门口拥堵',d:'学校门口上下学堵成一锅粥，交警和家长天天吵架，视频上了本地热搜。',o:[['错峰放学加护学岗',{rep:6,ach:3},'秩序井然，家长群里点赞。'],['新建停车场疏导',{ach:4,money:-2},'停车问题解决，拥堵缓解。'],['严管贴条一贴了之',{rep:-4,money:1},'罚单贴了，堵还是堵。']]},
+{id:'v16g',i:'🏘️',cat:'城建',t:'加装电梯纠纷',d:'老楼加装电梯，一楼住户坚决反对，工程停了两个月。',o:[['一户一策补偿协商',{rep:6,ach:3,health:-2},'协商成功，电梯顺利开工。'],['调整设计减少影响',{biz:3,rep:3},'方案优化，各方都接受。'],['多数表决强行开工',{ach:2,rep:-6},'一楼住户天天堵工地，舆情发酵。']]},
+{id:'v16h',i:'💼',cat:'营商',t:'企业注销难',d:'一家企业注销跑了六趟还没办完，老板把经历发到网上引发共鸣。',o:[['专班帮办全程跟踪',{rep:5,ach:4},'一天办结，企业送来锦旗。'],['梳理流程压减材料',{biz:4,ach:3},'注销流程简化，投诉少了大半。'],['解释规定爱莫能助',{rep:-5},'帖子越传越广，营商环境被质疑。']]},
+{id:'v16i',i:'💻',cat:'数字政务',t:'数据共享壁垒',d:'群众办事还要开各种证明，部门之间数据不共享，窗口互相推诿。',o:[['牵头打通数据壁垒',{biz:5,ach:5},'证明材料大幅压减，群众点赞。'],['先试点高频事项',{ach:3,biz:2},'试点成功，逐步推广。'],['各部门自扫门前雪',{rep:-3},'群众跑断腿，满意度垫底。']]},
+{id:'v16j',i:'🌊',cat:'防汛',t:'城市内涝点',d:'一场暴雨让三个涵洞积水半米，车辆被淹的视频刷屏。',o:[['系统治理排水管网',{ach:6,rep:6,money:-2},'内涝点清零，雨天不再看海。'],['应急抽排加警示',{rep:3,ach:2},'处置及时，损失降到最低。'],['等雨停自然消退',{rep:-6},'群众涉水上班，怨气冲天。']]},
+{id:'v16k',i:'🔥',cat:'防火',t:'高层消防隐患',d:'高层小区消防通道被占、电动车进楼充电，物业管不了也不敢管。',o:[['联合执法集中整治',{ach:5,rep:4,net:-2},'通道畅通，居民安全感提升。'],['建充电棚疏堵结合',{rep:5,ach:3},'充电方便了，隐患也消除了。'],['发通知提醒了事',{rep:-2},'通知贴了，车照样进楼。']]},
+{id:'v16l',i:'🍱',cat:'食安',t:'外卖后厨曝光',d:'网红探店拍到一家外卖店后厨脏乱，订单量却排全市前列。',o:[['突击检查停业整改',{rep:6,ach:4,clean:2},'整改后重新开业，卫生达标。'],['约谈平台加强监管',{ach:3,biz:2},'平台上线后厨直播，透明多了。'],['怕影响就业轻轻放过',{babi:4,rep:-3},'食品安全无小事，舆情反噬。']]},
+{id:'v16m',i:'👷',cat:'欠薪',t:'工程款拖欠',d:'政府项目拖欠中小企业工程款，企业主联名反映要撑不下去了。',o:[['清欠专班限时拨付',{rep:6,ach:4,clean:2},'欠款清零，企业恢复元气。'],['分期拨付先解燃眉',{rep:3,ach:2},'企业缓过劲来，继续施工。'],['以财政紧张推脱',{rep:-5},'企业停工，项目也停了。']]},
+{id:'v16n',i:'📣',cat:'信访',t:'重复访治理',d:'一位信访人同一诉求跑了十几次，扬言要去省里，基层干部束手无策。',o:[['亲自接访查清症结',{rep:5,biz:3,health:-2},'症结查清，诉求合理部分解决。'],['引入律师参与调解',{rep:4,biz:2},'依法调解，信访人息诉。'],['稳控人员盯守',{rep:-4,babi:3},'越盯越访，矛盾升级。']]},
+{id:'v16o',i:'📱',cat:'舆情',t:'谣言辟谣',d:'一条「水厂停水三天」的谣言在居民群疯传，超市矿泉水被抢购一空。',o:[['权威发布快速辟谣',{rep:6,biz:3},'谣言平息，抢购潮退去。'],['公布水质检测数据',{rep:5,clean:2},'数据透明，群众安心。'],['删帖封群压消息',{rep:-5},'越删越传，恐慌蔓延。']]},
+{id:'v16p',i:'🪞',cat:'作风',t:'文山会海整治',d:'基层干部反映会议文件太多，一周开十几个会，根本没时间下村。',o:[['合并会议压减文件',{rep:5,biz:4},'基层减负，干部有时间干实事。'],['无会周制度试点',{biz:3,rep:3},'试点效果好，推广开来。'],['以会议落实会议',{rep:-3},'会越开越多，基层苦不堪言。']]},
+{id:'v16q',i:'🧮',cat:'审计',t:'专项资金绩效',d:'一笔乡村振兴专项资金趴在账上一年没花，审计问责到你头上。',o:[['加快项目落地支出',{ach:5,rep:4},'资金用在刀刃上，项目见效。'],['调整用途盘活资金',{biz:4,ach:3},'闲置资金活起来了。'],['突击花钱赶进度',{babi:5,ach:1},'钱花出去了，效益没人管。']]},
+{id:'v16r',i:'🌱',cat:'土地',t:'耕地占补平衡',d:'重点项目占了耕地，占补平衡指标迟迟落实不了，项目无法开工。',o:[['垦造水田补足指标',{ach:5,biz:3},'指标落实，项目顺利开工。'],['跨区域购买指标',{ach:3,money:-2},'花钱买指标，进度保住了。'],['未批先建抢工期',{babi:8,clean:-6},'卫星拍到违法占地，被通报。']]},
+{id:'v16s',i:'🏚️',cat:'棚改',t:'回迁安置延期',d:'棚改回迁房延期一年交付，安置户在外租房，集体来讨说法。',o:[['倒排工期加租房补贴',{rep:6,ach:4},'交付提前，补贴到位，群众满意。'],['公开进度每月通报',{rep:4,biz:2},'信息透明，焦虑缓解。'],['承诺新日期再拖延',{rep:-7},'信任崩塌，信访量激增。']]},
+{id:'v16t',i:'💧',cat:'河长',t:'黑臭水体治理',d:'一条内河又黑又臭，沿岸居民窗户都不敢开，投诉了三年。',o:[['截污纳管生态修复',{rep:7,ach:5},'河水变清，居民在岸边散步。'],['清淤换水应急治理',{rep:3,ach:2},'臭味减轻，治本还需时日。'],['喷除臭剂掩盖',{rep:-4,babi:3},'治标不治本，督查被点名。']]},
+{id:'v16u',i:'♻️',cat:'垃圾',t:'建筑垃圾偷倒',d:'城乡结合部频频有人偷倒建筑垃圾，清理速度赶不上偷倒速度。',o:[['源头管控加监控执法',{ach:5,rep:4},'偷倒者被抓现行，乱象遏制。'],['设正规消纳场疏导',{biz:4,ach:3},'有地方倒了，偷倒少了。'],['只清理不执法',{rep:-2,money:-1},'清了又倒，财政白花钱。']]},
+{id:'v16v',i:'🅿️',cat:'停车',t:'僵尸车清理',d:'小区里十几辆僵尸车占着车位，落满灰尘，居民意见很大。',o:[['依法公示拖移处置',{rep:5,ach:3},'车位腾出来，居民点赞。'],['联系车主协商处理',{rep:3,biz:2},'多数车主配合移车。'],['物业无权管推脱',{rep:-3},'僵尸车越来越多，矛盾激化。']]},
+{id:'v16w',i:'🧓',cat:'养老',t:'适老化改造',d:'独居老人家中跌倒无人知，子女联名建议推广适老化改造和一键呼叫。',o:[['补贴改造安装呼叫器',{rep:7,ach:4},'老人安全有保障，子女放心。'],['社区网格员定期探访',{rep:5,ach:2},'探访常态化，隐患早发现。'],['发宣传册了事',{rep:-3},'册子发了，风险还在。']]},
+{id:'v16x',i:'👶',cat:'托育',t:'普惠托育收费',d:'普惠托育机构收费标准引争议，家长觉得贵，机构说亏本。',o:[['成本核算定价补贴',{rep:5,biz:3},'价格合理，机构也能运转。'],['政府购买服务降价',{rep:6,money:-1},'家长负担轻了，入托率上升。'],['市场定价不管了',{rep:-4},'托位闲置，家长望而却步。']]},
+{id:'v16y',i:'🧑‍💼',cat:'就业',t:'灵活就业保障',d:'外卖骑手快递员反映社保难缴、工伤无保障，群体规模越来越大。',o:[['试点职业伤害保险',{rep:6,ach:4},'骑手有了保障，行业更稳定。'],['建暖心驿站服务站',{rep:5,ach:2},'驿站成骑手之家，口碑很好。'],['回复政策在研究',{rep:-3},'群体诉求积压，隐患暗藏。']]},
+{id:'v16z',i:'🎭',cat:'文旅',t:'夜市规范管理',d:'夜市火爆但油烟噪音扰民，摊贩和居民天天吵架。',o:[['划定区域统一管理',{rep:6,ach:4},'夜市规范了，烟火气还在。'],['油烟净化设备补贴',{rep:4,money:-1},'油烟少了，居民投诉降了。'],['一关了之取缔夜市',{rep:-5},'摊贩生计没了，城市冷清了。']]},
+{id:'v161',i:'🏅',cat:'体育',t:'全民健身设施',d:'群众反映健身器材坏了没人修，广场舞和篮球场抢场地天天吵。',o:[['维修更新错时共享',{rep:6,ach:3},'器材修好，场地和谐共享。'],['新建口袋体育公园',{ach:5,rep:5,money:-2},'公园建成，居民健身热情高涨。'],['锁上场地避免纠纷',{rep:-4},'场地锁了，怨气更了。']]},
+{id:'v162',i:'🔬',cat:'科技',t:'科技成果转化',d:'高校实验室成果躺在抽屉里，企业找不到技术，校企对接不畅。',o:[['搭建转化平台路演',{biz:5,ach:5},'三项成果签约转化。'],['选派科技特派员',{ach:4,rep:3},'特派员进企业，难题解决。'],['发文件号召对接',{ach:0},'文件发了，对接还是没人牵线。']]},
+{id:'v163',i:'🎓',cat:'人才',t:'青年人才安居',d:'青年人才反映房租太高留不住，人才公寓排队要等两年。',o:[['扩建人才公寓房源',{rep:6,ach:4},'人才安居，城市吸引力上升。'],['发放租房补贴过渡',{rep:4,money:-1},'补贴缓解压力，人才稳住。'],['回复房源紧张慢慢等',{rep:-4},'人才流失，邻市笑纳。']]},
+{id:'v164',i:'🌻',cat:'乡村',t:'农村人居环境',d:'村里污水横流、旱厕脏乱，返乡青年直摇头，整治资金却有限。',o:[['改厕治污分步推进',{rep:6,ach:4},'村容焕然一新，青年愿意回乡。'],['积分制发动群众参与',{rep:5,biz:3},'村民自己动手，环境大变样。'],['刷墙涂白应付检查',{babi:4,rep:-3},'检查组走后原形毕露。']]},
+{id:'v165',i:'🌾',cat:'粮食',t:'高标准农田管护',d:'高标准农田建成后管护跟不上，沟渠淤塞，农户抱怨不好用。',o:[['落实管护责任经费',{ach:5,rep:5},'设施恢复，产量提升。'],['合作社托管运营',{biz:4,ach:3},'专业管护，农户省心。'],['建完不管了之',{rep:-4},'设施荒废，投资打水漂。']]},
+{id:'v166',i:'🚰',cat:'供水',t:'二次供水卫生',d:'高层小区二次供水水箱多年未清洗，居民反映水有异味。',o:[['强制清洗公示结果',{rep:6,ach:3},'水质达标，居民安心用水。'],['老旧水箱改造更新',{ach:4,money:-1},'设备更新，水质稳定。'],['让物业自查自报',{rep:-3},'自查走过场，异味还在。']]},
+{id:'v167',i:'♨️',cat:'供暖',t:'供暖计量收费',d:'居民反映供暖按面积收费不公平，家里太热开窗户浪费。',o:[['试点分户计量收费',{rep:5,biz:4},'用多少交多少，居民满意。'],['室温监测精准调控',{biz:3,rep:3},'温度均衡，投诉大减。'],['维持现状不改了',{rep:-3},'浪费与投诉并存。']]},
+{id:'v168',i:'📚',cat:'干部',t:'年轻干部培养',d:'年轻干部反映成长通道窄、历练机会少，几个骨干想辞职去企业。',o:[['压担子轮岗历练',{biz:4,rep:3,rO:3},'骨干成长快，队伍稳住了。'],['导师帮带结对培养',{biz:3,rO:2},'传帮带见效，新人上手快。'],['论资排辈慢慢熬',{rep:-3},'骨干流失，队伍断层。']]},
+{id:'v169',i:'🏥',cat:'医疗',t:'异地就医结算',d:'群众反映异地就医报销跑断腿，备案手续复杂，老人更不会办。',o:[['推进直接结算帮办',{rep:6,ach:4},'出院直接结算，群众点赞。'],['窗口帮办代办服务',{rep:5,ach:2},'老人办事有人帮，满意度高。'],['解释政策让群众自办',{rep:-4},'政策好落实难，投诉不断。']]},
+{id:'v16A',i:'🎓',cat:'教育',t:'校外培训治理',d:'学科类培训转入地下，家长焦虑不减，地下班收费更贵。',o:[['疏堵结合课后提质',{rep:5,ach:4},'校内吃饱，地下班失去市场。'],['联合执法查处地下班',{ach:4,rep:2},'查处一批，震慑明显。'],['睁只眼闭只眼',{rep:-3,babi:2},'地下班越办越大，家长负担更重。']]},
+{id:'v16B',i:'🚦',cat:'交通',t:'农村道路安全',d:'农村道路弯道多、标志少，农用车事故频发，村民盼着整治。',o:[['安防工程全覆盖',{rep:6,ach:5},'事故大减，村民出行安心。'],['重点路段先行整治',{ach:3,rep:3},'危险路段消除隐患。'],['发宣传单提醒注意',{rep:-3},'宣传代替工程，事故依旧。']]},
+{id:'v16C',i:'💼',cat:'营商',t:'拖欠账款清偿',d:'民营企业反映政府拖欠账款多年，企业资金链紧绷，员工工资都难发。',o:[['摸清底数限期清偿',{rep:7,ach:5,clean:2},'欠款清偿，企业活过来了。'],['分期偿付达成协议',{rep:4,ach:2},'企业看到希望，继续经营。'],['新官不理旧账',{rep:-6},'政府信用受损，招商更难。']]},
+{id:'v16D',i:'🌫️',cat:'环保',t:'扬尘治理攻坚',d:'建筑工地扬尘严重，周边居民窗户不敢开，监测数据频频超标。',o:[['智慧监管喷淋全覆盖',{ach:5,rep:5},'扬尘降下来，居民点赞。'],['停工整改达标复工',{ach:4,net:-2},'工地规范了，进度也保住了。'],['洒水应付检查',{babi:3,rep:-3},'检查一走，扬尘依旧。']]},
+{id:'v16E',i:'🦺',cat:'安全',t:'电动车充电安全',d:'电动车飞线充电屡禁不止，楼道停放堵塞逃生通道，居民提心吊胆。',o:[['建集中充电棚疏导',{rep:6,ach:4},'充电方便安全，飞线消失。'],['联合执法清理楼道',{ach:4,rep:2},'通道畅通，隐患消除。'],['贴通知提醒了事',{rep:-2},'通知贴了，飞线还在。']]},
+{id:'v16F',i:'📣',cat:'信访',t:'网上信访办理',d:'网上信访件量激增，办理质量参差不齐，群众评价不满意率高。',o:[['规范流程限时办结',{rep:5,biz:4},'满意率大幅提升。'],['领导网上接访示范',{rep:6,ach:3},'示范带动，办理质量上台阶。'],['复制粘贴式答复',{rep:-5},'群众怒斥敷衍，评价垫底。']]},
+{id:'v16G',i:'🪞',cat:'作风',t:'窗口服务评比',d:'政务大厅窗口服务质量参差，群众给差评的窗口月月垫底。',o:[['红黑榜公开评比',{biz:4,rep:4},'比学赶超，服务整体提升。'],['培训轮岗提升能力',{biz:3,rep:2},'业务熟练了，差评少了。'],['内部通报不公开',{rep:-2},'垫底窗口无动于衷。']]},
 ];
 
 
@@ -2921,10 +2978,56 @@ var SKELETONS=[
 {t:'开协调会慢慢研究',base:{exp:1,net:-2},txt:'会开了三次，问题还在原地。'},
 {t:'政策宣讲+一对一帮扶',base:{cap:4,exp:4},txt:'企业享受到政策红利，扩大了投资。'}],mem:'project'}
 ];
+
+/* v16 新增34个程序化骨架（28→62）+ 老骨架补齐3标题/3开场 + 语料池扩充 */
+SKELETONS.push(
+{id:'zs16',i:'🤝',cat:'招商',t:['{place}招商引资攻坚','{season}招商引资攻坚攻坚','招商引资攻坚专项推进'],d:['{person}带着{amt}万元的{proj}项目来考察，点名要看{place}的厂房和用工，邻市也在抢人。','{season}，{place}的招商引资攻坚成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}招商引资攻坚滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'一把手工程，全程陪跑',base:{loyal:5,exe:3,health:-2},txt:'你陪企业跑完所有手续，企业当场拍板落户。'},{t:'开推介会集中对接',base:{loyal:2,cap:2},txt:'推介会热闹，企业还在观望比较。'},{t:'开超规格优惠抢项目',base:{loyal:-5,babi:3},txt:'项目抢来了，违规承诺的返还政策埋了雷。'}],mem:'project'},
+{id:'hb16',i:'🌫️',cat:'环保',t:['环保督察整改：{person}来反映','{people}名群众关切环保督察整改','{place}环保督察整改引热议'],d:['督察组交办{place}{issue}问题，{people}件信访件要求{days}天内整改反馈。','督查通报点名{place}环保督察整改滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了环保督察整改，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'挂牌督办，真改实改',base:{exp:5,loyal:4},txt:'整改销号，督察组回访给了好评。'},{t:'约谈企业限期整改',base:{exe:2,loyal:1},txt:'企业投入改造，排放逐步达标。'},{t:'帮企业打掩护拖延',base:{loyal:-4,amb:-1},txt:'回头看时问题反弹，你被约谈。'}]},
+{id:'aq16',i:'🦺',cat:'安全',t:['{season}安全生产攻坚攻坚','安全生产攻坚专项推进','{place}安全生产攻坚'],d:['{place}一家企业被查出重大隐患，{person}说停产整改要损失{amt}万元订单。','人大代表建议、政协提案都提到了安全生产攻坚，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的安全生产攻坚成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'停产整改，守住底线',base:{cap:4,loyal:4},txt:'隐患清零，企业后来反而成了示范。'},{t:'边生产边整改',base:{cap:3,loyal:2},txt:'整改打折，抽查时露了馅。'},{t:'提前通风报信',base:{babi:5,clean:-4},txt:'检查走了过场，隐患还在原地。'}]},
+{id:'jy16',i:'🎓',cat:'教育',t:['{people}名群众关切教育均衡难题','{place}教育均衡难题引热议','教育均衡难题：{person}来反映'],d:['{place}家长联名反映{issue}，{people}名学生家长要求{days}天内答复。','{season}，{place}的教育均衡难题成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}教育均衡难题滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'实地核查，立行立改',base:{loyal:6,clean:2},txt:'问题整改到位，家长群里点赞。'},{t:'发文要求学校自查',base:{loyal:3},txt:'自查报告漂亮，问题依旧。'},{t:'压下舆情不回应',base:{loyal:-6},txt:'家长把材料寄到了省里。'}],mem:'helped'},
+{id:'yl16',i:'🏥',cat:'医疗',t:['医疗服务提升专项推进','{place}医疗服务提升','{season}医疗服务提升攻坚'],d:['{place}卫生院{issue}，{person}在窗口等了{times}个小时情绪激动。','督查通报点名{place}医疗服务提升滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了医疗服务提升，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'优化流程，增派人手',base:{exe:5,exp:3,health:-2},txt:'就诊秩序好转，群众满意度上升。'},{t:'解释政策安抚情绪',base:{exp:2,loyal:2},txt:'情绪稳住了，排队问题还在。'},{t:'推给医保部门',base:{loyal:-3,babi:2},txt:'群众跑了三趟，投诉到热线。'}],mem:'helped'},
+{id:'jt16',i:'🚦',cat:'交通',t:['{place}交通拥堵治理引热议','交通拥堵治理：{person}来反映','{people}名群众关切交通拥堵治理'],d:['{place}路口高峰堵成一锅粥，{people}辆车每天被困，群众建议{issue}。','人大代表建议、政协提案都提到了交通拥堵治理，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的交通拥堵治理成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'科学组织，优化通行',base:{loyal:5,net:2},txt:'拥堵明显缓解，司机们点赞。'},{t:'修路拓宽一步到位',base:{loyal:2,cap:2},txt:'道路焕然一新，商户受益。'},{t:'贴罚单严管秩序',base:{loyal:-5,babi:3},txt:'秩序好了，怨气也大了。'}]},
+{id:'lq16',i:'🏘️',cat:'城建',t:['{place}老旧小区改造','{season}老旧小区改造攻坚','老旧小区改造专项推进'],d:['{place}老旧小区改造涉及{people}户，{issue}让施工停了{days}天。','{season}，{place}的老旧小区改造成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}老旧小区改造滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'一户一策耐心攻坚',base:{loyal:5,exe:3,health:-2},txt:'全部签约改造，居民住上新房。'},{t:'调整方案兼顾各方',base:{exe:2,loyal:1},txt:'方案优化后各方都接受。'},{t:'强势推进赶工期',base:{loyal:-4,amb:-1},txt:'进度快了，舆情也起来了。'}],mem:'project'},
+{id:'ysh16',i:'💼',cat:'营商',t:['营商环境优化：{person}来反映','{people}名群众关切营商环境优化','{place}营商环境优化引热议'],d:['{place}{people}家企业联名反映{issue}，{person}说审批跑了{times}趟还没办完。','督查通报点名{place}营商环境优化滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了营商环境优化，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'专班服务限时办结',base:{exp:5,loyal:4},txt:'企业恢复生产，老板夸营商环境。'},{t:'开协调会研究',base:{cap:3,loyal:2},txt:'会开了三次，问题还在原地。'},{t:'让企业自己想办法',base:{babi:5,clean:-4},txt:'两家企业悄悄迁去了邻市。'}],mem:'project'},
+{id:'sz16',i:'💻',cat:'数字政务',t:['{season}数字政务改革攻坚','数字政务改革专项推进','{place}数字政务改革'],d:['政务服务平台上线后{place}群众反映{issue}，老年人办事更难了。','人大代表建议、政协提案都提到了数字政务改革，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的数字政务改革成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'保留线下窗口并帮办',base:{cap:4,loyal:4},txt:'线上线下都顺畅，老人夸贴心。'},{t:'加强宣传培训',base:{loyal:3},txt:'年轻人用熟了，老人还是犯难。'},{t:'一刀切只办线上',base:{loyal:-6},txt:'投诉量暴增，被上级通报。'}]},
+{id:'fx16',i:'🌊',cat:'防汛',t:['{people}名群众关切防汛抗旱部署','{place}防汛抗旱部署引热议','防汛抗旱部署：{person}来反映'],d:['{season}，{place}河堤多年未修，预报雨水偏多，{people}名群众住在低洼地带。','{season}，{place}的防汛抗旱部署成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}防汛抗旱部署滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'抢修河堤转移演练',base:{loyal:6,clean:2},txt:'汛期安然度过，群众心里有底。'},{t:'储备物资加强值守',base:{exp:2,loyal:2},txt:'物资到位，值守排班扎实。'},{t:'赌今年没大事',base:{loyal:-3,babi:2},txt:'你心里直打鼓，夜里睡不踏实。'}]},
+{id:'sl16',i:'🔥',cat:'防火',t:['森林防火巡查专项推进','{place}森林防火巡查','{season}森林防火巡查攻坚'],d:['{place}山林干燥，{person}反映有人违规用火，护林员只有{people}人。','督查通报点名{place}森林防火巡查滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了森林防火巡查，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'增派巡护严管火源',base:{exe:5,exp:3,health:-2},txt:'火源管住，整个防火期平安。'},{t:'宣传教育全覆盖',base:{loyal:2,cap:2},txt:'村民防火意识明显提高。'},{t:'等下雨自然解决',base:{loyal:-5,babi:3},txt:'一场小火烧了半面山坡。'}]},
+{id:'sp16',i:'🍱',cat:'食安',t:['{place}食品安全抽检引热议','食品安全抽检：{person}来反映','{people}名群众关切食品安全抽检'],d:['抽检发现{place}一家商户{issue}，{people}名消费者买过问题食品。','人大代表建议、政协提案都提到了食品安全抽检，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的食品安全抽检成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'下架召回公开结果',base:{loyal:5,net:2},txt:'处置果断，消费者安心了。'},{t:'约谈商户限期整改',base:{exe:2,loyal:1},txt:'商户整改到位，恢复经营。'},{t:'内部处理不公开',base:{loyal:-4,amb:-1},txt:'自媒体曝光后舆情发酵。'}]},
+{id:'qx16',i:'👷',cat:'欠薪',t:['{place}农民工欠薪治理','{season}农民工欠薪治理攻坚','农民工欠薪治理专项推进'],d:['{place}工地{people}名农民工被欠薪{amt}万元，包工头失联{days}天。','{season}，{place}的农民工欠薪治理成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}农民工欠薪治理滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'协调垫付先发工资',base:{loyal:5,exe:3,health:-2},txt:'工资到手，工人们给你鞠躬。'},{t:'走法律程序维权',base:{cap:3,loyal:2},txt:'程序没错，工人们等不起。'},{t:'压一压别闹大',base:{babi:5,clean:-4},txt:'横幅拉到了市政府门口。'}],mem:'helped'},
+{id:'xf16',i:'📣',cat:'信访',t:['信访积案化解：{person}来反映','{people}名群众关切信访积案化解','{place}信访积案化解引热议'],d:['{person}的信访积案拖了{times}年，{season}又来上访，要求见领导。','督查通报点名{place}信访积案化解滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了信访积案化解，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'领导包案限期办结',base:{exp:5,loyal:4},txt:'积案化解，信访人息诉罢访。'},{t:'重新调查核实情况',base:{loyal:3},txt:'查清了症结，方案有了眉目。'},{t:'派人拦访稳控',base:{loyal:-6},txt:'拦人视频上网，舆情雪上加霜。'}],mem:'helped'},
+{id:'yq16',i:'📱',cat:'舆情',t:['{season}舆情发酵处置攻坚','舆情发酵处置专项推进','{place}舆情发酵处置'],d:['{place}{issue}的视频播放量破{people}万，评论区要求官方回应。','人大代表建议、政协提案都提到了舆情发酵处置，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的舆情发酵处置成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'第一时间回应整改',base:{cap:4,loyal:4},txt:'回应诚恳及时，舆情平息。'},{t:'公布真相依法处置',base:{exp:2,loyal:2},txt:'真相公布后舆论反转。'},{t:'冷处理等热度过去',base:{loyal:-3,babi:2},txt:'越捂越大，领导点名批评。'}]},
+{id:'zf16',i:'🪞',cat:'作风',t:['{people}名群众关切干部作风整顿','{place}干部作风整顿引热议','干部作风整顿：{person}来反映'],d:['暗访发现{place}窗口{issue}，{people}名群众排队干等，工作人员刷手机。','{season}，{place}的干部作风整顿成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}干部作风整顿滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'通报批评立行立改',base:{loyal:6,clean:2},txt:'窗口作风焕然一新，群众点赞。'},{t:'约谈提醒加强教育',base:{loyal:2,cap:2},txt:'短期改观，怕是会反弹。'},{t:'内部消化不通报',base:{loyal:-5,babi:3},txt:'暗访视频流出，单位被曝光。'}]},
+{id:'sj16',i:'🧮',cat:'审计',t:['财政审计整改专项推进','{place}财政审计整改','{season}财政审计整改攻坚'],d:['审计指出{place}{people}笔支出手续不全，涉及{amt}万元，要求{days}天整改。','督查通报点名{place}财政审计整改滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了财政审计整改，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'积极整改补齐手续',base:{exe:5,exp:3,health:-2},txt:'整改到位，审计给了正面评价。'},{t:'主动向纪委说明',base:{exe:2,loyal:1},txt:'主动说明赢得信任。'},{t:'找财务做平账目',base:{loyal:-4,amb:-1},txt:'账面平了，底稿还在人家手里。'}]},
+{id:'td16',i:'🌱',cat:'土地',t:['{place}土地征收补偿引热议','土地征收补偿：{person}来反映','{people}名群众关切土地征收补偿'],d:['{place}征地涉及{area}亩，{people}户对补偿标准有意见，{person}带头上访。','人大代表建议、政协提案都提到了土地征收补偿，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的土地征收补偿成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'公开标准一户一谈',base:{loyal:5,net:2},txt:'补偿谈妥，征地顺利推进。'},{t:'引入第三方评估',base:{cap:3,loyal:2},txt:'评估服众，纠纷化解。'},{t:'强行进场施工',base:{babi:5,clean:-4},txt:'村民堵路，项目停工半月。'}],mem:'helped'},
+{id:'ph16',i:'🏚️',cat:'棚改',t:['{place}棚户区改造','{season}棚户区改造攻坚','棚户区改造专项推进'],d:['{place}棚改{people}户签约过半，剩下几户开出高价，工期被拖住。','{season}，{place}的棚户区改造成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}棚户区改造滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'耐心谈判阳光征收',base:{loyal:5,exe:3,health:-2},txt:'全部签约，还没发生一起冲突。'},{t:'调整户型方案',base:{loyal:3},txt:'方案优化，观望户陆续签约。'},{t:'强拆推进',base:{loyal:-6},txt:'视频上了网，口碑崩了。'}],mem:'project'},
+{id:'hz16',i:'💧',cat:'河长',t:['河长制巡河：{person}来反映','{people}名群众关切河长制巡河','{place}河长制巡河引热议'],d:['巡河发现{place}河道{issue}，{area}米岸线堆满垃圾，群众拍照举报。','督查通报点名{place}河长制巡河滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了河长制巡河，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'立即清理源头治理',base:{exp:5,loyal:4},txt:'河道恢复清澈，群众点赞。'},{t:'约谈沿岸企业村庄',base:{exp:2,loyal:2},txt:'责任落实，巡查加密了。'},{t:'拍照留痕走过场',base:{loyal:-3,babi:2},txt:'督查组暗访拍到了原样。'}]},
+{id:'lj16',i:'♻️',cat:'垃圾',t:['{season}垃圾分类推进攻坚','垃圾分类推进专项推进','{place}垃圾分类推进'],d:['{place}垃圾分类推行{days}天，{people}户居民嫌麻烦混投，物业叫苦。','人大代表建议、政协提案都提到了垃圾分类推进，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的垃圾分类推进成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'入户宣传积分激励',base:{cap:4,loyal:4},txt:'分类准确率大幅提升。'},{t:'增设督导员桶边指导',base:{loyal:2,cap:2},txt:'慢慢养成习惯，成效显现。'},{t:'罚款强制推行',base:{loyal:-5,babi:3},txt:'居民抵触，垃圾桶边吵成一团。'}]},
+{id:'tc16',i:'🅿️',cat:'停车',t:['{people}名群众关切停车难治理','{place}停车难治理引热议','停车难治理：{person}来反映'],d:['{place}停车位缺口{people}个，居民把车停上人行道，{person}天天投诉。','{season}，{place}的停车难治理成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}停车难治理滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'盘活存量共享停车',base:{loyal:6,clean:2},txt:'错峰共享，停车难缓解大半。'},{t:'新建停车场增供给',base:{exe:2,loyal:1},txt:'停车场建成，居民拍手叫好。'},{t:'贴条拖车严管',base:{loyal:-4,amb:-1},txt:'怨气冲天，投诉电话被打爆。'}]},
+{id:'ylf16',i:'🧓',cat:'养老',t:['养老服务提升专项推进','{place}养老服务提升','{season}养老服务提升攻坚'],d:['{place}{people}名独居老人吃饭难，{person}反映助餐点{issue}。','督查通报点名{place}养老服务提升滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了养老服务提升，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'建助餐点送餐上门',base:{exe:5,exp:3,health:-2},txt:'老人吃上热乎饭，子女放心。'},{t:'引入社会组织运营',base:{cap:3,loyal:2},txt:'服务专业了，口碑传开。'},{t:'发补贴让老人自己解决',base:{babi:5,clean:-4},txt:'钱发了，饭还是没着落。'}],mem:'helped'},
+{id:'ty16',i:'👶',cat:'托育',t:['{place}托育服务扩容引热议','托育服务扩容：{person}来反映','{people}名群众关切托育服务扩容'],d:['{place}年轻父母反映托位难求，{people}个家庭排队等入托。','人大代表建议、政协提案都提到了托育服务扩容，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的托育服务扩容成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'盘活闲置校舍办托育',base:{loyal:5,net:2},txt:'新增托位，家长群里报喜。'},{t:'补贴民办托育机构',base:{loyal:3},txt:'托位增加了，价格降了些。'},{t:'回复正在规划',base:{loyal:-6},txt:'家长失望，生育意愿又降了。'}]},
+{id:'jyf16',i:'🧑‍💼',cat:'就业',t:['{place}就业招聘服务','{season}就业招聘服务攻坚','就业招聘服务专项推进'],d:['{season}，{place}{people}名高校毕业生待就业，企业却招不到人。','{season}，{place}的就业招聘服务成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}就业招聘服务滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'专场招聘精准对接',base:{loyal:5,exe:3,health:-2},txt:'签约率创新高，企业也满意。'},{t:'技能培训提升匹配',base:{exp:2,loyal:2},txt:'培训后上岗率明显提高。'},{t:'发通知让企业自招',base:{loyal:-3,babi:2},txt:'供需错配依旧，数字难看。'}]},
+{id:'wl16',i:'🎭',cat:'文旅',t:['文旅活动策划：{person}来反映','{people}名群众关切文旅活动策划','{place}文旅活动策划引热议'],d:['{place}想办{work}文旅活动，缺{amt}万元资金，{person}来求助。','督查通报点名{place}文旅活动策划滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了文旅活动策划，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'整合资源办出品牌',base:{exp:5,loyal:4},txt:'活动火爆，带动周边消费。'},{t:'批点经费小办一场',base:{loyal:2,cap:2},txt:'活动办了，效果平平。'},{t:'怕担风险叫停',base:{loyal:-5,babi:3},txt:'商户失望，热度散了。'}]},
+{id:'tyh16',i:'🏅',cat:'体育',t:['{season}体育赛事承办攻坚','体育赛事承办专项推进','{place}体育赛事承办'],d:['{place}承办市级赛事，{people}名运动员参赛，场馆{issue}待解决。','人大代表建议、政协提案都提到了体育赛事承办，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的体育赛事承办成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'周密筹备保障到位',base:{cap:4,loyal:4},txt:'赛事圆满，城市形象加分。'},{t:'社会力量参与保障',base:{exe:2,loyal:1},txt:'志愿者给力，秩序井然。'},{t:'临时抱佛脚',base:{loyal:-4,amb:-1},txt:'开幕式出了岔子，挨了批评。'}]},
+{id:'kj16',i:'🔬',cat:'科技',t:['{people}名群众关切科技创新扶持','{place}科技创新扶持引热议','科技创新扶持：{person}来反映'],d:['{place}一家科技企业研发卡在{issue}，需要{amt}万元扶持和人才。','{season}，{place}的科技创新扶持成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}科技创新扶持滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'政策礼包精准滴灌',base:{loyal:6,clean:2},txt:'企业突破瓶颈，拿到新订单。'},{t:'对接高校产学研',base:{cap:3,loyal:2},txt:'合作落地，成果转化加速。'},{t:'按老政策慢慢审',base:{babi:5,clean:-4},txt:'企业核心团队被邻市挖走。'}],mem:'project'},
+{id:'rc16',i:'🎓',cat:'人才',t:['人才引进攻坚专项推进','{place}人才引进攻坚','{season}人才引进攻坚攻坚'],d:['{place}急需{people}名专业人才，{person}说待遇比邻市低了一截。','督查通报点名{place}人才引进攻坚滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了人才引进攻坚，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'出台人才新政',base:{exe:5,exp:3,health:-2},txt:'引进一批骨干，团队补齐了。'},{t:'柔性引才周末工程师',base:{loyal:3},txt:'专家定期来指导，效果不错。'},{t:'等编制慢慢招',base:{loyal:-6},txt:'岗位空缺大半年，工作受影响。'}]},
+{id:'xc16',i:'🌻',cat:'乡村',t:['{place}乡村振兴帮扶引热议','乡村振兴帮扶：{person}来反映','{people}名群众关切乡村振兴帮扶'],d:['{place}产业项目进度滞后，{people}户脱贫户增收乏力，考核临近。','人大代表建议、政协提案都提到了乡村振兴帮扶，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的乡村振兴帮扶成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'下村蹲点对接渠道',base:{loyal:5,net:2},txt:'农产品卖出去了，收入涨了。'},{t:'引入电商直播带货',base:{exp:2,loyal:2},txt:'村书记成了网红，销量翻番。'},{t:'报表上优化一下',base:{loyal:-3,babi:2},txt:'排名上去了，造假的雷埋下了。'}],mem:'helped'},
+{id:'ls16',i:'🌾',cat:'粮食',t:['{place}粮食安全保障','{season}粮食安全保障攻坚','粮食安全保障专项推进'],d:['{place}{area}亩耕地出现{issue}，{person}反映种粮收益低想改种经济作物。','{season}，{place}的粮食安全保障成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}粮食安全保障滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'落实补贴稳住粮田',base:{loyal:5,exe:3,health:-2},txt:'种粮积极性恢复，面积保住了。'},{t:'高标准农田改造',base:{loyal:2,cap:2},txt:'产量提升，农户算得过账了。'},{t:'睁只眼闭只眼',base:{loyal:-5,babi:3},txt:'耕地非粮化被卫星拍到通报。'}]},
+{id:'sg16',i:'🚰',cat:'供水',t:['供水供气保障：{person}来反映','{people}名群众关切供水供气保障','{place}供水供气保障引热议'],d:['{place}老管网{issue}，{people}户居民用水受影响，{season}投诉激增。','督查通报点名{place}供水供气保障滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。','人大代表建议、政协提案都提到了供水供气保障，{place}群众呼声很高，{person}盼着你拍板。'],o:[{t:'抢修管网应急送水',base:{exp:5,loyal:4},txt:'供水恢复，居民群里感谢。'},{t:'管网改造列入计划',base:{exe:2,loyal:1},txt:'改造启动，问题逐步解决。'},{t:'解释原因慢慢修',base:{loyal:-4,amb:-1},txt:'停水三天，舆情发酵。'}],mem:'helped'},
+{id:'gn16',i:'♨️',cat:'供暖',t:['{season}冬季供暖保障攻坚','冬季供暖保障专项推进','{place}冬季供暖保障'],d:['供暖季临近，{place}{people}户反映去年{issue}，热力公司说煤价太高。','人大代表建议、政协提案都提到了冬季供暖保障，{place}群众呼声很高，{person}盼着你拍板。','{season}，{place}的冬季供暖保障成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。'],o:[{t:'提前检修储备燃料',base:{cap:4,loyal:4},txt:'今冬供暖平稳，室温达标。'},{t:'补贴困难群众取暖',base:{cap:3,loyal:2},txt:'困难户温暖过冬。'},{t:'等冷了再说',base:{babi:5,clean:-4},txt:'寒潮来袭，投诉电话被打爆。'}]},
+{id:'gb16',i:'📚',cat:'干部',t:['{people}名群众关切干部培训选派','{place}干部培训选派引热议','干部培训选派：{person}来反映'],d:['上级调训{people}名干部参加{work}研讨班，为期{days}天，名额抢手。','{season}，{place}的干部培训选派成为焦点。{person}带着材料找到你，说问题已经拖了{days}天，{people}名群众都在等一个说法。','督查通报点名{place}干部培训选派滞后，{person}私下向你反映{issue}，要求{days}天内拿出方案。'],o:[{t:'选派骨干带着问题学',base:{loyal:6,clean:2},txt:'学员回来就解决了实际问题。'},{t:'轮流选派全覆盖',base:{loyal:3},txt:'队伍整体能力提升。'},{t:'派闲人去凑数',base:{loyal:-6},txt:'组织部知道了，印象分扣了。'}]}
+);
+SKELETONS.forEach(function(sk,ix){
+ if(sk.t.length<3)sk.t.push('{place}'+sk.cat+'工作推进','{season}'+sk.cat+'专项部署');
+ if(sk.d.length<3)sk.d.push('{season}，{place}'+sk.cat+'工作被督查点名，{person}反映{issue}，要求{days}天内整改反馈。',
+  '群众通过热线反映{place}{issue}，'+sk.cat+'领域的短板暴露出来，{person}盼着尽快解决。');
+});
 var ISSUES=['征地补偿不到位','噪音扰民','路灯长期不亮','排水不畅积水','停车位不足','物业服务差','拆迁安置慢','工资被拖欠','水质浑浊','道路破损','违建占道','油烟扰民','供暖不热','电梯故障','垃圾清运不及时','农田灌溉缺水','校车不安全','看病排队久','养老金发放慢','土地流转纠纷'];
 var WORKS=['安全生产','乡村振兴','营商环境','基层治理','生态环保','民生保障','项目建设','招商引资','信访维稳','党建工作','文明创建','河长制','耕地保护','医保扩面','就业创业'];
 var PROJS=['新能源','智能制造','现代农业','文旅融合','生物医药','电子信息','农产品加工','冷链物流','康养小镇','数字经济'];
 function seasonName(){return SEASONS[curMonth()]||'日常工作';}
+ISSUES.push('电梯加装纠纷','充电桩不足','快递进村难','农产品滞销','校外培训乱象','医保异地结算难','养老助餐点少','托位紧张','停车位缺口大','供暖温度不达标','燃气隐患','飞线充电','僵尸车占位','夜市油烟','河道漂浮物','秸秆焚烧','扬尘污染','欠薪问题','工程款拖欠','数据不共享');
+WORKS.push('数字政府建设','城市更新','县域经济','基层减负','安全生产治本攻坚','生态环境治理','公共服务提升','人才强市','科技创新','文旅融合发展');
+PROJS.push('半导体','低空经济','氢能','储能','预制菜','银发经济','冰雪旅游','跨境电商','智能网联汽车','合成生物');
 function genCtx(){
 return {place:rndPlace(),person:rndPerson(),issue:pick(ISSUES),work:pick(WORKS),proj:pick(PROJS),
  people:ri(3,300),days:ri(2,30),times:ri(2,9),amt:pick([50,80,120,200,350,500,800,1200,2000,3500,5000]),
@@ -2940,26 +3043,94 @@ for(var k in base){
 }
 return d;
 }
+
+/* ===== v16 突发事件重复治理：长记忆/冷却/未见优先/同月主题互斥 ===== */
+function ensureEv16(){
+ if(!S.flags)S.flags={};if(!S.fp)S.fp=[];if(!S.fpT)S.fpT=[];
+ if(!S.skelLast)S.skelLast={};if(!S.memory)S.memory=[];
+ if(!Array.isArray(S.evHist))S.evHist=[];
+ if(!S.evSeen||typeof S.evSeen!=='object'||Array.isArray(S.evSeen))S.evSeen={};
+ if(!S.evMonth||S.evMonth.turn!==S.turn)S.evMonth={turn:S.turn,cats:[]};
+ if(!Array.isArray(S.evMonth.cats))S.evMonth.cats=[];
+}
+function evCat16(ev){
+ if(ev&&ev.cat)return ev.cat;
+ var t=(ev&&ev.t)||'';
+ var map=[['信访','信访'],['巡视','纪检'],['审计','审计'],['招商','招商'],['环保','环保'],['安全','安全'],
+  ['舆情','舆情'],['拆迁','城建'],['农民工','欠薪'],['学区','教育'],['医保','医疗'],['雪','应急'],['流感','医疗'],
+  ['土地','土地'],['低保','民生'],['同学','社交'],['配偶','家庭'],['老领导','纪检'],['举报','纪检'],['饭','饭局']];
+ for(var i=0;i<map.length;i++)if(t.indexOf(map[i][0])>=0)return map[i][1];
+ return '综合';
+}
+function titleRecent16(t){
+ ensureEv16();
+ var h=S.evHist,n=h.length;
+ for(var i=Math.max(0,n-36);i<n;i++)if(h[i]&&h[i].t===t)return true;
+ return S.fpT.indexOf(t)>=0;
+}
+function skelRecent16(id){
+ var h=S.evHist||[],n=h.length;
+ for(var i=Math.max(0,n-12);i<n;i++)if(h[i]&&h[i].skel===id)return true;
+ return false;
+}
+function weightedPick16(list,wf){
+ if(!list.length)return null;
+ var tot=0,ws=list.map(function(x){var w=Math.max(0.01,wf(x));tot+=w;return w;});
+ var r=Math.random()*tot;
+ for(var i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i];}
+ return list[list.length-1];
+}
+function recordEv16(ev){
+ if(!ev)return ev;
+ ensureEv16();
+ var cat=evCat16(ev);
+ S.evHist.push({id:ev.id,t:ev.t,turn:S.turn,cat:cat,gen:ev.gen?1:0,skel:ev.skel||null});
+ if(S.evHist.length>60)S.evHist.splice(0,S.evHist.length-60);
+ if(ev.gen){if(ev.skel)S.evSeen['sk:'+ev.skel]=(S.evSeen['sk:'+ev.skel]||0)+1;}
+ else{S.evSeen[ev.id]=(S.evSeen[ev.id]||0)+1;S.usedEv[ev.id]=S.turn;}
+ if(S.evMonth.cats.indexOf(cat)<0)S.evMonth.cats.push(cat);
+ return ev;
+}
+function chooseEvent16(){
+ ensureEv16();
+ if(Math.random()<0.72){var gev=genEvent();if(gev)return recordEv16(gev);}
+ var pool=eventPool().filter(function(ev){return S.evMonth.cats.indexOf(evCat16(ev))<0;});
+ if(!pool.length)pool=eventPool();
+ if(pool.length){
+  var ev=weightedPick16(pool,function(e){
+   var w=S.evSeen[e.id]?1:3;
+   var last=S.usedEv[e.id];
+   if(last!=null)w*=1+Math.min(2,(S.turn-last)/36);
+   return w;
+  });
+  return recordEv16(ev);
+ }
+ var gev2=genEvent();
+ return gev2?recordEv16(gev2):null;
+}
 function genEvent(){
-if(!S.flags)S.flags={};if(!S.fp)S.fp=[];if(!S.skelLast)S.skelLast={};if(!S.memory)S.memory=[];
+ensureEv16();
 var ev=null,tries=0;
-while(tries<10){
+while(tries<24){
  tries++;
- if(S.memory.length&&Math.random()<0.18){ev=genFollowUp();if(ev)break;}
+ if(S.memory.length&&Math.random()<0.30){ev=genFollowUp();if(ev)break;}
  var pool=SKELETONS.filter(function(sk){
-  var last=S.skelLast[sk.id];return last==null||S.turn-last>=6;});
+  if(S.evMonth.cats.indexOf(sk.cat)>=0)return false;
+  if(skelRecent16(sk.id))return false;
+  var last=S.skelLast[sk.id];return last==null||S.turn-last>=8;});
+ if(!pool.length)pool=SKELETONS.filter(function(sk){return !skelRecent16(sk.id);});
  if(!pool.length)pool=SKELETONS;
- var sk=pick(pool),ctx=genCtx();
+ var sk=weightedPick16(pool,function(x){return S.evSeen['sk:'+x.id]?1:3;}),ctx=genCtx();
  var sevR=Math.random(),sev=sevR<0.35?0.7:(sevR<0.8?1:1.5);
  var sevName=sev<1?'（小事一桩）':(sev>1?'（情况紧急）':'');
  var title=fillTpl(pick(sk.t),ctx),body=fillTpl(pick(sk.d),ctx)+sevName;
  if(badText(title)||badText(body))continue;
  var fp=title+'|'+ctx.place+'|'+ctx.person+'|'+ctx.amt;
  if(S.fp.indexOf(fp)>=0)continue;
-if(!S.fpT)S.fpT=[];if(S.fpT.indexOf(title)>=0)continue;S.fpT.push(title);if(S.fpT.length>500)S.fpT.splice(0,S.fpT.length-500);
+if(titleRecent16(title))continue;S.fpT.push(title);if(S.fpT.length>500)S.fpT.splice(0,S.fpT.length-500);
  S.fp.push(fp);if(S.fp.length>500)S.fp.splice(0,S.fp.length-500);
  S.skelLast[sk.id]=S.turn;
- ev={id:'gen'+S.turn+'_'+ri(1000,9999),skel:sk.id,i:sk.i,t:title,d:body,gen:true,memKind:sk.mem||'generic',
+ ev={id:'gen'+S.turn+'_'+ri(1000,9999),skel:sk.id,cat:sk.cat,i:sk.i,t:title,d:body,gen:true,memKind:sk.mem||'generic',
   memPlace:ctx.place,memPerson:ctx.person,
   o:sk.opts?[]:sk.o.map(function(o){
    var twist=Math.random()<0.22;
@@ -2974,7 +3145,7 @@ if(!S.fpT)S.fpT=[];if(S.fpT.indexOf(title)>=0)continue;S.fpT.push(title);if(S.fp
  if(ev&&(badText(ev.t)||badText(ev.d)))continue;
  break;
 }
-if(!ev)ev={id:'genfb'+S.turn,i:'📌',t:'辖区日常工作调度',d:'日常工作千头万绪，你逐项梳理了本周重点，盯紧落实。',gen:true,memKind:'generic',
+if(!ev)ev={id:'genfb'+S.turn,i:'📌',cat:'日常调度',t:'辖区日常工作调度',d:'日常工作千头万绪，你逐项梳理了本周重点，盯紧落实。',gen:true,memKind:'generic',
  memPlace:S.city||'江州市',memPerson:'基层干部',
  o:[['逐项盯办落实',{exe:3,exp:2},'重点工作推进有序。'],['开会统一思想',{loyal:2,cap:1},'大家劲往一处使。']]};
 return cleanEvent(ev);
@@ -3004,9 +3175,10 @@ var templates={
 };
 var list=templates[m.kind]||templates.generic;
 var tpl=pick(list);
-if(!S.fpT)S.fpT=[];if(S.fpT.indexOf(tpl.t)>=0)return null;
+if(titleRecent16(tpl.t))return null;
 S.fpT.push(tpl.t);S.memory.splice(mi,1);
-return {id:'genfu'+S.turn+'_'+ri(1000,9999),i:'🔁',t:tpl.t,d:tpl.d,gen:true,memKind:'generic',
+ensureEv16();if(S.evMonth.cats.indexOf('链式后续')>=0)return null;
+return {id:'genfu'+S.turn+'_'+ri(1000,9999),i:'🔁',cat:'链式后续',t:tpl.t,d:tpl.d,gen:true,memKind:'generic',
  memPlace:m.place,memPerson:m.person,
  o:tpl.o.map(function(o){return [o[0],jitterDelta(o[1],1),o[2]];})};
 }
@@ -3014,13 +3186,8 @@ return {id:'genfu'+S.turn+'_'+ri(1000,9999),i:'🔁',t:tpl.t,d:tpl.d,gen:true,me
 
 function fireEvent(){
 if(S.over||busy)return;
-if(Math.random()<0.55){var gev=genEvent();if(gev){showEvent(gev);return;}}
-var pool=eventPool();
-if(!pool.length){S.usedEv={};pool=eventPool();}
-if(!pool.length)return;
-var ev=pick(pool);
-S.usedEv[ev.id]=S.turn;
-showEvent(ev);
+var ev=chooseEvent16();
+if(ev)showEvent(ev);
 }
 function showEvent(ev){
 ev=cleanEvent(ev);
@@ -8548,6 +8715,8 @@ function healState(st){
  st.flags=_obj(st.flags);st.fatigue=_obj(st.fatigue);st.usedEv=_obj(st.usedEv);
  st.skelLast=_obj(st.skelLast);st.visits=_obj(st.visits);
  st.fp=_arr(st.fp);st.memory=_arr(st.memory);st.history=_arr(st.history);
+ st.fpT=_arr(st.fpT);st.evHist=_arr(st.evHist).slice(-60);st.evSeen=_obj(st.evSeen);
+ if(!st.evMonth||typeof st.evMonth!=='object'||Array.isArray(st.evMonth))st.evMonth=null;
  st.docs=_arr(st.docs);st.traits=_arr(st.traits);st.chronicle=_arr(st.chronicle);
  var hadLog=Array.isArray(st.log);fix(!hadLog,'工作动态');
  st.log=_arr(st.log).filter(function(l){return l&&typeof l==='object';})
@@ -9540,6 +9709,7 @@ wheat:'<path d="M12 21V9"/><path d="M12 9C12 6 10.5 4 8 3c0 3 .8 5 4 6z"/><path 
 function icon12(name){
  return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON12[name]||ICON12.star)+'</svg>';
 }
+window.__icon12=icon12;
 function stripEmoji12(s){
  s=String(s==null?'':s);var out='';
  for(var i=0;i<s.length;i++){
@@ -10529,7 +10699,10 @@ try{
  var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
  if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
 }catch(e){}
-window.__qy14={version:'v15',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+window.__qy16={version:'v16',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
+ genEvent:genEvent,chooseEvent:chooseEvent16,eventPool:eventPool,disciplineProb:disciplineProb,catOf:evCat16,
+ state:function(){return S;}};
+window.__qy14={version:'v16',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
  close:closeScene14,step:stepWalk14,collide:collide14,
  walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
  sceneOpen:function(){return scene14Open;}};
@@ -10719,11 +10892,11 @@ try{
   var profile=document.getElementById('profile');
   if(profile){
    var L=document.createElement('div');L.className='sidebtns l';
-   L.innerHTML='<button type="button" data-side="bio9">档案</button><button type="button" data-side="titles11">称号</button>'+
-    '<button type="button" data-side="achieve">成就</button>';
+   L.innerHTML='<button type="button" data-side="bio9"><span class="sic">'+window.__icon12('doc')+'</span>档案</button><button type="button" data-side="titles11"><span class="sic">'+window.__icon12('medal')+'</span>称号</button>'+
+    '<button type="button" data-side="achieve"><span class="sic">'+window.__icon12('trophy')+'</span>成就</button>';
    var R=document.createElement('div');R.className='sidebtns r';
-   R.innerHTML='<button type="button" data-side="team">班子</button><button type="button" data-side="faction">派系</button>'+
-    '<button type="button" data-side="report">战报</button>';
+   R.innerHTML='<button type="button" data-side="team"><span class="sic">'+window.__icon12('users')+'</span>班子</button><button type="button" data-side="faction"><span class="sic">'+window.__icon12('flag')+'</span>派系</button>'+
+    '<button type="button" data-side="report"><span class="sic">'+window.__icon12('chart')+'</span>战报</button>';
    profile.appendChild(L);profile.appendChild(R);
    Array.prototype.forEach.call(profile.querySelectorAll('[data-side]'),function(b){
     b.addEventListener('click',function(){goPanel(b.getAttribute('data-side'));});
@@ -10762,5 +10935,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v15 listening on port ' + port);
+ console.log('qingyun modern career sim v16 listening on port ' + port);
 });
