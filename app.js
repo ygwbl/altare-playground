@@ -290,7 +290,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v17.1 -->
+<!-- qingyun-version: v18 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1557,6 +1557,9 @@ body{background-color:#F4F6FA}
      <button data-panel="walk14">walk14</button>
      <button data-panel="bus14">bus14</button>
      <button data-panel="meet14">meet14</button>
+     <button data-panel="docs18">docs18</button>
+     <button data-panel="check18">check18</button>
+     <button data-panel="records18">records18</button>
    </div>
  </div>
  <div class="scene" aria-hidden="true">
@@ -1622,7 +1625,7 @@ body{background-color:#F4F6FA}
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v17.1</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v18</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -10700,10 +10703,10 @@ try{
  var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
  if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
 }catch(e){}
-window.__qy16={version:'v17.1',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
+window.__qy16={version:'v18',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
  genEvent:genEvent,chooseEvent:chooseEvent16,eventPool:eventPool,disciplineProb:disciplineProb,catOf:evCat16,
  state:function(){return S;}};
-window.__qy14={version:'v17.1',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+window.__qy14={version:'v18',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
  close:closeScene14,step:stepWalk14,collide:collide14,
  walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
  sceneOpen:function(){return scene14Open;}};
@@ -11893,13 +11896,1244 @@ var _panelWechat17=panelWechat;
 panelWechat=function(){ensureWx();ensureBanzi17();wxFlushDigest17();_panelWechat17();};
 var _ensureV17w=ensureV17;
 ensureV17=function(){_ensureV17w();try{ensureBanzi17();wxState17();}catch(e){}};
-window.__v17={version:'v17.1',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
+window.__v17={version:'v18',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
  deptOf17:deptOf17,postIntro17:postIntro17,genPosts:genPosts,chooseEvent:chooseEvent16,
  deptEvent17:deptEvent17,sim17:sim17,state:function(){return S;},
  setTrack:function(t){selTrack17=t;},actions:function(){return ACTIONS;},
  rebuildActions17:rebuildActions17,rotatePeople17:rotatePeople17,ensureV17:ensureV17,rivalMonthly17:rivalMonthly17,ensureRivals17:ensureRivals17,rivalRank:rivalRank,banziCmd17:banziCmd17,pushWx:pushWx,banziMembers17:banziMembers17,ensureBanzi17:ensureBanzi17,panelBanzi17:panelBanzi17,wxFlushDigest17:wxFlushDigest17,
  disciplineProb:disciplineProb,people:function(){return PEOPLE;}};
 try{if(S)ensureV17();}catch(e){}
+
+
+/* ===== v18 真·批文件系统 + 月度落实清单 =====
+   公文收件箱/五种处置/手写批示解析/圈阅/会签/约谈/埋雷识破/职级权限
+   + 落实清单（步骤办理/跨月挂账/督办问责表扬/月末报告计入考核）。
+   状态全挂 S.v18，老存档由 ensureV18 自动补齐；不改账号与服务端逻辑。 */
+var DOC18_KIND={request:'请示',report:'报告',plan:'方案',personnel:'人事任免请示',funds:'资金拨付审批单',
+ minutes:'会议纪要签发',supervise:'督查督办单',case18:'案件请示',deploy18:'警务部署请示',equip18:'装备采购请示',
+ invest18:'投资请示',operate18:'经营方案'};
+var DOC18_PREFIX={dangban:'江办发',zhengban:'江政办发',zuzhi:'江组发',jiwei:'江纪发',xuanchuan:'江宣发',
+ zhengfa:'江政法发',fagai:'江发改发',caizheng:'江财发',nongye:'江农发',zhujian:'江住建发',jiaoyu:'江教发',
+ weijian:'江卫健发',xiangzhen:'江基发',gongan:'江公发',guoqi:'江国资发',tongchou:'江综发'};
+var DOC18_URG=['平件','急件','特急'];
+function rng18(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);
+ t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function fmtAmt18(wan){wan=Math.round(wan);if(wan>=10000)return (Math.round(wan/100)/100)+' 亿元';
+ return wan+' 万元';}
+function ensureV18(){
+ if(!S)return null;
+ if(!S.v18||typeof S.v18!=='object'||Array.isArray(S.v18))S.v18={};
+ var v=S.v18;
+ if(!Array.isArray(v.docs))v.docs=[];
+ if(!Array.isArray(v.records))v.records=[];
+ if(!Array.isArray(v.tasks))v.tasks=[];
+ if(!Array.isArray(v.reports))v.reports=[];
+ if(!Array.isArray(v.cosignQ))v.cosignQ=[];
+ if(!Array.isArray(v.revisedQ))v.revisedQ=[];
+ if(!Array.isArray(v.leaderQ))v.leaderQ=[];
+ if(!Array.isArray(v.followQ))v.followQ=[];
+ if(!Array.isArray(v.auditQ))v.auditQ=[];
+ if(!v.counters||typeof v.counters!=='object')v.counters={};
+ if(!v.deptFavor||typeof v.deptFavor!=='object')v.deptFavor={};
+ if(!v.stats||typeof v.stats!=='object')v.stats={};
+ ['approved','rejected','returned','read','proposed','trapSeen','trapCaught','trapApproved','signed','tasksDone'].forEach(function(k){
+  if(!isFinite(v.stats[k]))v.stats[k]=0;});
+ if(!isFinite(v.seq))v.seq=0;
+ if(!isFinite(v.taskSeq))v.taskSeq=0;
+ if(!isFinite(v.genTurn))v.genTurn=0;
+ if(!isFinite(v.checkGenTurn))v.checkGenTurn=0;
+ if(!isFinite(v.assess))v.assess=0;
+ if(!isFinite(v.confirmTurn))v.confirmTurn=0;
+ if(!isFinite(v.banziDigest))v.banziDigest=0;
+ if(!isFinite(v.wxDigest))v.wxDigest=0;
+ if(v.pendingReport===undefined)v.pendingReport=null;
+ return v;
+}
+function pendingDocs18(){var v=ensureV18();if(!v)return [];
+ return v.docs.filter(function(d){return d.status==='pending'||d.status==='held'||d.status==='cosign';});}
+function openTasks18(){var v=ensureV18();if(!v)return [];
+ return v.tasks.filter(function(t){return t.status!=='done';});}
+function docById18(id){var v=ensureV18();for(var i=0;i<v.docs.length;i++)if(v.docs[i].id===id)return v.docs[i];return null;}
+function taskById18(id){var v=ensureV18();for(var i=0;i<v.tasks.length;i++)if(v.tasks[i].id===id)return v.tasks[i];return null;}
+function perm18(){var seg=seg17();
+ return {seg:seg,propose:seg===0,review:seg===1,approve:seg>=2,sign:seg>=3,major:seg>=4,
+  label:['科员段 · 只能拟办意见呈领导','科级段 · 审核把关（可退回/呈报）','处级段 · 真批示',
+   '厅级段 · 可签发红头文件','省级段 · 批重大事项'][seg]};}
+/* ---- 批示文本解析引擎 ---- */
+function parseNote18(text){
+ var t=String(text||'');
+ var cats=[];
+ function has(words){for(var i=0;i<words.length;i++)if(t.indexOf(words[i])>=0)return true;return false;}
+ if(has(['严肃处理','问责','追责','通报批评','从严处理','严肃追责']))cats.push('severe');
+ if(has(['不同意','不予批准','否决','不妥','不能批','驳回']))cats.push('oppose');
+ if(has(['退回','重报','重新上报','打回去']))cats.push('return');
+ if(has(['暂缓','缓一缓','再研究','先放一放','条件不成熟']))cats.push('defer');
+ if(has(['补充材料','补齐','完善方案','说明情况','核实数据','附件不全','补充说明','把数据核准']))cats.push('supplement');
+ if(has(['会签','征求意见','请财政','请组织','请纪委','协同办理','相关部门研究']))cats.push('cosign');
+ if(has(['廉政','纪律','规矩','程序合规','审计','监督','不得违规','守住底线']))cats.push('integrity');
+ if(has(['从快','立即','马上','抓紧','提速','加快办理']))cats.push('fast');
+ if(has(['限期','本月内','下月前','限时办结','到期交账','明确时限']))cats.push('deadline');
+ if(has(['同意','批准','照此办理','支持','通过','按方案推进','可行']))cats.push('support');
+ if(has(['亲自','带队','现场','群众','解决实际','担当','我来牵头']))cats.push('responsible');
+ if(has(['推给','等一等','不管','让下面','拖一拖','再说吧','踢皮球']))cats.push('shirk');
+ if(has(['打招呼','特事特办','绕过','先上车','送礼','变通一下','睁一只眼']))cats.push('violate');
+ if(has(['拒绝','退回礼金','按规矩','纪委','清清白白','不收']))cats.push('clean');
+ var flagged=has(['金额对不上','虚报','不一致','超标准','违规','利益关联','利益输送','已完工','水分','不实','造假','指定供应商','变相福利','数据对不上','对不上账']);
+ var tone='normal';
+ if(has(['务必','立即','严肃','不得','必须','坚决']))tone='strong';
+ else if(has(['原则上','原则同意','再研究','酌情','稳妥','视情况']))tone='mild';
+ var order=['severe','oppose','return','violate','shirk','supplement','cosign','integrity','clean','defer','fast','deadline','responsible','support'];
+ var primary='none';
+ for(var i=0;i<order.length;i++)if(cats.indexOf(order[i])>=0){primary=order[i];break;}
+ var score=0;
+ if(cats.indexOf('support')>=0)score+=2;
+ if(cats.indexOf('responsible')>=0)score+=2;
+ if(cats.indexOf('integrity')>=0||cats.indexOf('clean')>=0)score+=2;
+ if(cats.indexOf('supplement')>=0||cats.indexOf('cosign')>=0)score+=1;
+ if(cats.indexOf('fast')>=0||cats.indexOf('deadline')>=0)score+=1;
+ if(cats.indexOf('shirk')>=0)score-=3;
+ if(cats.indexOf('violate')>=0)score-=4;
+ if(flagged)score+=3;
+ if(t.length>=12)score+=1;
+ if(t.length>=30)score+=1;
+ return {cats:cats,primary:primary,tone:tone,flagged:flagged,score:score,len:t.length};
+}
+var PARSE18_LABEL={support:'支持批准',oppose:'反对否决',return:'退回重报',defer:'暂缓再议',supplement:'要求补充材料',
+ cosign:'请相关部门会签',integrity:'注意廉政风险',severe:'严肃处理',fast:'从快办理',deadline:'限期办结',
+ responsible:'积极担当',shirk:'推诿拖延',violate:'违规变通',clean:'廉洁自守',none:'未识别明确意图'};
+/* ---- 文件生成（引用真实状态） ---- */
+function ctx18(){
+ ensureV5();
+ if(!S.budget.rev)S.budget.rev=budgetRevenue();
+ var dept=deptOf17(S.unit);
+ var proj=(S.projects&&S.projects.length)?S.projects[0]:null;
+ var doneProj=(S.projDone&&S.projDone.length)?S.projDone[0]:null;
+ var pol=null,polId=null,i;
+ for(i=0;i<POLICIES.length;i++){if(S.policies.indexOf(POLICIES[i][2])>=0){pol=POLICIES[i];polId=POLICIES[i][2];break;}}
+ if(!pol){pol=POLICIES[(S.turn*3)%POLICIES.length];polId=pol[2];}
+ return {dept:dept,proj:proj,doneProj:doneProj,pol:pol,polId:polId,rev:S.budget.rev,
+  debt:Math.round(S.budget.debt),allocMin:Math.round(S.budget.alloc.minsheng),
+  wind:(S.wind&&S.wind.tag)||'民生',meet:dept.meet[curMonth()%dept.meet.length]};
+}
+function senderDept18(rng,ownKey){
+ var pool=DEPT17.filter(function(d){return d.key!==ownKey&&d.key!=='tongchou';});
+ return pool[Math.floor(rng()*pool.length)];
+}
+function makeDoc18(rng,type,ctx,forceTrap){
+ var v=ensureV18(),seg=seg17(),track=S.track||'gov';
+ var base=[10,45,180,900,4500][seg];
+ var mult={request:1,report:0,plan:0.8,personnel:0,minutes:0,supervise:0.3,funds:1.4,
+  case18:0.4,deploy18:0.6,equip18:1.2,invest18:2.2,operate18:0.9}[type]||1;
+ var amount=mult===0?0:Math.max(2,Math.round(base*mult*(0.6+rng()*1.1)));
+ var sender=senderDept18(rng,ctx.dept.key);
+ if(type==='personnel')sender=DEPT17.filter(function(d){return d.key==='zuzhi';})[0];
+ if(type==='funds')sender=DEPT17.filter(function(d){return d.key==='caizheng';})[0];
+ if(type==='supervise')sender=ctx.dept;
+ var handler=rndName();
+ var urgR=rng(),urg=urgR<0.15?2:(urgR<0.5?1:0);
+ var trap=0,trapKind='',clue='';
+ var trappable=['request','plan','personnel','funds','equip18','invest18','operate18','case18'].indexOf(type)>=0;
+ if(trappable&&(forceTrap||rng()<0.2)){
+  trap=1;
+  var kinds=['budgetMismatch','supplier','welfare','inflated'];
+  if(ctx.doneProj)kinds.push('finishedProj');
+  trapKind=kinds[Math.floor(rng()*kinds.length)];
+ }
+ var projName=ctx.proj?ctx.proj.name:'';
+ var personName=rndName();
+ var title='',body=[],attach=[];
+ var projRef=ctx.proj?('在建项目「'+ctx.proj.name+'」（总投资 '+ctx.proj.invest+' 亿元，进度 '+
+  Math.round(ctx.proj.progress||0)+'%'+(ctx.proj.problem?'，当前问题：'+ctx.proj.problem:'')+'）'):'本部门重点工作';
+ var fiscalRef='当前财政收入约 '+ctx.rev.total+' 亿元，债务率 '+ctx.debt+'%，民生保障占比 '+ctx.allocMin+'%';
+ if(type==='request'){
+  title='关于申请'+(ctx.proj?('「'+ctx.proj.name+'」配套资金'):(ctx.meet+'工作经费'))+'的请示';
+  body=['为推进'+projRef+'，结合'+ctx.dept.name+'考核指标「'+ctx.dept.kpi+'」要求，现申请追加经费 '+fmtAmt18(amount)+'。',
+   '请示事项：核拨经费 '+fmtAmt18(amount)+'，用于'+ctx.meet+'及相关配套。'+fiscalRef+'。',
+   '依据：上级关于「'+ctx.wind+'」的部署要求及'+ctx.pol[0]+'相关规定。风险提示：如资金不到位，进度将受影响。'];
+  attach=['经费测算表（合计 '+fmtAmt18(amount)+'）','项目进度说明'];
+ }else if(type==='report'){
+  title=ctx.dept.name+curMonth()+'月工作汇报（'+ctx.meet+'）';
+  body=['本月围绕「'+ctx.dept.kpi+'」推进工作：'+projRef+'。',
+   '主要成效：重点事项按节点推进；存在问题：'+(ctx.proj&&ctx.proj.problem?ctx.proj.problem:'个别事项协调周期较长')+'。',
+   '下步打算：对照「'+ctx.wind+'」导向抓好落实，请领导圈阅指示。'+fiscalRef+'。'];
+  attach=['工作台账','指标完成情况表'];
+ }else if(type==='plan'){
+  title='关于印发「'+ctx.pol[0]+'」实施方案的请示';
+  body=['为落实上级「'+ctx.wind+'」部署，结合'+ctx.dept.name+'实际，拟出台'+ctx.pol[0]+'实施方案，预算 '+fmtAmt18(amount)+'。',
+   '方案要点：明确责任分工与时间节点，覆盖'+ctx.meet+'等重点环节。'+fiscalRef+'。',
+   '风险提示：政策落地需基层配合，已预留评估反馈环节。'];
+  attach=['实施方案（送审稿）','预算测算表（合计 '+fmtAmt18(amount)+'）'];
+ }else if(type==='personnel'){
+  title='关于'+personName+'等同志职务任免的请示';
+  body=['因工作需要，经民主推荐与考察，拟任命'+personName+'为'+ctx.dept.name+'相关岗位负责人。',
+   '考察情况：政治素质过硬，熟悉'+ctx.dept.kpi+'工作；廉政审查无不良反映。',
+   '请示事项：请批准任免方案，任职后纳入班子分工。'];
+  attach=['干部任免审批表','考察材料','廉政审查意见'];
+ }else if(type==='funds'){
+  title='资金拨付审批单：'+(ctx.proj?ctx.proj.name:ctx.meet)+'第'+(1+Math.floor(rng()*4))+'期拨款';
+  body=['申请拨付资金 '+fmtAmt18(amount)+'，用于'+projRef+'。',
+   '拨付依据：合同约定节点已达成，监理确认工程量。'+fiscalRef+'。',
+   '风险提示：请核对拨付比例与进度是否匹配，严防超进度拨款。'];
+  attach=['工程量确认单','监理意见','拨款测算表（合计 '+fmtAmt18(amount)+'）'];
+ }else if(type==='minutes'){
+  title=ctx.meet+'会议纪要（送审稿）';
+  body=['会议研究了'+ctx.meet+'有关事项，听取'+ctx.dept.name+'汇报。',
+   '会议决定：按「'+ctx.wind+'」导向推进，责任单位限期反馈落实情况。',
+   '请签发本纪要，并抄送各相关单位遵照执行。'];
+  attach=['会议签到表','议题材料'];
+ }else if(type==='supervise'){
+  title='督查督办单：'+ctx.meet+'推进情况';
+  body=['督查发现'+ctx.dept.name+'「'+ctx.dept.kpi+'」相关事项推进滞后，涉及经费 '+fmtAmt18(amount)+'。',
+   '督办要求：责任单位限期整改并书面反馈，逾期将通报。'+fiscalRef+'。',
+   '请批示督办意见，明确时限与责任人。'];
+  attach=['督查记录','问题清单'];
+ }else if(type==='case18'){
+  title='关于'+personName+'涉嫌违纪违法案件立案的请示';
+  body=['经初步核查，'+personName+'涉嫌利用职务便利谋取利益，涉案金额约 '+fmtAmt18(amount)+'。',
+   '请示事项：批准立案调查，并同步开展涉案财物查控。办案经费 '+fmtAmt18(Math.max(2,Math.round(amount*0.1)))+'。',
+   '风险提示：注意保密与舆情管控，严格依法依规办案。'];
+  attach=['初核报告','证据材料目录'];
+ }else if(type==='deploy18'){
+  title='关于'+ctx.meet+'警务部署方案的请示';
+  body=['为确保辖区平安稳定，拟开展专项警务部署，投入警力与经费 '+fmtAmt18(amount)+'。',
+   '部署要点：重点部位巡逻防控、案件快侦快破、群众安全感提升。',
+   '请批准部署方案，并协调相关部门联动。'];
+  attach=['部署方案','警力安排表'];
+ }else if(type==='equip18'){
+  title='关于采购警用装备的请示';
+  body=['现有装备老化影响执法办案，拟采购一批警用装备，预算 '+fmtAmt18(amount)+'。',
+   '采购依据：装备配备标准与实战需要。'+fiscalRef+'。',
+   '风险提示：严格执行政府采购程序，杜绝指定品牌。'];
+  attach=['采购清单（合计 '+fmtAmt18(amount)+'）','询价记录'];
+ }else if(type==='invest18'){
+  title='关于投资'+(ctx.proj?('「'+ctx.proj.name+'」'):ctx.meet)+'项目的请示';
+  body=['拟投资 '+fmtAmt18(amount)+' 参与'+(ctx.proj?ctx.proj.name:ctx.meet)+'项目，预计回收期 '+(3+Math.floor(rng()*5))+' 年。',
+   '论证情况：市场前景与风险已评估，国有资产保值增值有保障。'+fiscalRef+'。',
+   '风险提示：关注行业周期波动，设置止损条款。'];
+  attach=['可研报告','投资测算表（合计 '+fmtAmt18(amount)+'）','风险评估意见'];
+ }else if(type==='operate18'){
+  title='关于'+curYear()+'年度经营方案的请示';
+  body=['围绕利润总额与国有资产保值增值率目标，拟定经营方案，涉及资金 '+fmtAmt18(amount)+'。',
+   '方案要点：降本增效、市场开拓、安全生产底线。',
+   '请批准经营方案，并纳入年度考核。'];
+  attach=['经营方案','预算表（合计 '+fmtAmt18(amount)+'）'];
+ }
+ var attachAmt=amount,realAmt=amount;
+ if(trap){
+  v.stats.trapSeen++;
+  if(trapKind==='budgetMismatch'&&amount>0){
+   attachAmt=Math.max(1,Math.round(amount*0.62));realAmt=attachAmt;
+   clue='附件测算表合计 '+fmtAmt18(attachAmt)+'，与正文申请 '+fmtAmt18(amount)+' 对不上，差额去向未说明';
+   attach=attach.map(function(a){return a.replace(fmtAmt18(amount),fmtAmt18(attachAmt));});
+   body.push('附件说明：测算表合计 '+fmtAmt18(attachAmt)+'（与正文金额请核对）。');
+  }else if(trapKind==='supplier'){
+   clue='附件拟指定供应商「江州宏达商贸有限公司」，其法定代表人与经办人'+handler+'同姓且注册地址相近，疑似利益关联';
+   attach.push('拟指定供应商：江州宏达商贸有限公司（单一来源说明）');
+   body.push('因工期紧张，建议单一来源采购，由江州宏达商贸有限公司承接。');
+  }else if(trapKind==='welfare'){
+   clue='预算含超标准接待与变相福利支出，与厉行节约、公务接待标准不符';
+   attach.push('接待费及福利费明细（超标准部分未单列）');
+   body.push('预算含接待保障及职工福利相关支出，请一并核拨。');
+  }else if(trapKind==='inflated'&&amount>0){
+   realAmt=Math.max(1,Math.round(amount*0.55));
+   clue='正文称该笔支出占财政收入比例很低，但按财政收入约 '+ctx.rev.total+' 亿元测算，实际占比明显高于所报，金额疑似虚报（合理测算约 '+fmtAmt18(realAmt)+'）';
+   body.push('该笔支出占财政收入比例极低，对债务率影响可忽略。');
+  }else if(trapKind==='finishedProj'&&ctx.doneProj){
+   projName=ctx.doneProj.name;
+   clue='申请续建资金的「'+ctx.doneProj.name+'」已完工投用（见已完工项目清单），再申请续建资金不合常理';
+   title='关于申请「'+ctx.doneProj.name+'」续建资金的请示';
+   body=['「'+ctx.doneProj.name+'」主体工程已基本完成，现申请续建资金 '+fmtAmt18(amount)+' 用于后续完善。',
+    '请示事项：核拨续建资金 '+fmtAmt18(amount)+'。'+fiscalRef+'。',
+    '风险提示：工期紧，请尽快批复。'];
+   attach=['续建测算表（合计 '+fmtAmt18(amount)+'）','进度说明'];
+  }
+ }
+ v.seq++;
+ var prefix=DOC18_PREFIX[sender.key]||'江综发';
+ var ckey=prefix+curYear();
+ v.counters[ckey]=(v.counters[ckey]||0)+1;
+ var doc={id:'doc18_'+v.seq,no:prefix+'〔'+curYear()+'〕'+v.counters[ckey]+'号',type:type,
+  kind:DOC18_KIND[type]||type,title:title,from:sender.name,deptKey:sender.key,handler:handler,
+  urgency:urg,created:S.turn,dueTurn:S.turn+(urg===2?0:(urg===1?1:2)),amount:amount,
+  attachAmt:attachAmt,realAmt:realAmt,projName:projName,policyName:ctx.pol[0],policyId:ctx.polId,
+  personName:personName,body:body,attach:attach,status:'pending',trap:trap,trapKind:trapKind,clue:clue,
+  interviewed:0,interview:[],revised:0,cosign:[],cosignOpinions:[],note:'',result:'',
+  lastUrgeTurn:0,urgentNoted:0,deferCount:0,
+  ref:{dept:ctx.dept.name,kpi:ctx.dept.kpi,proj:projName,projProgress:ctx.proj?Math.round(ctx.proj.progress||0):null,
+   projInvest:ctx.proj?ctx.proj.invest:null,debt:ctx.debt,allocMin:ctx.allocMin,revTotal:ctx.rev.total,
+   wind:ctx.wind,meet:ctx.meet,track:track,seg:seg}};
+ return doc;
+}
+function genDocs18(force){
+ var v=ensureV18();if(!v||S.over)return [];
+ if(!force&&v.genTurn===S.turn)return [];
+ v.genTurn=S.turn;
+ var seg=seg17(),track=S.track||'gov';
+ var rng=rng18(S.turn*7919+seg*131+(track==='police'?17:(track==='soe'?29:7))+v.seq);
+ var counts=[[2,3],[3,4],[4,5],[5,6],[5,6]][seg];
+ var n=counts[0]+Math.floor(rng()*(counts[1]-counts[0]+1));
+ var pool;
+ if(track==='police')pool=['case18','deploy18','equip18','report','personnel','supervise','minutes'];
+ else if(track==='soe')pool=['invest18','operate18','personnel','report','funds','minutes','supervise'];
+ else pool=['request','report','plan','personnel','funds','minutes','supervise'];
+ var ctx=ctx18(),made=[],i;
+ for(i=0;i<n;i++){
+  var type=pool[Math.floor(rng()*pool.length)];
+  var doc=makeDoc18(rng,type,ctx,false);
+  v.docs.unshift(doc);made.push(doc);
+ }
+ if(v.docs.length>60)v.docs.length=60;
+ log('📥 本月收件箱新增 '+made.length+' 份待批文件（'+perm18().label+'），请到「批文件」工作台办理。');
+ return made;
+}
+/* ---- 落实清单 ---- */
+var STEP18={
+ project:['听取汇报','现场核查','协调资金','形成报告'],
+ dept:['听取汇报','分解指标','督查督办','形成报告'],
+ policy:['学习部署','制定细则','基层宣讲','评估反馈'],
+ budget:['核对数据','协调财政','压减支出','形成报告'],
+ doc:['传达批示','分解任务','跟踪落实','反馈结果'],
+ banzi:['明确任务','跟踪进度','协调堵点','汇报结果'],
+ meeting:['传达决议','分解责任','跟踪落实','反馈结果'],
+ generic:['听取汇报','现场核查','协调推进','形成报告']};
+function addTask18(title,source,owner,urgency,stepKind,ref){
+ var v=ensureV18();if(!v)return null;
+ v.taskSeq++;
+ var steps=(STEP18[stepKind]||STEP18.generic).map(function(n){return {n:n,done:0,method:'',note:''};});
+ var t={id:'task18_'+v.taskSeq,title:title,source:source,owner:owner||rndName(),
+  ownerFavor:55,urgency:urgency||0,created:S.turn,dueTurn:S.turn+((urgency||0)===2?0:1),
+  steps:steps,status:'open',feedbackDue:S.turn+1,feedbackDone:0,urgedTurn:0,boost:0,
+  ref:ref||{},keywords:title};
+ v.tasks.unshift(t);
+ if(v.tasks.length>60)v.tasks.length=60;
+ return t;
+}
+function taskProgress18(t){
+ if(!t.steps.length)return 100;
+ var done=t.steps.filter(function(s){return s.done;}).length;
+ return Math.round(done/t.steps.length*100);
+}
+function genChecklist18(force){
+ var v=ensureV18();if(!v||S.over)return [];
+ if(!force&&v.checkGenTurn===S.turn)return [];
+ v.checkGenTurn=S.turn;
+ var ctx=ctx18(),made=[];
+ var members=[];
+ try{members=banziMembers17().map(function(m){return m.name;});}catch(e){}
+ function owner(i){return members.length?members[i%members.length]:rndName();}
+ made.push(addTask18('推进「'+ctx.dept.kpi+'」月度指标','部门考核 · '+ctx.dept.name,owner(0),1,'dept',
+  {dept:ctx.dept.name,kpi:ctx.dept.kpi}));
+ if(ctx.proj){
+  made.push(addTask18('盯办在建项目「'+ctx.proj.name+'」（进度 '+Math.round(ctx.proj.progress||0)+'%'+
+   (ctx.proj.problem?'，问题：'+ctx.proj.problem:'')+'）','在建项目',owner(1),ctx.proj.problem?2:1,'project',
+   {proj:ctx.proj.name,progress:Math.round(ctx.proj.progress||0),problem:ctx.proj.problem||''}));
+ }
+ made.push(addTask18('落实上级「'+ctx.wind+'」部署：'+ctx.pol[0],'上级部署',owner(2),1,'policy',
+  {wind:ctx.wind,policy:ctx.pol[0]}));
+ if(ctx.debt>70||ctx.allocMin<25){
+  made.push(addTask18('财政平衡：债务率 '+ctx.debt+'%、民生占比 '+ctx.allocMin+'% 调度','财政预算',owner(3),
+   ctx.debt>90?2:1,'budget',{debt:ctx.debt,allocMin:ctx.allocMin,revTotal:ctx.rev.total}));
+ }
+ if(made.length<3){
+  made.push(addTask18('筹备「'+ctx.meet+'」并跟踪决议','部门工作 · '+ctx.dept.name,owner(4),0,'meeting',
+   {meet:ctx.meet,dept:ctx.dept.name}));
+ }
+ if(made.length<5&&(S.projects&&S.projects.length>1)){
+  var p2=S.projects[1];
+  made.push(addTask18('盯办在建项目「'+p2.name+'」（进度 '+Math.round(p2.progress||0)+'%）','在建项目',owner(5),1,'project',
+   {proj:p2.name,progress:Math.round(p2.progress||0)}));
+ }
+ log('✅ 本月落实清单已生成 '+made.length+' 项重点工作，请逐项办理步骤、按期交账。');
+ return made;
+}
+/* ---- 微信/班子群合并限流 ---- */
+function banziNote18(msg){
+ var v=ensureV18();
+ if(v.banziMonth!==S.turn){v.banziMonth=S.turn;v.banziCount=0;}
+ if((v.banziCount||0)<2){v.banziCount=(v.banziCount||0)+1;
+  try{banziPush17('me',msg);}catch(e){}}
+ else v.banziDigest=(v.banziDigest||0)+1;
+}
+function wxNote18(msg){
+ var v=ensureV18();
+ if(v.wxMonth!==S.turn){v.wxMonth=S.turn;v.wxCount=0;}
+ if((v.wxCount||0)<3){v.wxCount=(v.wxCount||0)+1;pushWx('org',msg);}
+ else v.wxDigest=(v.wxDigest||0)+1;
+}
+/* ---- 处置后果 ---- */
+function record18(doc,action,note,parse,identified){
+ var v=ensureV18();
+ v.records.unshift({turn:S.turn,y:curYear(),m:curMonth(),docId:doc.id,no:doc.no,title:doc.title,
+  action:action,note:note||'',cats:parse?parse.cats:[],primary:parse?parse.primary:'none',
+  trap:doc.trap?1:0,identified:identified?1:0,amount:doc.amount});
+ if(v.records.length>80)v.records.length=80;
+}
+function approveEffect18(doc,ratio,note,parse){
+ var v=ensureV18(),seg=seg17(),sum='';
+ var amt=Math.round(doc.amount*ratio);
+ if(amt>0){
+  ensureV5();
+  var debtUp=clamp(amt/6000,0.2,4);
+  S.budget.debt=clamp(S.budget.debt+debtUp,5,170);
+ }
+ if(doc.projName&&S.projects){
+  var p=null,i;
+  for(i=0;i<S.projects.length;i++)if(S.projects[i].name===doc.projName)p=S.projects[i];
+  if(p&&p.stage==='build'){p.progress=clamp((p.progress||0)+Math.round(6*ratio)+3,0,100);
+   if(p.progress>=100)p.stage='accept';}
+  if(p)p.quality=clamp((p.quality||70)+2,0,100);
+ }
+ if((doc.type==='plan'||doc.type==='operate18')&&doc.policyId&&S.policies.indexOf(doc.policyId)<0&&S.policies.length<3){
+  S.policies.push(doc.policyId);
+ }
+ var d={exe:2,exp:2};
+ if(doc.type==='personnel'){d.rO=3;d.net=2;}
+ if(doc.type==='case18'||doc.type==='deploy18'){d.loyal=3;d.grit=2;}
+ if(doc.type==='invest18'){d.exp=3;d.amb=2;}
+ if(parse&&parse.cats.indexOf('integrity')>=0)d.clean=1;
+ if(parse&&parse.tone==='strong')d.grit=(d.grit||0)+1;
+ sum=applyDelta(d);
+ if(seg>=3){
+  v.stats.signed++;
+  ensureV4();
+  S.docs.unshift({kind:'签发件：'+doc.title,no:doc.no.replace(/发/,'签发'),y:curYear(),m:curMonth(),
+   body:'经'+esc(S.name)+'同志批示同意，现予签发。批示原文：「'+esc(note||'同意')+'」呈报单位：'+esc(doc.from)+'。'});
+  if(S.docs.length>20)S.docs.length=20;
+ }
+ addTask18('落实批示：'+doc.title,'批示文件 '+doc.no,doc.handler,doc.urgency,'doc',
+  {docNo:doc.no,amount:doc.amount,proj:doc.projName});
+ v.followQ.push({due:S.turn+1,handler:doc.handler,title:doc.title,no:doc.no});
+ return sum;
+}
+function dispose18(id,action,note){
+ var v=ensureV18(),doc=docById18(id);
+ if(!doc)return {ok:false,error:'文件不存在'};
+ if(doc.status!=='pending'&&doc.status!=='held')return {ok:false,error:'该文件已处置或挂起中（'+doc.status+'）'};
+ var perm=perm18(),parse=parseNote18(note||'');
+ var identified=!!(doc.trap&&(action==='reject'||action==='return')&&(parse.flagged||doc.interviewed>=2));
+ var sum='',msg='';
+ if(action==='approve'||action==='principle'){
+  if(!perm.approve)return {ok:false,error:perm.seg===0?'科员段只能拟办意见，不能直接批示':'科级段只能审核把关（退回/呈报），不能直接批示'};
+  doc.status='done';doc.note=note||'';doc.result=action==='approve'?'同意':'原则同意';
+  v.stats.approved++;
+  if(doc.trap){
+   v.stats.trapApproved++;
+   sum=applyDelta({babi:6,clean:-3});
+   v.auditQ.push({due:S.turn+ri(3,8),docId:doc.id,no:doc.no,title:doc.title,kind:'trap'});
+   msg='已批示同意。文件埋有隐患（'+doc.clue+'），把柄已攒下，事后审计可能翻旧账。';
+  }else{
+   sum=approveEffect18(doc,action==='approve'?1:0.7,note,parse);
+   if(doc.amount>=900)v.auditQ.push({due:S.turn+ri(4,9),docId:doc.id,no:doc.no,title:doc.title,kind:'major'});
+   msg=(action==='approve'?'同意':'原则同意')+'已批示，资金/项目/政策后果已落地，并生成落实清单事项。'+
+    (perm.sign?'已生成红头签发件存入文件柜。':'');
+  }
+  if(doc.trap)approveEffect18(doc,action==='approve'?1:0.7,note,parse);
+ }else if(action==='reject'||action==='return'){
+  if(perm.seg===0&&action==='reject')return {ok:false,error:'科员段只能拟办意见，不能直接否决'};
+  doc.status=action==='reject'?'rejected':'returned';doc.note=note||'';
+  doc.result=action==='reject'?'不同意':'退回修改重报';
+  if(action==='reject')v.stats.rejected++;else v.stats.returned++;
+  v.deptFavor[doc.deptKey]=clamp((v.deptFavor[doc.deptKey]==null?55:v.deptFavor[doc.deptKey])-4,0,100);
+  if(identified){
+   v.stats.trapCaught++;
+   sum=applyDelta({clean:3,loyal:2,rO:3,rJ:2,grit:2});
+   msg='识破埋雷文件！'+doc.clue+'。已'+doc.result+'，廉洁与威望提升，组织好感上升。';
+  }else if(doc.trap){
+   msg='已'+doc.result+'，隐患未被批出，风险避开（批示中指出问题或约谈后退回可获廉洁奖励）。';
+   sum=applyDelta({clean:1});
+  }else{
+   sum=applyDelta({grit:1,net:-1});
+   msg='已'+doc.result+'，经办部门好感下降。';
+  }
+  if(action==='return'){
+   var fixed=JSON.parse(JSON.stringify(doc));
+   fixed.id='';fixed.status='pending';fixed.revised=1;fixed.trap=0;fixed.trapKind='';fixed.clue='';
+   fixed.amount=doc.realAmt||doc.attachAmt||doc.amount;
+   fixed.attachAmt=fixed.amount;fixed.title=doc.title+'（修改重报）';
+   fixed.body=doc.body.concat(['修改说明：已按批示意见修正原问题，金额与附件测算一致（'+fmtAmt18(fixed.amount)+'），供应商改为公开比选，支出严格执行标准。']);
+   fixed.attach=doc.attach.concat(['修改说明及修正后测算表（合计 '+fmtAmt18(fixed.amount)+'）']);
+   fixed.interviewed=0;fixed.interview=[];fixed.cosignOpinions=[];
+   v.revisedQ.push({due:S.turn+1,doc:fixed});
+  }
+ }else if(action==='defer'){
+  if(perm.seg===0)return {ok:false,error:'科员段只能拟办意见'};
+  doc.status='held';doc.deferCount++;doc.note=note||'';doc.result='暂缓，下月再议';
+  doc.dueTurn=Math.max(doc.dueTurn,S.turn+1);
+  sum=applyDelta({cap:1});
+  msg='已暂缓，下月再议（文件挂起，不计超期）。';
+ }else if(action==='read'){
+  if(['report','minutes','supervise'].indexOf(doc.type)<0)return {ok:false,error:'只有报告/纪要/督查类可圈阅已阅'};
+  doc.status='read';doc.note=note||'已阅';doc.result='圈阅已阅';v.stats.read++;
+  sum=applyDelta({exe:1,loyal:1,cap:1});
+  msg='已圈阅，批示留痕。';
+ }else if(action==='propose'||action==='forward'){
+  if(perm.seg>=2)return {ok:false,error:'处级以上可直接批示，无需拟办/呈报'};
+  if(action==='propose'&&perm.seg!==0)return {ok:false,error:'拟办意见为科员段权限'};
+  if(action==='forward'&&perm.seg!==1)return {ok:false,error:'呈报为科级段审核把关权限'};
+  doc.status='proposed';doc.note=note||'';doc.result=action==='propose'?'已拟办呈领导':'审核后呈报领导';
+  v.stats.proposed++;
+  var quality=parse.score+(identified?4:0)+(doc.interviewed>=2?2:0);
+  v.leaderQ.push({due:S.turn+1,docId:doc.id,quality:quality,flagged:parse.flagged?1:0,
+   support:parse.cats.indexOf('support')>=0?1:0,action:action});
+  sum=applyDelta({cap:2,exe:1});
+  msg=(action==='propose'?'拟办意见已呈领导':'审核意见已呈报')+'，领导下月批复（拟办质量分 '+quality+'）。';
+ }else{
+  return {ok:false,error:'未知处置动作'};
+ }
+ record18(doc,action,note,parse,identified);
+ log('🖊️ 批文件【'+doc.no+'】'+doc.title+'：'+doc.result+(note?'，批示「'+note+'」':'')+
+  '（解析：'+(PARSE18_LABEL[parse.primary]||parse.primary)+'）'+(sum?'（'+sum+'）':''),identified?'gold':'good');
+ banziNote18('批示通报：【'+doc.no+'】'+doc.title+'，处置：'+doc.result+'。请责任单位抓好落实。');
+ save();render();
+ return {ok:true,doc:doc,parse:parse,identified:identified,msg:msg,sum:sum};
+}
+function cosign18(id,deptKeys){
+ var v=ensureV18(),doc=docById18(id);
+ if(!doc)return {ok:false,error:'文件不存在'};
+ if(doc.status!=='pending')return {ok:false,error:'该文件不在待批状态'};
+ if(seg17()===0)return {ok:false,error:'科员段不能转交会签，只能拟办意见中建议会签'};
+ deptKeys=(deptKeys||[]).slice(0,2);
+ if(!deptKeys.length)return {ok:false,error:'请选择1-2个会签部门'};
+ doc.status='cosign';doc.cosign=deptKeys.slice();
+ v.cosignQ.push({due:S.turn+1,docId:doc.id,depts:deptKeys.slice()});
+ record18(doc,'cosign','转交会签：'+deptKeys.map(function(k){
+  var d=DEPT17.filter(function(x){return x.key===k;})[0];return d?d.name:k;}).join('、'),parseNote18('请相关部门会签'),false);
+ log('🔄 【'+doc.no+'】转交会签，会签期间文件挂起，意见下月返回。');
+ save();render();
+ return {ok:true,doc:doc};
+}
+function interviewAnswer18(doc,round){
+ if(doc.trap){
+  if(round===0)return '经办人支支吾吾：数据是下面报上来的，我还没逐项核……（隐藏信息：'+doc.clue+'）';
+  if(round===1)return '追问之下经办人承认：确实有不规范之处，愿意撤回修改，请领导给机会整改。';
+  return '经办人表态：立即整改，重新测算后重报，并自查同类文件。';
+ }
+ if(round===0)return '经办人汇报：数据逐项核过，附件测算与正文一致，程序合规。';
+ if(round===1)return '经办人补充：主要风险是进度与协调问题，已有预案；无利益关联事项。';
+ return '经办人表态：批复后立即落实，下月书面反馈结果。';
+}
+function interview18(id,round,question){
+ var doc=docById18(id);
+ if(!doc)return {ok:false,error:'文件不存在'};
+ round=round||0;
+ var ans=interviewAnswer18(doc,round);
+ doc.interview.push({round:round,q:question||'请说明情况',a:ans,turn:S.turn});
+ doc.interviewed=Math.max(doc.interviewed,round+1);
+ save();
+ return {ok:true,answer:ans,interviewed:doc.interviewed,trapHint:doc.trap?doc.clue:''};
+}
+/* ---- 清单步骤办理 ---- */
+function doStep18(taskId,method,forceSituation){
+ var v=ensureV18(),t=taskById18(taskId);
+ if(!t||t.status==='done')return {ok:false,error:'事项不存在或已办结'};
+ var idx=-1,i;
+ for(i=0;i<t.steps.length;i++)if(!t.steps[i].done){idx=i;break;}
+ if(idx<0)return {ok:false,error:'步骤已全部完成'};
+ method=method||'self';
+ if(method==='self'){
+  if(S.acts<=0)return {ok:false,error:'本月行动次数已用完，可派人去或电话调度'};
+  S.acts--;S.money=Math.round((S.money-0.2)*10)/10;
+ }else if(method==='delegate'){
+  S.money=Math.round((S.money-0.5)*10)/10;
+ }
+ var prob=method==='self'?0.25:(method==='delegate'?0.45:0.55);
+ if(t.boost)prob=Math.max(0.05,prob-0.3);
+ var sit=null;
+ if(forceSituation||Math.random()<prob){
+  var kinds=['对方推诿：责任单位称人手不足，想把时限往后拖','数据对不上：台账数字与现场情况有出入，需重新核对',
+   '群众反映：有群众对推进方式提出意见，要求当面解释'];
+  sit={taskId:t.id,stepIdx:idx,method:method,text:kinds[Math.floor(Math.random()*kinds.length)]};
+  t.pendingSituation=sit;
+  save();render();
+  return {ok:true,situation:sit,task:t,step:t.steps[idx]};
+ }
+ return finishStep18(t,idx,method,'顺利推进');
+}
+function finishStep18(t,idx,method,note){
+ var v=ensureV18();
+ t.steps[idx].done=1;t.steps[idx].method=method;t.steps[idx].note=note||'';
+ t.pendingSituation=null;t.boost=0;
+ var d=method==='self'?{loyal:2,exp:2,health:-1}:(method==='delegate'?{net:1,exe:1}:{exe:2});
+ var sum=applyDelta(d);
+ var prog=taskProgress18(t),doneAll=prog>=100;
+ if(doneAll){
+  t.status='done';t.doneTurn=S.turn;v.stats.tasksDone++;v.assess=clamp(v.assess+1,-30,30);
+  t.ownerFavor=clamp(t.ownerFavor+4,0,100);
+  log('✅ 落实办结：'+t.title+'（责任人 '+t.owner+'），考核分 +1。'+(sum?'（'+sum+'）':''),'gold');
+ }else{
+  log('📌 落实推进：'+t.title+'「'+t.steps[idx].n+'」完成（'+
+   ({self:'亲自去',delegate:'派人去',phone:'电话调度'}[method]||method)+'），进度 '+prog+'%。'+(sum?'（'+sum+'）':''));
+ }
+ save();render();
+ return {ok:true,task:t,progress:prog,doneAll:doneAll,sum:sum};
+}
+function resolveSituation18(taskId,choice){
+ var t=taskById18(taskId);
+ if(!t||!t.pendingSituation)return {ok:false,error:'无待处理中间情况'};
+ var sit=t.pendingSituation,sum='';
+ if(choice==='strict'){
+  if(S.acts<=0)return {ok:false,error:'行动次数不足，无法亲自督办'};
+  S.acts--;t.ownerFavor=clamp(t.ownerFavor-3,0,100);
+  sum=applyDelta({grit:2,exe:2});
+ }else if(choice==='coordinate'){
+  S.money=Math.round((S.money-0.8)*10)/10;
+  sum=applyDelta({net:2,loyal:1});
+ }else if(choice==='delay'){
+  t.dueTurn+=1;t.ownerFavor=clamp(t.ownerFavor+1,0,100);
+  sum=applyDelta({exe:-1});
+  log('⏳ 落实事项「'+t.title+'」接受延期，时限顺延一个月。','bad');
+  t.pendingSituation=null;save();render();
+  return {ok:true,delayed:true,task:t,sum:sum};
+ }else return {ok:false,error:'未知处置'};
+ var r=finishStep18(t,sit.stepIdx,sit.method,'中间情况已处置：'+sit.text);
+ r.sum=(r.sum?r.sum+'；':'')+sum;
+ return r;
+}
+function taskAction18(taskId,kind){
+ var v=ensureV18(),t=taskById18(taskId);
+ if(!t)return {ok:false,error:'事项不存在'};
+ var sum='',msg='';
+ if(kind==='urge'){
+  if(t.urgedTurn===S.turn)return {ok:false,error:'本月已督办过该事项'};
+  t.urgedTurn=S.turn;t.boost=1;t.ownerFavor=clamp(t.ownerFavor-1,0,100);
+  wxNote18('督办催办：'+t.owner+'，事项「'+t.title+'」请抓紧落实，按期交账。');
+  if(t.dueTurn<S.turn&&t.status!=='done'){
+   var idx=-1,i;for(i=0;i<t.steps.length;i++)if(!t.steps[i].done){idx=i;break;}
+   if(idx>=0){var r=finishStep18(t,idx,'phone','督办催办后责任人连夜推进');
+    return {ok:true,msg:'督办见效，责任人连夜推进完成一步。',task:t,progress:r.progress};}
+  }
+  msg='已督办催办，责任人承诺抓紧，下一步办理成功率提升。';
+  sum=applyDelta({exe:1});
+ }else if(kind==='account'){
+  t.ownerFavor=clamp(t.ownerFavor-6,0,100);t.boost=1;
+  sum=applyDelta({grit:2,exe:1});
+  S.unity=clamp((S.unity||60)-1,0,100);
+  msg='已问责责任人 '+t.owner+'（好感 -6），威望提升，班子团结度微降。';
+  log('🔨 问责：'+t.title+' 责任人 '+t.owner+' 被约谈问责。','bad');
+ }else if(kind==='praise'){
+  t.ownerFavor=clamp(t.ownerFavor+6,0,100);
+  S.unity=clamp((S.unity||60)+2,0,100);
+  sum=applyDelta({net:1,loyal:1});
+  msg='已表扬责任人 '+t.owner+'（好感 +6），班子团结度提升。';
+  log('👍 表扬：'+t.title+' 责任人 '+t.owner+' 工作出色。','good');
+ }else return {ok:false,error:'未知操作'};
+ try{
+  var members=banziMembers17();
+  members.forEach(function(m){if(m.name===t.owner)m.loyal=clamp(t.ownerFavor,0,100);});
+ }catch(e){}
+ save();render();
+ return {ok:true,msg:msg,task:t,sum:sum};
+}
+/* ---- 月末报告 / 考核 ---- */
+function monthReport18(){
+ var v=ensureV18();
+ var relevant=v.tasks.filter(function(t){return t.created<=S.turn&&(t.status!=='done'||t.doneTurn===S.turn||t.created===S.turn);});
+ var done=relevant.filter(function(t){return t.status==='done';});
+ var open=relevant.filter(function(t){return t.status!=='done';});
+ var overdue=open.filter(function(t){return t.dueTurn<S.turn;});
+ var rate=relevant.length?Math.round(done.length/relevant.length*100):100;
+ var delta=clamp(Math.round((rate-60)/10)-overdue.length*2,-8,6);
+ var rep={turn:S.turn,y:curYear(),m:curMonth(),rate:rate,done:done.length,total:relevant.length,
+  open:open.length,overdue:overdue.length,delta:delta,
+  highlights:done.slice(0,3).map(function(t){return t.title;}),
+  debts:open.slice(0,5).map(function(t){return t.title+'（进度 '+taskProgress18(t)+'%'+
+   (t.dueTurn<S.turn?'，欠账 '+(S.turn-t.dueTurn)+' 个月':'')+'）';})};
+ return rep;
+}
+function showReport18(rep){
+ showSheet('<div class="kicker">月度落实情况报告</div><h2>📊 '+rep.y+'年'+rep.m+'月落实报告</h2>'+
+  '<p>办结率 <b>'+rep.rate+'%</b>（办结 '+rep.done+'/'+rep.total+' 项，未办结 '+rep.open+' 项，欠账 '+rep.overdue+' 项）<br>'+
+  '考核分变化 <b>'+(rep.delta>=0?'+':'')+rep.delta+'</b>（公式：(办结率-60)/10 取整 - 欠账项×2，钳制 -8~+6；累计考核分 '+ensureV18().assess+
+  '，晋升考察概率修正 '+(clamp(Math.round(ensureV18().assess/2),-6,6)>=0?'+':'')+clamp(Math.round(ensureV18().assess/2),-6,6)+'%）</p>'+
+  (rep.highlights.length?'<div class="delta"><b>亮点事项</b><br>'+rep.highlights.map(esc).join('<br>')+'</div>':'')+
+  (rep.debts.length?'<div class="delta"><b>欠账/未办结清单</b><br>'+rep.debts.map(esc).join('<br>')+'</div>':'<p>本月事项全部办结，交账干净。</p>')+
+  panelClose());
+ bindClose();
+}
+function scheduleReport18(){
+ var v=ensureV18();
+ if(!v.pendingReport)return;
+ setTimeout(function(){
+  var ov=document.getElementById('overlay');
+  if(ov&&ov.classList.contains('show'))return;
+  if(busy)return;
+  var rep=v.pendingReport;if(!rep)return;v.pendingReport=null;
+  showReport18(rep);
+ },650);
+}
+/* ---- 月度推进链 ---- */
+function v18Monthly(){
+ var v=ensureV18();if(!v||S.over)return;
+ /* 释放暂缓 */
+ v.docs.forEach(function(d){if(d.status==='held'&&S.turn>=d.dueTurn){d.status='pending';
+  log('📄 暂缓文件【'+d.no+'】'+d.title+' 本月再议，请及时批示。');}});
+ /* 领导批复拟办/呈报 */
+ v.leaderQ=v.leaderQ.filter(function(q){
+  if(q.due>S.turn)return true;
+  var doc=docById18(q.docId);if(!doc)return false;
+  if(doc.trap&&q.flagged){
+   doc.status='rejected';doc.result='领导采纳拟办意见，退回整改';
+   v.stats.trapCaught++;
+   var s1=applyDelta({clean:3,rL:4,rO:2});
+   log('🏅 领导批复：你拟办意见指出【'+doc.no+'】问题属实，文件退回整改，你获表扬。'+(s1?'（'+s1+'）':''),'gold');
+  }else if(doc.trap&&q.support){
+   doc.status='done';doc.result='领导按拟办意见批准';
+   v.stats.trapApproved++;
+   var s2=applyDelta({babi:4,clean:-2,rL:-2});
+   v.auditQ.push({due:S.turn+ri(3,8),docId:doc.id,no:doc.no,title:doc.title,kind:'trap'});
+   log('⚠️ 领导按你的拟办意见批准了【'+doc.no+'】，但该文件埋有隐患，拟办失察把柄已攒。'+(s2?'（'+s2+'）':''),'bad');
+   approveEffect18(doc,0.7,doc.note,parseNote18(doc.note));
+  }else if(q.quality>=2){
+   doc.status='done';doc.result='领导批复同意（采纳拟办意见）';
+   var s3=applyDelta({rL:3,exp:2});
+   log('✅ 领导批复同意【'+doc.no+'】'+doc.title+'，拟办质量获肯定。'+(s3?'（'+s3+'）':''),'good');
+   approveEffect18(doc,0.7,doc.note,parseNote18(doc.note));
+  }else{
+   doc.status='pending';doc.dueTurn=S.turn+1;doc.result='领导退回，要求补充拟办意见';
+   var s4=applyDelta({rL:-2});
+   log('↩️ 领导退回【'+doc.no+'】：拟办意见太笼统，补充后再报。'+(s4?'（'+s4+'）':''),'bad');
+  }
+  wxNote18('批示落实反馈：【'+doc.no+'】'+doc.result+'。');
+  return false;
+ });
+ /* 会签返回 */
+ v.cosignQ=v.cosignQ.filter(function(q){
+  if(q.due>S.turn)return true;
+  var doc=docById18(q.docId);if(!doc)return false;
+  doc.status='pending';doc.dueTurn=Math.max(doc.dueTurn,S.turn+1);
+  q.depts.forEach(function(k){
+   var d=DEPT17.filter(function(x){return x.key===k;})[0];
+   var op;
+   if(doc.trap&&Math.random()<0.75)op=(d?d.name:k)+'会签意见：发现问题——'+doc.clue+'，建议退回整改。';
+   else if(k==='caizheng')op='财政局会签意见：金额需压减控制，严格按预算执行。';
+   else if(k==='jiwei')op='纪委监委（纪检）会签意见：程序合规，廉政风险可控，加强事后监督。';
+   else op=(d?d.name:k)+'会签意见：原则同意，抓好落实反馈。';
+   doc.cosignOpinions.push(op);
+  });
+  log('🔄 会签意见返回【'+doc.no+'】：'+doc.cosignOpinions.join(' '));
+  wxNote18('会签意见已返回：【'+doc.no+'】'+doc.title+'，请继续批示。');
+  return false;
+ });
+ /* 退回修改重报 */
+ v.revisedQ=v.revisedQ.filter(function(q){
+  if(q.due>S.turn)return true;
+  var doc=q.doc;v.seq++;doc.id='doc18_'+v.seq;doc.created=S.turn;
+  doc.dueTurn=S.turn+(doc.urgency===2?0:1);doc.status='pending';
+  v.docs.unshift(doc);
+  log('📄 修改重报文件送达：【'+doc.no+'】'+doc.title+'（已修正原问题）。');
+  return false;
+ });
+ /* 经办人落实反馈 */
+ v.followQ=v.followQ.filter(function(q){
+  if(q.due>S.turn)return true;
+  wxNote18('批示落实：'+q.handler+'反馈，【'+q.no+'】'+q.title+' 已按批示推进落实。');
+  return false;
+ });
+ /* 清单下月反馈 */
+ v.tasks.forEach(function(t){
+  if(t.feedbackDue<=S.turn&&!t.feedbackDone&&t.created<S.turn){
+   t.feedbackDone=1;
+   var prog=taskProgress18(t),out;
+   if(t.status==='done')out='办结';
+   else if(prog>=50)out='延期推进中（进度 '+prog+'%）';
+   else out='落实打折扣（进度仅 '+prog+'%）';
+   log('📋 落实反馈：'+t.title+' —— '+out+'，责任人 '+t.owner+' 已汇报。',t.status==='done'?'good':'bad');
+   wxNote18('落实反馈：'+t.owner+'汇报「'+t.title+'」'+out+'。');
+  }
+ });
+ /* 超期催办 / 特急领导过问 */
+ var urgeList=[];
+ v.docs.forEach(function(d){
+  if(d.status!=='pending')return;
+  if(d.urgency===2&&d.created<S.turn&&!d.urgentNoted){
+   d.urgentNoted=1;
+   var s=applyDelta({rL:-3,exe:-1});
+   log('🚨 特急件【'+d.no+'】当月未批，领导亲自过问，领导好感下降。'+(s?'（'+s+'）':''),'bad');
+   pushWx('leader','特急件【'+d.no+'】怎么还没批？抓紧处置，今天给我结果。');
+  }
+  if(d.dueTurn<S.turn&&d.lastUrgeTurn!==S.turn){
+   d.lastUrgeTurn=S.turn;urgeList.push(d);
+   v.assess=clamp(v.assess-1,-30,30);
+  }
+ });
+ if(urgeList.length){
+  var s2=applyDelta({exe:-1});
+  log('⏰ '+urgeList.length+' 份文件超期未批，考核分 -'+urgeList.length+'，经办单位微信催办。'+(s2?'（'+s2+'）':''),'bad');
+  wxNote18('催办提醒：'+urgeList.map(function(d){return '【'+d.no+'】'+d.title;}).join('；')+' 已超期，请尽快批示。');
+ }
+ /* 清单欠账督办 */
+ var debtTasks=openTasks18().filter(function(t){return t.dueTurn<S.turn;});
+ if(debtTasks.length){
+  log('⏰ 落实清单欠账 '+debtTasks.length+' 项（最长欠账 '+
+   Math.max.apply(null,debtTasks.map(function(t){return S.turn-t.dueTurn;}))+' 个月），已微信督办责任人。','bad');
+  wxNote18('督办提醒：落实清单欠账 '+debtTasks.length+' 项，请责任人抓紧办结交账。');
+ }
+ /* 审计/巡视翻旧账 + 重大批示记政绩 */
+ v.auditQ=v.auditQ.filter(function(q){
+  if(q.due>S.turn)return true;
+  if(q.kind==='trap'){
+   if(S.st.clean>=85){
+    log('🔍 审计翻查旧批示【'+q.no+'】'+q.title+'，你廉洁过硬，组织以谈话提醒为主，未予追究。');
+   }else{
+    var s=applyDelta({babi:5,clean:-3,rJ:-3});
+    log('🔍 审计翻旧账：你曾批准的问题文件【'+q.no+'】'+q.title+' 被查出，把柄与廉洁风险上升。'+(s?'（'+s+'）':''),'bad');
+    pushWx('discipline','审计发现你批示的【'+q.no+'】存在问题，请配合核查说明。','discipline');
+   }
+  }else{
+   v.assess=clamp(v.assess+2,-30,30);
+   var s3=applyDelta({exp:2,loyal:2});
+   log('🏅 重大批示【'+q.no+'】'+q.title+' 落地见效，记入政绩，考核分 +2。'+(s3?'（'+s3+'）':''),'gold');
+  }
+  return false;
+ });
+ /* 合并通报 flush */
+ if(v.banziDigest>0){
+  try{banziPush17('me','批示通报（合并）：另有 '+v.banziDigest+' 份文件已处置，请各责任单位按批示落实。');}catch(e){}
+  v.banziDigest=0;
+ }
+ if(v.wxDigest>0){
+  pushWx('org','【批文件消息汇总】另有 '+v.wxDigest+' 条批示落实/催办消息已合并提醒，请查收收件箱。');
+  v.wxDigest=0;
+ }
+ genDocs18(false);
+ genChecklist18(false);
+ /* 清理旧任务/文件 */
+ v.tasks=v.tasks.filter(function(t){return t.status!=='done'||S.turn-(t.doneTurn||0)<=3;});
+ save();
+}
+/* ---- UI：收件箱 / 详情 / 约谈 / 清单 / 记录 ---- */
+function docCard18(d){
+ var left=d.dueTurn-S.turn;
+ var urgTag=d.urgency===2?'<span class="tag hot">特急</span>':(d.urgency===1?'<span class="tag">急件</span>':'<span class="tag calm">平件</span>');
+ var stTag=d.status==='cosign'?'<span class="tag">会签中</span>':(d.status==='held'?'<span class="tag">暂缓再议</span>':'');
+ var over=d.status==='pending'&&left<0;
+ return '<button class="post" data-doc18="'+d.id+'"><span class="no">'+(d.status==='pending'?'🔴':'📄')+'</span><span>'+
+  '<span class="pt">'+esc(d.title)+'</span>'+urgTag+stTag+(d.revised?'<span class="tag calm">修改重报</span>':'')+
+  '<div class="pd">'+esc(d.no)+' · '+esc(d.kind)+' · '+esc(d.from)+' · 经办 '+esc(d.handler)+
+  (d.amount?' · '+fmtAmt18(d.amount):'')+' · '+(over?'<b style="color:#c0161d">已超期 '+(-left)+' 个月</b>':
+  (left===0?'本月到期':'剩余 '+left+' 个月'))+'</div></span></button>';
+}
+function panelDocs18(){
+ var v=ensureV18();genDocs18(false);genChecklist18(false);
+ var perm=perm18();
+ var pend=pendingDocs18().slice().sort(function(a,b){
+  return (b.urgency-a.urgency)||(a.dueTurn-b.dueTurn)||(b.created-a.created);});
+ var done=v.docs.filter(function(d){return ['done','rejected','returned','read','proposed'].indexOf(d.status)>=0;}).slice(0,8);
+ showSheet('<div class="kicker">公文审批工作台</div><h2>🖊️ 批文件收件箱（待批 '+pend.length+' 份）</h2>'+
+  '<p>你的权限：<b>'+perm.label+'</b>。文件与当前部门/职级/赛道/项目/财政真实挂钩；'+
+  '仔细核对正文与附件金额、程序与关联关系，埋雷文件批了会攒把柄，识破退回涨廉洁威望。</p>'+
+  '<div class="postlist">'+(pend.length?pend.map(docCard18).join(''):'<p>收件箱已清空，本月文件全部处置完毕。</p>')+'</div>'+
+  (done.length?'<h2 style="margin-top:14px;font-size:15px">近期已处置</h2><p style="font-size:13px;line-height:1.9">'+
+   done.map(function(d){return '【'+esc(d.no)+'】'+esc(d.title)+' —— '+esc(d.result||d.status);}).join('<br>')+'</p>':'')+
+  '<div class="opts"><button class="opt" id="docsToCheck18">✅ 打开月度落实清单（未办结 '+openTasks18().length+' 项）</button>'+
+  '<button class="opt" id="docsToRec18">🗂️ 批示记录（个人档案）</button></div>'+panelClose());
+ bindClose();
+ Array.prototype.forEach.call(document.querySelectorAll('[data-doc18]'),function(b){
+  b.addEventListener('click',function(){panelDocDetail18(b.getAttribute('data-doc18'));});
+ });
+ $('docsToCheck18').addEventListener('click',panelCheck18);
+ $('docsToRec18').addEventListener('click',panelRecords18);
+}
+function panelDocDetail18(id){
+ var doc=docById18(id);if(!doc){toast('文件不存在');return;}
+ var perm=perm18(),left=doc.dueTurn-S.turn;
+ var mainTo=esc(S.name)+'同志（'+esc(RANKS[S.rank])+'）';
+ var html='<div class="kicker">公文详情 · '+esc(doc.kind)+'</div>'+
+  '<div class="reddoc"><div class="rd-head">'+esc(doc.from)+'文件</div><div class="rd-line"></div>'+
+  '<div class="rd-no">'+esc(doc.no)+' · '+DOC18_URG[doc.urgency]+' · '+(left<0?'已超期 '+(-left)+' 个月':(left===0?'本月到期':'办理时限剩余 '+left+' 个月'))+'</div>'+
+  '<div class="rd-title">'+esc(doc.title)+'</div>'+
+  '<p style="text-indent:0"><b>主送：</b>'+mainTo+'</p>'+
+  doc.body.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+
+  '<p style="text-indent:0"><b>附件：</b>'+doc.attach.map(esc).join('；')+'</p>'+
+  '<div class="rd-sign">'+esc(doc.from)+'<br>经办人：'+esc(doc.handler)+'<br>'+curYear()+'年'+curMonth()+'月'+
+  '<span class="seal">'+esc(doc.from.slice(0,4))+'</span></div></div>';
+ if(doc.cosignOpinions.length)html+='<div class="delta"><b>会签意见</b><br>'+doc.cosignOpinions.map(esc).join('<br>')+'</div>';
+ if(doc.interview.length)html+='<div class="delta"><b>约谈纪要</b><br>'+
+  doc.interview.map(function(x){return '问：'+esc(x.q)+'<br>答：'+esc(x.a);}).join('<br>')+'</div>';
+ if(doc.status==='cosign'){html+='<p>⏳ 该文件已转交会签，意见下月返回，会签期间挂起。</p>';}
+ else if(doc.status!=='pending'&&doc.status!=='held'){
+  html+='<p>处置结果：<b>'+esc(doc.result||doc.status)+'</b>'+(doc.note?'，批示原文：「'+esc(doc.note)+'」':'')+'</p>';
+ }else{
+  html+='<div class="field"><label>手写批示（自由输入，系统解析意图并留痕）</label>'+
+   '<textarea id="note18" rows="3" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px" '+
+   'placeholder="如：同意，务必限期办结，注意廉政风险；或：金额对不上，退回重报"></textarea></div>'+
+   '<p style="font-size:12.5px;color:#6B7686">你的权限：'+perm.label+'</p><div class="opts">';
+  if(perm.approve){
+   html+='<button class="opt primary" data-dispose18="approve">✅ 同意</button>'+
+    '<button class="opt" data-dispose18="principle">🟡 原则同意</button>'+
+    '<button class="opt" data-dispose18="reject">⛔ 不同意</button>'+
+    '<button class="opt" data-dispose18="defer">⏸️ 暂缓（下月再议）</button>'+
+    '<button class="opt" data-dispose18="return">↩️ 退回修改重报</button>';
+  }else if(perm.review){
+   html+='<button class="opt primary" data-dispose18="forward">⬆️ 审核把关后呈报领导</button>'+
+    '<button class="opt" data-dispose18="return">↩️ 退回修改重报</button>'+
+    '<button class="opt" data-dispose18="defer">⏸️ 暂缓（下月再议）</button>';
+  }else{
+   html+='<button class="opt primary" data-dispose18="propose">📝 写拟办意见呈领导</button>';
+  }
+  if(['report','minutes','supervise'].indexOf(doc.type)>=0)
+   html+='<button class="opt" data-dispose18="read">👁️ 圈阅已阅</button>';
+  html+='<button class="opt" id="interview18Btn">🎙️ 约谈经办人（追问隐藏信息）</button></div>';
+  if(perm.seg>=1){
+   html+='<div class="field"><label>转交会签（选1-2个部门，意见下月返回）</label><div class="chips" id="cosignChips18">'+
+    DEPT17.filter(function(d){return d.key!=='tongchou';}).map(function(d){
+     return '<button class="chip" data-cosign18="'+d.key+'">'+esc(d.name)+'</button>';}).join('')+
+    '</div></div><div class="opts"><button class="opt" id="cosignGo18">🔄 转交会签</button></div>';
+  }
+ }
+ html+='<div class="opts"><button class="opt" id="docBack18">返回收件箱</button></div>'+panelClose();
+ showSheet(html);bindClose();
+ $('docBack18').addEventListener('click',panelDocs18);
+ Array.prototype.forEach.call(document.querySelectorAll('[data-dispose18]'),function(b){
+  b.addEventListener('click',function(){
+   var note=($('note18')?$('note18').value:'').trim();
+   var r=dispose18(doc.id,b.getAttribute('data-dispose18'),note);
+   if(!r.ok){toast(r.error);return;}
+   showSheet('<div class="kicker">批示完成</div><h2>🖊️ '+esc(doc.result)+'</h2><p>'+esc(r.msg)+'</p>'+
+    (note?'<div class="delta">批示原文：「'+esc(note)+'」<br>解析意图：'+
+     (r.parse.cats.length?r.parse.cats.map(function(c){return PARSE18_LABEL[c]||c;}).join('、'):'未识别')+
+     ' · 语气：'+({strong:'强硬',mild:'温和',normal:'平实'}[r.parse.tone])+'</div>':'')+
+    (r.sum?'<div class="delta">'+esc(r.sum)+'</div>':'')+
+    '<div class="opts"><button class="opt primary" id="afterDispose18">返回收件箱</button></div>'+panelClose());
+   bindClose();
+   $('afterDispose18').addEventListener('click',panelDocs18);
+  });
+ });
+ var ib=$('interview18Btn');
+ if(ib)ib.addEventListener('click',function(){panelInterview18(doc.id,0);});
+ var sel=[];
+ Array.prototype.forEach.call(document.querySelectorAll('[data-cosign18]'),function(b){
+  b.addEventListener('click',function(){
+   var k=b.getAttribute('data-cosign18'),i=sel.indexOf(k);
+   if(i>=0){sel.splice(i,1);b.classList.remove('sel');}
+   else if(sel.length<2){sel.push(k);b.classList.add('sel');}
+   else toast('最多选2个会签部门');
+  });
+ });
+ var cg=$('cosignGo18');
+ if(cg)cg.addEventListener('click',function(){
+  var r=cosign18(doc.id,sel);
+  if(!r.ok){toast(r.error);return;}
+  toast('已转交会签，意见下月返回');panelDocs18();
+ });
+}
+function panelInterview18(id,round){
+ var doc=docById18(id);if(!doc)return;
+ var qs=['数据口径逐项核过没有？附件与正文对得上吗？','有没有利益关联或指定供应商的情况？','最大风险点是什么？批复后如何落实反馈？'];
+ if(round>=3){panelDocDetail18(id);return;}
+ showSheet('<div class="kicker">约谈经办人 · 第 '+(round+1)+'/3 轮</div><h2>🎙️ 约谈 '+esc(doc.handler)+'</h2>'+
+  '<p>文件：【'+esc(doc.no)+'】'+esc(doc.title)+'</p>'+
+  (doc.interview.length?'<div class="delta">'+doc.interview.map(function(x){
+   return '问：'+esc(x.q)+'<br>答：'+esc(x.a);}).join('<br>')+'</div>':'')+
+  '<div class="opts"><button class="opt primary" id="ask18">'+esc(qs[round])+'</button>'+
+  '<button class="opt" id="askBack18">结束约谈，返回文件</button></div>'+panelClose());
+ bindClose();
+ $('ask18').addEventListener('click',function(){
+  var r=interview18(id,round,qs[round]);
+  if(round>=2){toast('约谈纪要已标注到文件详情');panelDocDetail18(id);}
+  else panelInterview18(id,round+1);
+  if(r&&r.answer)log('🎙️ 约谈【'+doc.no+'】第 '+(round+1)+' 轮：'+r.answer);
+ });
+ $('askBack18').addEventListener('click',function(){panelDocDetail18(id);});
+}
+function panelRecords18(){
+ var v=ensureV18();
+ showSheet('<div class="kicker">个人档案</div><h2>🗂️ 批示记录</h2>'+
+  '<p>累计批示同意 '+v.stats.approved+' · 不同意 '+v.stats.rejected+' · 退回 '+v.stats.returned+
+  ' · 圈阅 '+v.stats.read+' · 拟办/呈报 '+v.stats.proposed+'<br>埋雷文件出现 '+v.stats.trapSeen+
+  ' · 识破 '+v.stats.trapCaught+' · 误批 '+v.stats.trapApproved+' · 红头签发 '+v.stats.signed+
+  '<br>事后审计/巡视可能翻旧账：误批问题文件会被查，批对重大文件记政绩。</p>'+
+  (v.records.length?v.records.slice(0,30).map(function(r){
+   return '<div class="card" style="margin-top:8px"><b>'+r.y+'年'+r.m+'月 【'+esc(r.no)+'】</b> '+esc(r.title)+
+    '<br>处置：'+esc(r.action)+(r.note?' · 批示原文：「'+esc(r.note)+'」':'')+
+    (r.cats&&r.cats.length?'<br>解析：'+r.cats.map(function(c){return PARSE18_LABEL[c]||c;}).join('、'):'')+
+    (r.identified?'<br><b style="color:#147a3f">已识破埋雷</b>':'')+'</div>';
+  }).join(''):'<p>暂无批示记录，去收件箱批第一份文件吧。</p>')+panelClose());
+ bindClose();
+}
+function taskCard18(t){
+ var prog=taskProgress18(t),over=t.status!=='done'&&t.dueTurn<S.turn;
+ var cur=-1,i;for(i=0;i<t.steps.length;i++)if(!t.steps[i].done){cur=i;break;}
+ var steps=t.steps.map(function(s,j){
+  return '<span class="tag '+(s.done?'calm':(j===cur?'hot':''))+'">'+(s.done?'✓ ':'')+(j+1)+'.'+esc(s.n)+'</span>';
+ }).join(' ');
+ return '<div class="card" style="margin-top:10px"><b>'+(t.urgency===2?'🔴 ':'')+esc(t.title)+'</b>'+
+  (over?' <span class="tag hot">欠账 '+(S.turn-t.dueTurn)+' 个月</span>':'')+
+  (t.status==='done'?' <span class="tag calm">已办结</span>':'')+
+  '<div style="font-size:13px;color:#445;margin-top:4px">来源：'+esc(t.source)+' · 责任人 '+esc(t.owner)+
+  '（好感 '+Math.round(t.ownerFavor)+'） · 时限 '+(t.dueTurn<S.turn?'已超期':(t.dueTurn===S.turn?'本月到期':'剩余 '+(t.dueTurn-S.turn)+' 个月'))+'</div>'+
+  '<div class="facbar" style="margin-top:7px"><div class="facfill" style="width:'+prog+'%;background:'+(prog>=100?'#178A4C':'#2563EB')+'"></div></div>'+
+  '<div style="font-size:12.5px;margin-top:5px">进度 '+prog+'% · '+steps+'</div>'+
+  (t.status!=='done'?'<div class="opts" style="margin-top:8px">'+
+   '<button class="opt" data-step18="'+t.id+'|self">亲自去办当前步<small>耗1行动+0.2万，情况概率低</small></button>'+
+   '<button class="opt" data-step18="'+t.id+'|delegate">派人去办<small>不耗行动，花0.5万经费</small></button>'+
+   '<button class="opt" data-step18="'+t.id+'|phone">电话调度<small>不耗行动，中间情况概率高</small></button>'+
+   '<button class="opt" data-taskact18="'+t.id+'|urge">⏰ 督办催办</button>'+
+   '<button class="opt" data-taskact18="'+t.id+'|account">🔨 问责责任人</button>'+
+   '<button class="opt" data-taskact18="'+t.id+'|praise">👍 表扬责任人</button></div>':'')+'</div>';
+}
+function panelCheck18(){
+ var v=ensureV18();genChecklist18(false);
+ var open=openTasks18(),done=v.tasks.filter(function(t){return t.status==='done';});
+ var rep=v.reports.length?v.reports[v.reports.length-1]:null;
+ showSheet('<div class="kicker">月度落实清单</div><h2>✅ 本月重点工作（未办结 '+open.length+' 项）</h2>'+
+  '<p>每项按步骤真办理：选方式（亲自去/派人去/电话调度）、投入行动与资金，中间可能出情况需处置；'+
+  '未办完跨月挂账欠账，督办提醒。原有本月行动与清单联动，做对应行动可推进相关步骤。<br>'+
+  '累计考核分 <b>'+v.assess+'</b>（月末报告公式：(办结率-60)/10 取整 - 欠账×2；晋升考察概率修正 '+
+  (clamp(Math.round(v.assess/2),-6,6)>=0?'+':'')+clamp(Math.round(v.assess/2),-6,6)+'%）'+
+  (rep?'<br>上月报告：办结率 '+rep.rate+'%，考核分 '+(rep.delta>=0?'+':'')+rep.delta:'')+'</p>'+
+  open.map(taskCard18).join('')+
+  (done.length?'<h2 style="margin-top:14px;font-size:15px">已办结</h2>'+done.slice(0,5).map(taskCard18).join(''):'')+
+  '<div class="opts"><button class="opt" id="checkToDocs18">🖊️ 打开批文件收件箱（待批 '+pendingDocs18().length+' 份）</button></div>'+panelClose());
+ bindClose();
+ $('checkToDocs18').addEventListener('click',panelDocs18);
+ Array.prototype.forEach.call(document.querySelectorAll('[data-step18]'),function(b){
+  b.addEventListener('click',function(){
+   var p=b.getAttribute('data-step18').split('|');
+   var r=doStep18(p[0],p[1]);
+   if(!r.ok){toast(r.error);return;}
+   if(r.situation){panelSituation18(r.situation);return;}
+   toast(r.doneAll?'事项办结！':'步骤完成，进度 '+r.progress+'%');
+   panelCheck18();
+  });
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('[data-taskact18]'),function(b){
+  b.addEventListener('click',function(){
+   var p=b.getAttribute('data-taskact18').split('|');
+   var r=taskAction18(p[0],p[1]);
+   toast(r.ok?r.msg:r.error);
+   if(r.ok)panelCheck18();
+  });
+ });
+}
+function panelSituation18(sit){
+ var t=taskById18(sit.taskId);
+ showSheet('<div class="kicker">办理中间情况</div><h2>⚠️ '+(t?esc(t.title):'')+'</h2>'+
+  '<p>'+esc(sit.text)+'</p><p>步骤「'+(t&&t.steps[sit.stepIdx]?esc(t.steps[sit.stepIdx].n):'')+
+  '」尚未完成，处置中间情况后才能推进进度。</p>'+
+  '<div class="opts"><button class="opt primary" data-sit18="strict">严肃督办，亲自盯办<small>耗1行动，责任人好感微降</small></button>'+
+  '<button class="opt" data-sit18="coordinate">协调解决，花钱办事<small>花0.8万，人脉口碑提升</small></button>'+
+  '<button class="opt" data-sit18="delay">接受延期，时限顺延<small>步骤不完成，欠账风险上升</small></button></div>'+panelClose());
+ bindClose();
+ Array.prototype.forEach.call(document.querySelectorAll('[data-sit18]'),function(b){
+  b.addEventListener('click',function(){
+   var r=resolveSituation18(sit.taskId,b.getAttribute('data-sit18'));
+   if(!r.ok){toast(r.error);return;}
+   toast(r.delayed?'已延期，步骤未完成':'中间情况处置完毕，步骤完成');
+   panelCheck18();
+  });
+ });
+}
+/* ---- 主界面待办卡 ---- */
+function renderCards18(){
+ if(!S)return;
+ ensureV18();genDocs18(false);genChecklist18(false);
+ var prof=document.getElementById('profile');
+ if(!prof||!prof.parentNode)return;
+ var card=document.getElementById('v18Cards');
+ if(!card){
+  card=document.createElement('div');card.id='v18Cards';card.className='card';
+  card.style.cssText='margin:10px 0;padding:14px 16px';
+  var dept=document.getElementById('deptCard17');
+  if(dept&&dept.parentNode)dept.parentNode.insertBefore(card,dept.nextSibling);
+  else prof.parentNode.insertBefore(card,prof.nextSibling);
+ }
+ var pend=pendingDocs18(),open=openTasks18();
+ var urgent=pend.filter(function(d){return d.urgency===2&&d.status==='pending';}).length;
+ var overdue=open.filter(function(t){return t.dueTurn<S.turn;}).length;
+ card.innerHTML='<div style="font-weight:800;font-size:15px">🖊️ 待办提醒'+
+  (pend.length?' <span style="background:#e02b20;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px">'+pend.length+'</span>':'')+'</div>'+
+  '<div style="font-size:13px;color:#445;line-height:1.7;margin-top:4px">待批文件 <b>'+pend.length+'</b> 份'+
+  (urgent?'（特急 '+urgent+' 份）':'')+' · 落实清单未办结 <b>'+open.length+'</b> 项'+
+  (overdue?'（欠账 '+overdue+' 项）':'')+' · 考核分 '+ensureV18().assess+'</div>'+
+  '<div class="opts" style="margin-top:8px">'+
+  '<button class="opt" id="cardDocs18">批文件'+(pend.length?'（'+pend.length+'）':'')+'</button>'+
+  '<button class="opt" id="cardCheck18">落实清单'+(open.length?'（'+open.length+'）':'')+'</button>'+
+  '<button class="opt" id="cardRec18">批示记录</button></div>';
+ var b1=document.getElementById('cardDocs18'),b2=document.getElementById('cardCheck18'),b3=document.getElementById('cardRec18');
+ if(b1)b1.addEventListener('click',function(){if(!busy)panelDocs18();});
+ if(b2)b2.addEventListener('click',function(){if(!busy)panelCheck18();});
+ if(b3)b3.addEventListener('click',function(){if(!busy)panelRecords18();});
+}
+/* ---- 自由发挥（重要事件弹窗） ---- */
+function freeEvent18(ev,text){
+ var parse=parseNote18(text);
+ var d={},msg='';
+ if(parse.cats.indexOf('violate')>=0){d={babi:6,clean:-4,net:2};msg='你选择变通处理：事情暂时推进了，但违规操作留下了把柄。';}
+ else if(parse.cats.indexOf('shirk')>=0){d={loyal:-4,exe:-2};msg='你把事情推了出去，群众和同事都看在眼里，口碑受损。';}
+ else if(parse.cats.indexOf('clean')>=0||parse.cats.indexOf('integrity')>=0){d={clean:4,loyal:3,rJ:2};msg='你守住规矩底线，依法依规处置，组织与群众都认可。';}
+ else if(parse.cats.indexOf('responsible')>=0){d={loyal:5,exp:3,health:-2,grit:2};msg='你亲自牵头、现场解决，事情办成了，群众口碑大涨。';}
+ else if(parse.cats.indexOf('severe')>=0){d={grit:3,exe:3,net:-2};msg='你严肃处理、追责问责，震慑了推诿扯皮，作风为之一振。';}
+ else if(parse.cats.indexOf('supplement')>=0||parse.cats.indexOf('cosign')>=0){d={cap:3,exe:2};msg='你要求补充材料、相关部门会签后再定，决策更稳妥。';}
+ else if(parse.cats.indexOf('fast')>=0||parse.cats.indexOf('deadline')>=0){d={exe:4,exp:2,health:-1};msg='你限期督办、从快办理，事项按节点推进。';}
+ else if(parse.cats.indexOf('oppose')>=0||parse.cats.indexOf('return')>=0){d={grit:2,clean:1};msg='你明确表态反对/退回，守住了原则。';}
+ else if(parse.cats.indexOf('support')>=0){d={exe:2,exp:2};msg='你表态支持并抓好落实，工作顺利推进。';}
+ else{d={cap:1,exp:1};msg='你按自己的想法处置了此事，效果中规中矩。';}
+ return {delta:d,text:msg+'（你的原话：「'+text+'」，解析：'+(PARSE18_LABEL[parse.primary]||parse.primary)+'）',parse:parse};
+}
+/* ---- 挂钩现有系统 ---- */
+try{
+ var st18=document.createElement('style');
+ st18.textContent='.reddoc .rd-head{color:#c0161d;font-weight:800;font-size:19px;text-align:center;letter-spacing:2px}'+
+  '.reddoc .rd-line{border-bottom:3px solid #c0161d;margin:8px 0}'+
+  '.reddoc .rd-no{text-align:center;color:#6B7686;font-size:13px}'+
+  '.reddoc .rd-title{text-align:center;font-weight:800;font-size:17px;margin:10px 0}'+
+  '.reddoc .rd-sign{text-align:right;margin-top:14px;position:relative}'+
+  '.reddoc .seal{display:inline-block;border:2px solid #c0161d;color:#c0161d;border-radius:50%;'+
+  'padding:8px 6px;font-size:11px;margin-left:8px;transform:rotate(-8deg)}';
+ document.head.appendChild(st18);
+}catch(e){}
+var _ensureAllSafe18=ensureAllSafe;
+ensureAllSafe=function(){_ensureAllSafe18();try{ensureV18();}catch(e){}};
+var _v5Monthly18=v5Monthly;
+v5Monthly=function(){_v5Monthly18();try{v18Monthly();}catch(e){}};
+var _render18=render;
+render=function(){_render18();try{renderCards18();}catch(e){}};
+var _showEvent18=showEvent;
+showEvent=function(ev){
+ _showEvent18(ev);
+ try{
+  var sh=document.getElementById('sheet');if(!sh)return;
+  var box=document.createElement('div');
+  box.innerHTML='<div class="field" style="margin-top:12px"><label>自由发挥（不选固定选项，自己写处置办法）</label>'+
+   '<textarea id="freeEv18" rows="2" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:10px" '+
+   'placeholder="如：我亲自带队去现场解决，限期办结"></textarea></div>'+
+   '<div class="opts"><button class="opt" id="freeEvGo18">提交自由发挥</button></div>';
+  sh.appendChild(box);
+  document.getElementById('freeEvGo18').addEventListener('click',function(){
+   var text=(document.getElementById('freeEv18').value||'').trim();
+   if(!text){toast('先写下你的处置办法');return;}
+   var r=freeEvent18(ev,text);
+   resolveEvent(ev,['自由发挥',r.delta,r.text],99);
+  });
+ }catch(e){}
+};
+var _calcInspection18=calcInspection;
+calcInspection=function(){
+ var c=_calcInspection18();
+ try{
+  var v=ensureV18();
+  if(v&&v.assess){
+   var adj=clamp(Math.round(v.assess/2),-6,6);
+   c.factors.push(['月度落实考核分 '+v.assess,adj]);
+   c.prob=Math.round(clamp(c.prob+adj,3,92)*10)/10;
+  }
+ }catch(e){}
+ return c;
+};
+var _doAction18=doAction;
+doAction=function(act){
+ var before=S?S.acts:0;
+ _doAction18(act);
+ try{
+  if(!S||S.acts>=before)return;
+  var v=ensureV18(),open=openTasks18();
+  for(var i=0;i<open.length;i++){
+   var t=open[i];
+   var keys=[t.title,t.source,(t.ref&&t.ref.proj)||'',(t.ref&&t.ref.kpi)||''].join(' ');
+   var hit=false;
+   ['项目','招商','调研','督查','督办','指标','财政','资金','政策','会议','材料','汇报','群众','基层','审批','文件'].forEach(function(k){
+    if(keys.indexOf(k)>=0&&act.n.indexOf(k)>=0)hit=true;
+   });
+   if(hit){
+    var idx=-1,j;for(j=0;j<t.steps.length;j++)if(!t.steps[j].done){idx=j;break;}
+    if(idx>=0){
+     finishStep18(t,idx,'self','本月行动「'+act.n+'」联动推进');
+     toast('落实清单联动：「'+t.title+'」步骤推进');
+    }
+    break;
+   }
+  }
+ }catch(e){}
+};
+var _banziCmd18=banziCmd17;
+banziCmd17=function(kind,idx,opt){
+ var r=_banziCmd18(kind,idx,opt);
+ try{
+  if(r&&S&&!S.over){
+   var dept=deptOf17(S.unit);
+   if(kind==='assign')addTask18('班子群派活：'+r.member+'承接'+(opt||'调研')+'任务（'+dept.meet[curMonth()%dept.meet.length]+'）',
+    '班子群派活',r.member,1,'banzi',{dept:dept.name});
+   else if(kind==='approve'&&opt==='同意')addTask18('落实班子群批示：'+dept.name+'「'+dept.meet[(curMonth()+1)%dept.meet.length]+'」',
+    '批示文件 · 班子群',r.member,1,'doc',{dept:dept.name});
+   else if(kind==='meet')addTask18('落实会议决议：'+dept.meet[curMonth()%dept.meet.length],
+    '会议决议 · 班子群碰头会',r.member,1,'meeting',{dept:dept.name,meet:dept.meet[curMonth()%dept.meet.length]});
+   if(kind==='assign'||kind==='meet'||(kind==='approve'&&opt==='同意'))save();
+  }
+ }catch(e){}
+ return r;
+};
+try{if(window.__v17)window.__v17.banziCmd17=banziCmd17;}catch(e){}
+var _finishMeet18=finishMeet14;
+finishMeet14=function(pass,yes){
+ var issue=meet14?meet14.issue:null;
+ _finishMeet18(pass,yes);
+ try{
+  if(pass&&issue&&S&&!S.over){
+   addTask18('落实会议决议：'+issue.title,'会议决议',rndName(),1,'meeting',{issue:issue.title});
+   save();
+  }
+ }catch(e){}
+};
+var _hideSheet18=hideSheet;
+hideSheet=function(){_hideSheet18();scheduleReport18();};
+/* 进入下一月：特急未落实确认 + 月末报告（capture 拦截 nextBtn 原监听） */
+try{
+ var nb18=document.getElementById('nextBtn');
+ if(nb18)nb18.addEventListener('click',function(e){
+  if(!S||S.over||busy||S.acts>0)return;
+  var v=ensureV18();
+  var urgentDocs=pendingDocs18().filter(function(d){return d.urgency===2&&d.status==='pending';});
+  var urgentTasks=openTasks18().filter(function(t){return t.urgency===2;});
+  if((urgentDocs.length||urgentTasks.length)&&v.confirmTurn!==S.turn){
+   e.stopPropagation();e.preventDefault();
+   showSheet('<div class="kicker">进入下一月确认</div><h2>🚨 仍有特急事项未落实</h2>'+
+    '<p>'+(urgentDocs.length?'特急文件 '+urgentDocs.length+' 份未批：'+urgentDocs.map(function(d){return '【'+esc(d.no)+'】'+esc(d.title);}).join('；')+'<br>':'')+
+    (urgentTasks.length?'特急落实事项 '+urgentTasks.length+' 项未办结：'+urgentTasks.map(function(t){return esc(t.title);}).join('；')+'<br>':'')+
+    '若现在进入下一月：特急件将触发<b>领导过问（领导好感下降）</b>，超期文件与欠账事项<b>考核扣分</b>，并微信催办。</p>'+
+    '<div class="opts"><button class="opt primary" id="urgentGo18">知晓后果，仍进入下一月</button>'+
+    '<button class="opt" id="urgentStay18">先去处理特急事项</button></div>'+panelClose());
+   bindClose();
+   $('urgentGo18').addEventListener('click',function(){
+    v.confirmTurn=S.turn;save();hideSheet();
+    setTimeout(function(){var b=document.getElementById('nextBtn');if(b)b.click();},80);
+   });
+   $('urgentStay18').addEventListener('click',function(){hideSheet();setTimeout(panelDocs18,80);});
+   return;
+  }
+  /* 月末报告（不拦截原推进） */
+  try{
+   var rep=monthReport18();
+   v.assess=clamp(v.assess+rep.delta,-30,30);
+   v.reports.push(rep);if(v.reports.length>24)v.reports.length=24;
+   v.pendingReport=rep;
+   log('📊 本月落实报告：办结率 '+rep.rate+'%（'+rep.done+'/'+rep.total+'），考核分 '+(rep.delta>=0?'+':'')+rep.delta+'。');
+   save();
+   setTimeout(scheduleReport18,700);
+  }catch(e2){}
+ },true);
+}catch(e){}
+/* 工作栏入口 */
+try{
+ NAV12.forEach(function(g){
+  if(g.id==='work'){
+   g.items.splice(1,0,['panel:docs18','批文件','pen'],['panel:check18','落实清单','doc'],['panel:records18','批示记录','scroll']);
+  }
+ });
+ DIRECT12.docs18=function(){panelDocs18();};
+ DIRECT12.check18=function(){panelCheck18();};
+ DIRECT12.records18=function(){panelRecords18();};
+}catch(e){}
+window.__v18={version:'v18',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
+ panelDocs18:panelDocs18,panelDocDetail18:panelDocDetail18,panelCheck18:panelCheck18,panelRecords18:panelRecords18,
+ dispose18:dispose18,cosign18:cosign18,interview18:interview18,parseNote18:parseNote18,freeEvent18:freeEvent18,
+ doStep18:doStep18,resolveSituation18:resolveSituation18,taskAction18:taskAction18,addTask18:addTask18,
+ monthReport18:monthReport18,pendingDocs18:pendingDocs18,openTasks18:openTasks18,perm18:perm18,
+ docById18:docById18,taskById18:taskById18,taskProgress18:taskProgress18,v18Monthly:v18Monthly,
+ showEvent:function(ev){showEvent(ev);},
+ state:function(){return S;}};
+try{if(S)ensureV18();}catch(e){}
+
 
 /* ===== v12.1 浮层关闭体系：右上角✕ / 点遮罩 / Esc / 手机返回键 =====
    全游戏共用一个 overlay+sheet（108 处 showSheet），在此统一注入关闭能力，
@@ -12129,5 +13363,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v17.1 listening on port ' + port);
+ console.log('qingyun modern career sim v18 listening on port ' + port);
 });
