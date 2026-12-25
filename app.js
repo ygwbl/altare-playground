@@ -98,7 +98,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v9.2 -->
+<!-- qingyun-version: v9.3 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -457,7 +457,7 @@ body{min-height:100dvh;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
    <button id="repairBtn">🛠️ 修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v9.2</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v9.3</span></div>
 </div>
 
 <div class="dock" id="dock">
@@ -1469,7 +1469,7 @@ function rndPlace(){return pick(PLACE_A)+pick(PLACE_B);}
 function rndPerson(){return rndName()+'（'+pick(ROLES)+'）';}
 var TPL_FALLBACK={person:'一位群众',place:'辖区',season:'日常工作',issue:'群众反映的问题',work:'重点工作',proj:'重点项目',people:'多',days:'7',times:'3',amt:'200',area:'100',num:'多'};
 function fillTpl(tpl,ctx){
-return String(tpl==null?'':tpl).replace(/\{(\w+)\}/g,function(m,k){
+return String(tpl==null?'':tpl).replace(/\\{(\\w+)\\}/g,function(m,k){
  var v=ctx?ctx[k]:null;
  if(v==null||v===''||(typeof v==='number'&&!isFinite(v)))v=TPL_FALLBACK[k];
  return v==null?'相关事项':String(v);
@@ -1477,13 +1477,13 @@ return String(tpl==null?'':tpl).replace(/\{(\w+)\}/g,function(m,k){
 }
 function cleanText(t){
 var out=String(t==null?'':t);
-out=out.replace(/\{(\w+)\}/g,function(m,k){return TPL_FALLBACK[k]||'相关事项';});
-out=out.replace(/\bundefined\b/g,'相关情况').replace(/\bNaN\b/g,'若干')
- .replace(/\[object Object\]/g,'相关事项').replace(/\bnull\b/g,'');
+out=out.replace(/\\{(\\w+)\\}/g,function(m,k){return TPL_FALLBACK[k]||'相关事项';});
+out=out.replace(/\\bundefined\\b/g,'相关情况').replace(/\\bNaN\\b/g,'若干')
+ .replace(/\\[object Object\\]/g,'相关事项').replace(/\\bnull\\b/g,'');
 return out;
 }
 function badText(t){
-return /\{\w+\}/.test(t)||/\bundefined\b/.test(t)||/\bNaN\b/.test(t)||/\[object Object\]/.test(t);
+return /\\{\\w+\\}/.test(t)||/\\bundefined\\b/.test(t)||/\\bNaN\\b/.test(t)||/\\[object Object\\]/.test(t);
 }
 function cleanEvent(ev){
 if(!ev)return ev;
@@ -5454,17 +5454,17 @@ var keep=S;S=o;var v=finalScore();S=keep;return v;
 
 // ---------- 饭局座次敬酒 ----------
 function banquetSVG(){
-var seats=[['主宾\n赵国梁',200,52,'#a81e24'],['副宾\n周文斌',292,86,'#1d3a5f'],
- ['企业家\n钱总',318,168,'#b97a10'],['同事\n孙浩然',262,232,'#7a4a21'],
- ['秘书\n小陈',138,232,'#2e8b6e'],['下属\n小刘',82,168,'#5b93c4'],
- ['陪客\n老吴',108,86,'#8a5a10']];
+var seats=[['主宾\\n赵国梁',200,52,'#a81e24'],['副宾\\n周文斌',292,86,'#1d3a5f'],
+ ['企业家\\n钱总',318,168,'#b97a10'],['同事\\n孙浩然',262,232,'#7a4a21'],
+ ['秘书\\n小陈',138,232,'#2e8b6e'],['下属\\n小刘',82,168,'#5b93c4'],
+ ['陪客\\n老吴',108,86,'#8a5a10']];
 var h='<svg viewBox="0 0 400 290" style="width:100%;height:auto" role="img" aria-label="饭局圆桌座次图">';
 h+='<circle cx="200" cy="150" r="86" fill="#f8ecd2" stroke="#c9a45c" stroke-width="4"/>';
 h+='<circle cx="200" cy="150" r="40" fill="#fffdf7" stroke="#e3d5ae" stroke-width="2"/>';
 h+='<text x="200" y="146" font-size="15" font-weight="800" fill="#7d161c" text-anchor="middle">江州大酒店</text>';
 h+='<text x="200" y="168" font-size="12" fill="#8a7a55" text-anchor="middle">牡丹厅 · 圆桌</text>';
 seats.forEach(function(s){
- var lines=s[0].split('\n');
+ var lines=s[0].split('\\n');
  h+='<circle cx="'+s[1]+'" cy="'+s[2]+'" r="30" fill="'+s[3]+'"/>';
  h+='<text x="'+s[1]+'" y="'+(s[2]-3)+'" font-size="12.5" font-weight="800" fill="#fff" text-anchor="middle">'+lines[0]+'</text>';
  h+='<text x="'+s[1]+'" y="'+(s[2]+14)+'" font-size="11.5" fill="#ffe9c4" text-anchor="middle">'+lines[1]+'</text>';
@@ -6046,7 +6046,7 @@ for(var k in TALK_KEYS){
  TALK_KEYS[k].forEach(function(w){var i=0;while(true){var j=t.indexOf(w,i);if(j<0)break;hits++;i=j+w.length;}});
  dims[k]=Math.min(10,hits*3+(hits>0?1:0));
 }
-var digits=(t.match(/\d+/g)||[]).length;
+var digits=(t.match(/\\d+/g)||[]).length;
 if(digits)dims.data=Math.min(10,dims.data+Math.min(4,digits*2));
 if(t.length>=40){dims.sincere=Math.min(10,dims.sincere+1);dims.data=Math.min(10,dims.data+1);}
 var posW=0,acc=0;
@@ -6820,7 +6820,7 @@ lines.push('至'+d.age+'岁，'+d.name+'官至'+d.rankName+'（'+d.grade+'），
  (d.ending?('最终结局：'+d.ending+'。'):'仕途仍在继续，传记未完待续。'));
 lines.push('');
 lines.push('——《青云之路》江州省仕途档案 · 纯属虚构');
-return lines.join('\n');
+return lines.join('\\n');
 }
 function bioSnapshot(){
 ensureV9();ensureV6();
@@ -7423,5 +7423,5 @@ render=function(){
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v9.2 listening on port ' + port);
+ console.log('qingyun modern career sim v9.3 listening on port ' + port);
 });
