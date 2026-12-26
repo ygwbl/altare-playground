@@ -311,7 +311,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v19.2 -->
+<!-- qingyun-version: v19.3 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1648,7 +1648,7 @@ body{background-color:#F4F6FA}
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v19.2</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v19.3</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -1672,6 +1672,27 @@ function showErr(msg){
  }catch(e){}
 }
 window.__qingyunShowErr=showErr;
+function backupBeforeKill193(kill){
+  try{
+   kill.forEach(function(k,idx){
+    try{
+     var raw=localStorage.getItem(k);if(!raw)return;
+     var obj=JSON.parse(raw);
+     var st=(obj&&obj.state&&obj.state.name)?obj.state:obj;
+     if(!st||!st.name)return;
+     var ts=Date.now()+idx;
+     while(localStorage.getItem('qingyun-backup-'+ts))ts++;
+     localStorage.setItem('qingyun-backup-'+ts,JSON.stringify({qingyunBackup193:true,savedAt:ts,label:'一键修复删除前自动备份',state:st}));
+    }catch(e){}
+   });
+   var bks=[];
+   for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);if(kk&&kk.indexOf('qingyun-backup-')===0)bks.push(kk);}
+   bks.sort(function(a,b){return (parseInt(b.slice(15),10)||0)-(parseInt(a.slice(15),10)||0);});
+   bks.slice(3).forEach(function(k){localStorage.removeItem(k);});
+  }catch(e){}
+ }
+ window.__qyBackupBeforeKill193=backupBeforeKill193;
+
 window.onerror=function(msg,src,line,col,err){
  showErr((err&&err.message)||msg||'脚本错误');
  return false;
@@ -1689,6 +1710,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var k=localStorage.key(i);
     if(k&&k.indexOf('qingyun-save')===0)kill.push(k);
    }
+   backupBeforeKill193(kill);
    kill.forEach(function(k){localStorage.removeItem(k);});
   }catch(e){}
   location.reload();
@@ -1728,7 +1750,7 @@ setTimeout(function(){
    var b=document.getElementById('wdFix');
    if(b)b.onclick=function(){
     try{var kill=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('qingyun-save')===0)kill.push(k);}
-    kill.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+    backupBeforeKill193(kill);kill.forEach(function(k){localStorage.removeItem(k);});}catch(e){}
     location.reload();
    };
   }
@@ -3790,11 +3812,13 @@ function panelRevive192(){
  html+='<div class="delta" id="rvPrevInfo192"><b>上一版云存档</b><br>'+(a&&a.user?'正在查询云端备份…':'未登录账号，登录后可查看并恢复云端备份。')+'</div>';
  html+='<div class="opts">';
  if(S.over)html+='<button class="opt primary" id="rvNow192">立即恢复仕途</button>';
- html+='<button class="opt" id="rvPrev192">恢复上一版云存档</button>'+
+ html+='<button class="opt primary" id="rvScan193">扫描本地全部存档（找回旧档）</button>'+
+  '<button class="opt" id="rvPrev192">恢复上一版云存档</button>'+
   '<button class="opt" id="rvPull192">从云端重新拉取存档</button>'+
   '<button class="opt" id="rvClose192" style="text-align:center">关闭</button></div>';
  showSheet(html);
  var rn=$('rvNow192');if(rn)rn.addEventListener('click',function(){confirmRevive191();});
+ $('rvScan193').addEventListener('click',function(){panelScan193();});
  $('rvClose192').addEventListener('click',hideSheet);
  $('rvPull192').addEventListener('click',function(){
   var a2=authInfo();
@@ -3835,8 +3859,8 @@ function panelRevive192(){
 }
 try{var _rvb=$('reviveBtn');if(_rvb)_rvb.addEventListener('click',function(){panelRevive192();});}catch(e){}
 try{var _rvBanner=$('reviveBanner');if(_rvBanner)_rvBanner.addEventListener('click',function(){confirmRevive191();});}catch(e){}
-window.__v191={version:'v19.2',confirmRevive:confirmRevive191,doRevive:doRevive191};
-window.__v192={version:'v19.2',panelRevive:panelRevive192,saveInfo:saveInfo192};
+window.__v191={version:'v19.3',confirmRevive:confirmRevive191,doRevive:doRevive191};
+window.__v192={version:'v19.3',panelRevive:panelRevive192,saveInfo:saveInfo192};
 function endGame(cause,extra){
 if(S.over)return;
 S.over=true;S.cause=cause;
@@ -3992,7 +4016,7 @@ rs191.addEventListener('click',function(){
   '<div class="opts"><button class="opt" id="cfRestartBack" style="text-align:center">不重开了，返回</button>'+
   '<button class="opt primary" id="cfRestart">确认清除并重开</button></div>');
  $('cfRestartBack').addEventListener('click',hideSheet);
- $('cfRestart').addEventListener('click',function(){localStorage.removeItem('qingyun-save-v9');localStorage.removeItem('qingyun-save-v8');localStorage.removeItem('qingyun-save-v7');localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
+ $('cfRestart').addEventListener('click',function(){try{backupCurrent193('重新开始前自动备份');var _b193=bestLocal193(true);if(_b193&&(!S||_b193.state.name!==S.name||_b193.state.turn!==S.turn))backupState193(_b193.state,'重新开始前旧档备份');}catch(e){}localStorage.removeItem('qingyun-save-v9');localStorage.removeItem('qingyun-save-v8');localStorage.removeItem('qingyun-save-v7');localStorage.removeItem('qingyun-save-v6');localStorage.removeItem('qingyun-save-v5');showStart();});
 });
 });
 $('resignBtn').addEventListener('click',function(){
@@ -10859,10 +10883,10 @@ try{
  var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
  if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
 }catch(e){}
-window.__qy16={version:'v19.2',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
+window.__qy16={version:'v19.3',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
  genEvent:genEvent,chooseEvent:chooseEvent16,eventPool:eventPool,disciplineProb:disciplineProb,catOf:evCat16,
  state:function(){return S;}};
-window.__qy14={version:'v19.2',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+window.__qy14={version:'v19.3',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
  close:closeScene14,step:stepWalk14,collide:collide14,
  walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
  sceneOpen:function(){return scene14Open;}};
@@ -12052,7 +12076,7 @@ var _panelWechat17=panelWechat;
 panelWechat=function(){ensureWx();ensureBanzi17();wxFlushDigest17();_panelWechat17();};
 var _ensureV17w=ensureV17;
 ensureV17=function(){_ensureV17w();try{ensureBanzi17();wxState17();}catch(e){}};
-window.__v17={version:'v19.2',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
+window.__v17={version:'v19.3',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
  deptOf17:deptOf17,postIntro17:postIntro17,genPosts:genPosts,chooseEvent:chooseEvent16,
  deptEvent17:deptEvent17,sim17:sim17,state:function(){return S;},
  setTrack:function(t){selTrack17=t;},actions:function(){return ACTIONS;},
@@ -13280,7 +13304,7 @@ try{
  DIRECT12.check18=function(){panelCheck18();};
  DIRECT12.records18=function(){panelRecords18();};
 }catch(e){}
-window.__v18={version:'v19.2',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
+window.__v18={version:'v19.3',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
  panelDocs18:panelDocs18,panelDocDetail18:panelDocDetail18,panelCheck18:panelCheck18,panelRecords18:panelRecords18,
  dispose18:dispose18,cosign18:cosign18,interview18:interview18,parseNote18:parseNote18,freeEvent18:freeEvent18,
  doStep18:doStep18,resolveSituation18:resolveSituation18,taskAction18:taskAction18,addTask18:addTask18,
@@ -13947,7 +13971,7 @@ doAction=function(act){
  if(busy||S.over||S.acts<=0)return;
  startFlow19(act);
 };
-window.__v19={version:'v19.2',genMatter19:genMatter19,matterStats19:matterStats19,
+window.__v19={version:'v19.3',genMatter19:genMatter19,matterStats19:matterStats19,
  classifyAct19:classifyAct19,startFlow19:startFlow19,panelFlow19:panelFlow19,
  chooseFlow19:chooseFlow19,submitFlowInput19:submitFlowInput19,settleFlow19:settleFlow19,
  ensureV19:ensureV19,matterEvent19:matterEvent19,state:function(){return S;}};
@@ -14053,6 +14077,249 @@ try{
   }
  },true);
 }catch(e){}
+
+/* ===== v19.3 本地旧存档找回 / 云同步防覆盖 / 新开局自动备份 ===== */
+function scanLocal193(){
+ var out=[];
+ try{
+  for(var i=0;i<localStorage.length;i++){
+   var k=localStorage.key(i);
+   if(!k||k.indexOf('qingyun')!==0)continue;
+   var item={key:k,state:null,valid:false,note:'',savedAt:0,label:''};
+   if(k==='qingyun-auth'){item.note='账号登录信息（非仕途存档）';out.push(item);continue;}
+   if(k==='qingyun-dex-v6'){item.note='成就图鉴（非仕途存档）';out.push(item);continue;}
+   if(k==='qingyun-cloud-meta193'){item.note='云同步记录（非仕途存档）';out.push(item);continue;}
+   try{
+    var raw=localStorage.getItem(k);
+    var obj=raw?JSON.parse(raw):null;
+    if(obj&&obj.qingyunBackup193){item.savedAt=obj.savedAt||0;item.label=obj.label||'';}
+    var st=_unwrapSave(obj,0);
+    if(st&&typeof st==='object'&&!Array.isArray(st)&&st.name&&(typeof st.turn==='number'||typeof st.rank==='number')){
+     item.state=st;item.valid=true;
+    }else item.note='无法识别为仕途存档';
+   }catch(e){item.note='存档数据损坏，无法解析';}
+   out.push(item);
+  }
+ }catch(e){}
+ out.sort(function(a,b){
+  var ta=a.valid?(a.state.turn||0):-1,tb=b.valid?(b.state.turn||0):-1;
+  if(tb!==ta)return tb-ta;
+  return (b.savedAt||0)-(a.savedAt||0);
+ });
+ return out;
+}
+function bestLocal193(mainOnly){
+ var list=scanLocal193(),best=null;
+ list.forEach(function(it){
+  if(!it.valid)return;
+  if(mainOnly&&it.key.indexOf('qingyun-backup-')===0)return;
+  if(!best||(it.state.turn||0)>(best.state.turn||0))best=it;
+ });
+ return best;
+}
+function pruneBackups193(){
+ try{
+  var keys=[];
+  for(var i=0;i<localStorage.length;i++){
+   var k=localStorage.key(i);
+   if(k&&k.indexOf('qingyun-backup-')===0)keys.push(k);
+  }
+  keys.sort(function(a,b){
+   return (parseInt(b.slice(15),10)||0)-(parseInt(a.slice(15),10)||0);
+  });
+  keys.slice(3).forEach(function(k){localStorage.removeItem(k);});
+ }catch(e){}
+}
+function backupState193(state,label){
+ if(!state)return null;
+ try{
+  var ts=Date.now();
+  while(localStorage.getItem('qingyun-backup-'+ts))ts++;
+  var key='qingyun-backup-'+ts;
+  localStorage.setItem(key,JSON.stringify({qingyunBackup193:true,savedAt:ts,label:label||'',state:state}));
+  pruneBackups193();
+  return key;
+ }catch(e){return null;}
+}
+function backupCurrent193(label){
+ if(S){
+  try{return backupState193(JSON.parse(JSON.stringify(S)),label);}catch(e){}
+ }
+ var best=bestLocal193(false);
+ return best?backupState193(best.state,label):null;
+}
+function restoreLocal193(key){
+ var list=scanLocal193(),found=null;
+ list.forEach(function(it){if(it.key===key&&it.valid)found=it;});
+ if(!found){toast('这份存档已不存在或无法解析');return;}
+ showSheet('<div class="kicker">恢复本地存档</div><h2>恢复这份存档？</h2>'+
+  '<p>'+esc(saveInfo192(found.state))+'<br>存档键：'+esc(found.key)+
+  (found.savedAt?'<br>备份时间：'+esc(new Date(found.savedAt).toLocaleString('zh-CN')):'')+
+  (found.label?'<br>备份原因：'+esc(found.label):'')+'</p>'+
+  '<p>恢复后当前进度会先自动备份到本地（保留最近 3 份），再切换到这份存档'+
+  (found.state.over?'；这份存档已结束，恢复时自动撤销结束、继续履职':'')+'，并同步云端。</p>'+
+  '<div class="opts"><button class="opt" id="rvLocalCancel193" style="text-align:center">取消</button>'+
+  '<button class="opt primary" id="rvLocalGo193">确认恢复此存档</button></div>');
+ $('rvLocalCancel193').addEventListener('click',function(){panelScan193();});
+ $('rvLocalGo193').addEventListener('click',function(){
+  try{
+   if(S&&(S.name!==found.state.name||S.turn!==found.state.turn)){
+    backupCurrent193('恢复本地旧档前自动备份');
+   }
+   S=JSON.parse(JSON.stringify(found.state));
+   try{healState(S);}catch(e){}
+   try{ensureAllSafe();}catch(e){}
+   window.__qySyncForce193=true;
+   if(S.over){
+    if(!doRevive191()){S.over=false;S.cause=null;S.acts=2;hideSheet();save();render();}
+   }else{
+    hideSheet();save();render();
+   }
+   toast('已恢复存档：'+S.name+' · 第 '+S.turn+' 回合');
+  }catch(e){toast('恢复失败：'+(e&&e.message||e));}
+ });
+}
+function panelScan193(){
+ var list=scanLocal193();
+ var valid=list.filter(function(it){return it.valid;});
+ var other=list.filter(function(it){return !it.valid;});
+ var html='<div class="kicker">存档恢复中心</div><h2>本地全部存档</h2>';
+ if(valid.length){
+  html+='<p>共扫描到 '+valid.length+' 份仕途存档（按回合从高到低）。找到你的旧档，点「恢复此存档」即可找回。</p>';
+  valid.forEach(function(it){
+   html+='<div class="delta"><b>'+esc(it.state.name)+'</b> · 第 '+(it.state.turn||'?')+' 回合 · '+
+    esc((typeof it.state.rank==='number'&&RANKS[it.state.rank])?RANKS[it.state.rank]:'未知职级')+
+    ' · '+(it.state.over?'<span style="color:#c0161d;font-weight:800">已结束（恢复时自动撤销）</span>':'进行中')+
+    '<br><span style="font-size:12px;opacity:.75">键名：'+esc(it.key)+
+    (it.savedAt?' · 备份于 '+esc(new Date(it.savedAt).toLocaleString('zh-CN')):'')+
+    (it.label?' · '+esc(it.label):'')+'</span>'+
+    '<div class="opts" style="margin-top:8px"><button class="opt primary" data-restore193="'+esc(it.key)+'">恢复此存档</button></div></div>';
+  });
+ }else{
+  html+='<p>本地没有扫描到可恢复的仕途存档。若旧档在另一台设备或另一个浏览器里，需要在那台设备上打开本页扫描。</p>';
+ }
+ if(other.length){
+  html+='<div class="delta"><b>其他本地数据（非仕途存档）</b><br>'+
+   other.map(function(it){return esc(it.key)+'：'+esc(it.note);}).join('<br>')+'</div>';
+ }
+ html+='<div class="opts"><button class="opt" id="rvScanBack193" style="text-align:center">返回存档恢复中心</button></div>';
+ showSheet(html);
+ Array.prototype.forEach.call(document.querySelectorAll('[data-restore193]'),function(b){
+  b.addEventListener('click',function(){restoreLocal193(b.getAttribute('data-restore193'));});
+ });
+ $('rvScanBack193').addEventListener('click',function(){panelRevive192();});
+}
+function cloudMeta193(){
+ try{return JSON.parse(localStorage.getItem('qingyun-cloud-meta193')||'null');}catch(e){return null;}
+}
+function setCloudMeta193(st){
+ if(!st)return;
+ try{localStorage.setItem('qingyun-cloud-meta193',JSON.stringify({name:st.name||'',turn:st.turn||0,at:Date.now()}));}catch(e){}
+}
+var _syncSuppress193='';
+var _syncTimer193=null;
+window.__qyCloudSync=function(){
+ var a=authInfo();if(!a||!a.token||!S)return;
+ var meta=cloudMeta193();
+ var conflict=meta&&((meta.name&&S.name&&meta.name!==S.name)||((meta.turn||0)>(S.turn||0)+5));
+ if(conflict&&!window.__qySyncForce193){
+  var sig=S.name+'|'+S.turn;
+  if(_syncSuppress193===sig)return;
+  showSheet('<div class="kicker">云同步防覆盖</div><h2>云端存档与本机不一致</h2>'+
+   '<p>云端记录：<b>'+esc(meta.name||'未知')+'</b> · 第 '+(meta.turn||'?')+' 回合<br>'+
+   '本机当前：<b>'+esc(S.name)+'</b> · 第 '+S.turn+' 回合</p>'+
+   '<p>为防止高回合存档被静默覆盖，已暂停自动上传。请选择保留哪一份；被覆盖的一份会先自动备份到本地。</p>'+
+   '<div class="opts"><button class="opt primary" id="qyConflictPull193">拉取云端对比后选择</button>'+
+   '<button class="opt" id="qyConflictPush193">确认上传本机（覆盖云端）</button>'+
+   '<button class="opt" id="qyConflictLater193" style="text-align:center">暂不上传，先玩本机</button></div>');
+  $('qyConflictPull193').addEventListener('click',function(){afterLoginChoice();});
+  $('qyConflictPush193').addEventListener('click',function(){
+   window.__qySyncForce193=true;hideSheet();window.__qyCloudSync();
+  });
+  $('qyConflictLater193').addEventListener('click',function(){
+   _syncSuppress193=sig;hideSheet();toast('已暂停云同步，本机进度保留');
+  });
+  return;
+ }
+ window.__qySyncForce193=false;
+ clearTimeout(_syncTimer193);
+ _syncTimer193=setTimeout(function(){
+  if(!S)return;
+  var snapName=S.name,snapTurn=S.turn;
+  apiFetch('/api/save',{method:'PUT',body:JSON.stringify({state:S,profile:profileOf()})}).then(function(r){
+   if(r.data&&r.data.ok){
+    setCloudMeta193({name:snapName,turn:snapTurn});
+    var a2=authInfo();
+    if(a2){a2.syncAt=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});setAuth(a2);}
+   }
+  }).catch(function(){});
+ },1500);
+};
+afterLoginChoice=function(){
+ apiFetch('/api/save').then(function(r){
+  var cloud=r.data&&r.data.save;
+  if(cloud)setCloudMeta193(cloud);
+  if(cloud&&S){
+   var diff=(cloud.name&&S.name&&cloud.name!==S.name)||Math.abs((cloud.turn||0)-(S.turn||0))>5;
+   showSheet('<div class="kicker">云存档'+(diff?' · 防覆盖确认':'')+'</div><h2>选择要保留的进度</h2>'+
+    '<p>云端进度：<b>'+esc(saveInfo192(cloud))+'</b><br>本机进度：<b>'+esc(saveInfo192(S))+'</b></p>'+
+    (diff?'<p style="color:#c0161d;font-weight:800">两份存档姓名或回合差距明显，请确认保留哪一份。被覆盖的一份会先自动备份到本地（恢复中心可找回）。</p>'
+         :'<p>选一个为准，另一个会被覆盖（覆盖前自动备份到本地）。</p>')+
+    '<div class="opts"><button class="opt" id="qyUseCloud">下载云端进度（覆盖本机）</button>'+
+    '<button class="opt primary" id="qyUseLocal">上传本机进度（覆盖云端）</button>'+
+    '<button class="opt" id="qyKeepBoth193" style="text-align:center">先不选，继续玩本机</button></div>');
+   $('qyUseCloud').addEventListener('click',function(){
+    backupCurrent193('下载云端存档前本机备份');
+    applyCloudSave(cloud);setCloudMeta193(cloud);toast('已恢复云端进度');
+   });
+   $('qyUseLocal').addEventListener('click',function(){
+    backupState193(cloud,'上传本机存档前云端备份');
+    window.__qySyncForce193=true;hideSheet();window.__qyCloudSync();toast('本机进度已绑定账号');
+   });
+   $('qyKeepBoth193').addEventListener('click',function(){
+    _syncSuppress193=S.name+'|'+S.turn;hideSheet();toast('未做覆盖，继续本机进度');
+   });
+  }else if(cloud){
+   applyCloudSave(cloud);toast('已恢复云端进度');
+  }else{
+   window.__qySyncForce193=true;window.__qyCloudSync();toast('本机进度已上传云端');
+  }
+ }).catch(function(){toast('云存档拉取失败，稍后再试');});
+};
+var _startGame193=startGame;
+var _newGameOk193='';
+startGame=function(){
+ try{
+  if(typeof selTraits!=='undefined'&&selTraits.length!==3){_startGame193();return;}
+  var cand=bestLocal193(true);
+  if(S&&(!cand||(S.turn||0)>(cand.state.turn||0))){
+   cand={key:'当前进度',state:S};
+  }
+  if(cand&&cand.state&&(cand.state.turn||0)>=6){
+   var sig=cand.state.name+'|'+cand.state.turn;
+   if(_newGameOk193!==sig){
+    _newGameOk193=sig;
+    backupState193(JSON.parse(JSON.stringify(cand.state)),'新开局覆盖前自动备份');
+    var btn=$('startBtn');
+    if(btn&&!$('newGameWarn193')){
+     var warn=document.createElement('div');
+     warn.id='newGameWarn193';
+     warn.style.cssText='background:#fff1f1;border:1px solid #c0161d;color:#8f1218;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:13.5px;line-height:1.7';
+     warn.innerHTML='<b>注意：已有高回合存档将被覆盖</b><br>'+esc(saveInfo192(cand.state))+
+      '<br>旧档已自动备份到本地（「我的-恢复仕途-扫描本地全部存档」可找回，保留最近 3 份）。确认开新局，请再点一次下方按钮。';
+     btn.parentNode.insertBefore(warn,btn);
+     btn.textContent='已备份旧档，确认开新局 →';
+    }
+    toast('已有高回合存档，旧档已备份，再点一次确认开新局');
+    return;
+   }
+  }
+ }catch(e){}
+ _newGameOk193='';
+ _startGame193();
+};
+window.__v193={version:'v19.3',scanLocal:scanLocal193,panelScan:panelScan193,restoreLocal:restoreLocal193,
+ backupState:backupState193,backupCurrent:backupCurrent193,bestLocal:bestLocal193,cloudMeta:cloudMeta193};
 
 (function boot(){
  try{S=load();}catch(e){S=null;}
@@ -14181,5 +14448,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v19.2 listening on port ' + port);
+ console.log('qingyun modern career sim v19.3 listening on port ' + port);
 });
