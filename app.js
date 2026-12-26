@@ -311,7 +311,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v19.3 -->
+<!-- qingyun-version: v20 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1648,7 +1648,7 @@ body{background-color:#F4F6FA}
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v19.3</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v20</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -2095,8 +2095,8 @@ if(S.over){pb.innerHTML='🏁 仕途已落幕 <button id="reviveBtn2" style="mar
 else if(!pe){pb.innerHTML='👑 已位列省长，主政一方，守好晚节。';}
 else{
  var cool=S.turn<S.coolUntil;
- pb.innerHTML='🎯 晋升'+LEVELS[pe.target]+'条件：本级任职 '+S.monthsInRank+'/'+pe.needMonths+' 月 · 综合属性 '+
-  Math.round(avgAttr())+'/'+pe.avgNeed+' · 经验 '+Math.round(S.st.exp)+'/'+pe.expNeed+' · 廉洁≥35'+
+ pb.innerHTML='🎯 晋升'+LEVELS[pe.target]+'条件（当前值/门槛）：本级任职 '+S.monthsInRank+'/'+pe.needMonths+' 月 · 综合属性 '+
+  Math.round(avgAttr())+'/'+pe.avgNeed+' · 经验 '+Math.round(S.st.exp)+'/'+pe.expNeed+' · 廉洁 '+Math.round(S.st.clean)+'（门槛 35）· 组织好感 '+Math.round(S.rel.rO)+'（影响考察概率，非硬门槛）'+
   (cool?'<br>⏳ 考察未通过冷却中，还需 '+(S.coolUntil-S.turn)+' 个月可再次申请。':'')+
   (pe.ok&&!cool?'<button id="applyPromo">满足条件 · 申请组织考察</button>':'');
  var ab=$('applyPromo');
@@ -3859,8 +3859,8 @@ function panelRevive192(){
 }
 try{var _rvb=$('reviveBtn');if(_rvb)_rvb.addEventListener('click',function(){panelRevive192();});}catch(e){}
 try{var _rvBanner=$('reviveBanner');if(_rvBanner)_rvBanner.addEventListener('click',function(){confirmRevive191();});}catch(e){}
-window.__v191={version:'v19.3',confirmRevive:confirmRevive191,doRevive:doRevive191};
-window.__v192={version:'v19.3',panelRevive:panelRevive192,saveInfo:saveInfo192};
+window.__v191={version:'v20',confirmRevive:confirmRevive191,doRevive:doRevive191};
+window.__v192={version:'v20',panelRevive:panelRevive192,saveInfo:saveInfo192};
 function endGame(cause,extra){
 if(S.over)return;
 S.over=true;S.cause=cause;
@@ -6663,7 +6663,7 @@ function draw(){
    TRAITS.map(function(t){return '<button class="chip'+(selTraits.indexOf(t.id)>=0?' sel':'')+'" data-trait="'+t.id+'" title="'+t.d+'">'+t.n+'</button>';}).join('')+
   '</div><p style="font-size:12.5px;color:#6B7686;line-height:1.7">'+
    (selTraits.length?selTraits.map(function(id){var t=traitById(id);return t.n+'：'+t.d;}).join('<br>'):'点选词条查看效果，正负词条搭配出你的开局流派。')+'</p></div>'+
-  '<div class="field"><label>属性构筑（剩余点数 '+remain+(DEX.talentPoints?'，含天赋点加成 +'+(DEX.talentPoints*2):'')+'）</label>'+
+  '<div class="field"><label>属性构筑（总点数 '+buildBudget()+' · 已用 '+buildTotal()+' · 剩余 '+remain+(DEX.talentPoints?'，含天赋点加成 +'+(DEX.talentPoints*2):'')+'）</label>'+
    BUILD_KEYS.map(function(k){
     return '<div style="display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px">'+
      '<span style="width:52px;font-weight:700">'+LABEL[k]+'</span>'+
@@ -6672,7 +6672,7 @@ function draw(){
      '<button class="chip" data-build="'+k+':1" style="padding:5px 14px">＋</button>'+
      '<span class="projbar" style="flex:1"><span class="facfill" style="display:block;width:'+buildPts[k]+'%;background:linear-gradient(90deg,#1d3a5f,#57a7e8)"></span></span></div>';
    }).join('')+
-  '<p style="font-size:12px;color:#6B7686">总点数固定：加一点必减一点（单项 20–85）。出身/入职/天赋/词条在此基础上再修正。</p></div>'+
+  '<p style="font-size:12px;color:#6B7686">总点数 '+buildBudget()+' 点 = 基础属性 '+(buildBudget()-30-DEX.talentPoints*2)+' 点 + 自由分配 30 点'+(DEX.talentPoints?' + 天赋点加成 '+(DEX.talentPoints*2)+' 点':'')+'；已用 '+buildTotal()+' 点，剩余 '+remain+' 点。加一点扣一点剩余，剩余为 0 时须先减其他属性（单项 20–85）。出身/入职/天赋/词条在此基础上再修正。</p></div>'+
   '<div class="opts"><button class="opt primary" id="startBtn">踏入仕途 →</button></div>');
  function keepName(){var n=$('inName');if(n)draw._name=n.value;}
  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'),function(b){
@@ -10883,10 +10883,10 @@ try{
  var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
  if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
 }catch(e){}
-window.__qy16={version:'v19.3',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
+window.__qy16={version:'v20',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
  genEvent:genEvent,chooseEvent:chooseEvent16,eventPool:eventPool,disciplineProb:disciplineProb,catOf:evCat16,
  state:function(){return S;}};
-window.__qy14={version:'v19.3',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+window.__qy14={version:'v20',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
  close:closeScene14,step:stepWalk14,collide:collide14,
  walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
  sceneOpen:function(){return scene14Open;}};
@@ -12076,7 +12076,7 @@ var _panelWechat17=panelWechat;
 panelWechat=function(){ensureWx();ensureBanzi17();wxFlushDigest17();_panelWechat17();};
 var _ensureV17w=ensureV17;
 ensureV17=function(){_ensureV17w();try{ensureBanzi17();wxState17();}catch(e){}};
-window.__v17={version:'v19.3',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
+window.__v17={version:'v20',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
  deptOf17:deptOf17,postIntro17:postIntro17,genPosts:genPosts,chooseEvent:chooseEvent16,
  deptEvent17:deptEvent17,sim17:sim17,state:function(){return S;},
  setTrack:function(t){selTrack17=t;},actions:function(){return ACTIONS;},
@@ -12712,7 +12712,7 @@ function monthReport18(){
  var open=relevant.filter(function(t){return t.status!=='done';});
  var overdue=open.filter(function(t){return t.dueTurn<S.turn;});
  var rate=relevant.length?Math.round(done.length/relevant.length*100):100;
- var delta=clamp(Math.round((rate-60)/10)-overdue.length*2,-8,6);
+ var delta=clamp(Math.round((rate-60)/10)-overdue.length,-6,6);
  var rep={turn:S.turn,y:curYear(),m:curMonth(),rate:rate,done:done.length,total:relevant.length,
   open:open.length,overdue:overdue.length,delta:delta,
   highlights:done.slice(0,3).map(function(t){return t.title;}),
@@ -12723,7 +12723,7 @@ function monthReport18(){
 function showReport18(rep){
  showSheet('<div class="kicker">月度落实情况报告</div><h2>📊 '+rep.y+'年'+rep.m+'月落实报告</h2>'+
   '<p>办结率 <b>'+rep.rate+'%</b>（办结 '+rep.done+'/'+rep.total+' 项，未办结 '+rep.open+' 项，欠账 '+rep.overdue+' 项）<br>'+
-  '考核分变化 <b>'+(rep.delta>=0?'+':'')+rep.delta+'</b>（公式：(办结率-60)/10 取整 - 欠账项×2，钳制 -8~+6；累计考核分 '+ensureV18().assess+
+  '考核分变化 <b>'+(rep.delta>=0?'+':'')+rep.delta+'</b>（公式：(办结率-60)/10 取整 - 未推进欠账项，钳制 -6~+6（上下限对称）；累计考核分 '+ensureV18().assess+
   '，晋升考察概率修正 '+(clamp(Math.round(ensureV18().assess/2),-6,6)>=0?'+':'')+clamp(Math.round(ensureV18().assess/2),-6,6)+'%）</p>'+
   (rep.highlights.length?'<div class="delta"><b>亮点事项</b><br>'+rep.highlights.map(esc).join('<br>')+'</div>':'')+
   (rep.debts.length?'<div class="delta"><b>欠账/未办结清单</b><br>'+rep.debts.map(esc).join('<br>')+'</div>':'<p>本月事项全部办结，交账干净。</p>')+
@@ -13059,7 +13059,7 @@ function panelCheck18(){
  showSheet('<div class="kicker">月度落实清单</div><h2>✅ 本月重点工作（未办结 '+open.length+' 项）</h2>'+
   '<p>每项按步骤真办理：选方式（亲自去/派人去/电话调度）、投入行动与资金，中间可能出情况需处置；'+
   '未办完跨月挂账欠账，督办提醒。原有本月行动与清单联动，做对应行动可推进相关步骤。<br>'+
-  '累计考核分 <b>'+v.assess+'</b>（月末报告公式：(办结率-60)/10 取整 - 欠账×2；晋升考察概率修正 '+
+  '累计考核分 <b>'+v.assess+'</b>（月末报告公式：(办结率-60)/10 取整 - 未推进欠账项；晋升考察概率修正 '+
   (clamp(Math.round(v.assess/2),-6,6)>=0?'+':'')+clamp(Math.round(v.assess/2),-6,6)+'%）'+
   (rep?'<br>上月报告：办结率 '+rep.rate+'%，考核分 '+(rep.delta>=0?'+':'')+rep.delta:'')+'</p>'+
   open.map(taskCard18).join('')+
@@ -13304,7 +13304,7 @@ try{
  DIRECT12.check18=function(){panelCheck18();};
  DIRECT12.records18=function(){panelRecords18();};
 }catch(e){}
-window.__v18={version:'v19.3',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
+window.__v18={version:'v20',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
  panelDocs18:panelDocs18,panelDocDetail18:panelDocDetail18,panelCheck18:panelCheck18,panelRecords18:panelRecords18,
  dispose18:dispose18,cosign18:cosign18,interview18:interview18,parseNote18:parseNote18,freeEvent18:freeEvent18,
  doStep18:doStep18,resolveSituation18:resolveSituation18,taskAction18:taskAction18,addTask18:addTask18,
@@ -13971,7 +13971,7 @@ doAction=function(act){
  if(busy||S.over||S.acts<=0)return;
  startFlow19(act);
 };
-window.__v19={version:'v19.3',genMatter19:genMatter19,matterStats19:matterStats19,
+window.__v19={version:'v20',genMatter19:genMatter19,matterStats19:matterStats19,
  classifyAct19:classifyAct19,startFlow19:startFlow19,panelFlow19:panelFlow19,
  chooseFlow19:chooseFlow19,submitFlowInput19:submitFlowInput19,settleFlow19:settleFlow19,
  ensureV19:ensureV19,matterEvent19:matterEvent19,state:function(){return S;}};
@@ -14078,7 +14078,7 @@ try{
  },true);
 }catch(e){}
 
-/* ===== v19.3 本地旧存档找回 / 云同步防覆盖 / 新开局自动备份 ===== */
+/* ===== v20 本地旧存档找回 / 云同步防覆盖 / 新开局自动备份 ===== */
 function scanLocal193(){
  var out=[];
  try{
@@ -14318,8 +14318,1056 @@ startGame=function(){
  _newGameOk193='';
  _startGame193();
 };
-window.__v193={version:'v19.3',scanLocal:scanLocal193,panelScan:panelScan193,restoreLocal:restoreLocal193,
+window.__v193={version:'v20',scanLocal:scanLocal193,panelScan:panelScan193,restoreLocal:restoreLocal193,
  backupState:backupState193,backupCurrent:backupCurrent193,bestLocal:bestLocal193,cloudMeta:cloudMeta193};
+
+/* ===== v20 平衡与体验大修 =====
+   属性边际递减 / 经济底线与借贷 / 组织好感打通 / 清单合并上限与批量办理 /
+   去模板化 / 弹窗队列与 toast 限流 / 职级权限 / 批示规则统一 / 埋雷惩罚挂钩金额。
+   全部以包装层接入，保留既有系统、账号、存档兼容与浅色 UI；状态挂 S.v20，老存档自动补齐。 */
+function ensureV20(){
+ if(!S)return null;
+ if(!S.v20||typeof S.v20!=='object'||Array.isArray(S.v20))S.v20={};
+ var v=S.v20;
+ if(v.loan===undefined)v.loan=null;
+ if(!isFinite(v.loanCoolUntil))v.loanCoolUntil=0;
+ if(!isFinite(v.warnTurn))v.warnTurn=0;
+ if(!isFinite(v.debtEvents))v.debtEvents=0;
+ if(!isFinite(v.merged))v.merged=0;
+ if(!isFinite(v.batch))v.batch=0;
+ if(!isFinite(v.abandoned))v.abandoned=0;
+ if(!isFinite(v.assessTurn))v.assessTurn=0;
+ if(!isFinite(v.assessStart))v.assessStart=0;
+ if(!isFinite(v.orgTaskTurn))v.orgTaskTurn=0;
+ if(!isFinite(v.orgTaskGain))v.orgTaskGain=0;
+ if(!isFinite(v.reportOrgTurn))v.reportOrgTurn=0;
+ if(!v.gain||typeof v.gain!=='object')v.gain={turn:0};
+ return v;
+}
+function salaryM20(){return (SALARY[S?S.rank:0]||9)/12;}
+function round1_20(x){return Math.round(x*10)/10;}
+function cost20(kind){
+ var m=salaryM20();
+ if(kind==='self')return Math.max(0.1,round1_20(m*0.05));
+ if(kind==='delegate')return Math.max(0.1,round1_20(m*0.12));
+ if(kind==='coordinate')return Math.max(0.1,round1_20(m*0.18));
+ return Math.max(0.1,round1_20(m*0.3));
+}
+function probRound20(x){
+ if(x<=0)return 0;
+ var f=Math.floor(x);
+ return f+(Math.random()<(x-f)?1:0);
+}
+function diminish20(key,v){
+ if(key==='clean'){return v<85?0.5:(v<90?0.25:(v<95?0.1:0.04));}
+ if(key==='health'){return v<70?1:(v<85?0.7:(v<92?0.4:0.15));}
+ if(key==='net'||key==='happy'||key==='child'||(key.length===2&&key.charAt(0)==='r')){
+  return 0.6*(v<60?1:(v<75?0.55:(v<85?0.32:(v<92?0.16:0.06))));
+ }
+ var f=v<50?1:(v<60?0.6:(v<70?0.34:(v<78?0.14:(v<85?0.07:(v<90?0.03:(v<95?0.01:0.004))))));
+ return (key==='exp'?0.38:0.3)*f;
+}
+function curVal20(key){
+ if(key==='net')return S.net;
+ if(key==='happy')return S.happy;
+ if(key==='child')return S.child;
+ if(key.length===2&&key.charAt(0)==='r')return S.rel[key];
+ return S.st[key];
+}
+function orgUp20(n){
+ if(!S||!S.rel)return 0;
+ var before=S.rel.rO;
+ S.rel.rO=clamp(S.rel.rO+n,0,100);
+ return Math.round(S.rel.rO-before);
+}
+function guardAssess20(){
+ try{
+  var v=ensureV20(),v18=ensureV18();
+  if(!v||!v18)return;
+  if(v.assessTurn!==S.turn){v.assessTurn=S.turn;v.assessStart=v18.assess;return;}
+  var lo=v.assessStart-6,hi=v.assessStart+6;
+  if(v18.assess>hi)v18.assess=hi;
+  if(v18.assess<lo)v18.assess=lo;
+  v18.assess=clamp(v18.assess,-30,30);
+ }catch(e){}
+}
+function guardMoney20(fromMonthly){
+ if(!S)return;
+ var v=ensureV20();
+ var floored=false;
+ if(S.money<-20){S.money=-20;floored=true;}
+ S.money=round1_20(S.money);
+ if(S.money<=-15&&!v.loan&&S.turn>=v.loanCoolUntil&&!S.over){
+  v.loan={amt:8,left:8,monthly:0.8,start:S.turn};
+  v.loanCoolUntil=S.turn+12;
+  v.debtEvents++;
+  S.money=round1_20(Math.min(0,S.money+8));
+  if(S.lifeStyle>0)S.lifeStyle=0;
+  S.happy=clamp(S.happy-4,0,100);
+  log('🏦 个人资金触及警戒线，已办理银行授信/亲友周转 8 万元应急（分 10 期偿还，每月约 0.8 万元），生活方式降级为节俭。资金底线 -20 万元，不再无底透支。','bad');
+  toast('资金警戒：已周转借贷 8 万元，生活降级');
+ }else if(S.money<0&&v.warnTurn!==S.turn){
+  v.warnTurn=S.turn;
+  if(S.money<=-10&&S.lifeStyle>0){S.lifeStyle=0;log('⚠️ 个人资金 '+S.money+' 万元，生活方式已降级为节俭，先止血再谈排场。','bad');}
+  else log('⚠️ 个人资金为负（'+S.money+' 万元），请控制协调与应酬开支，底线 -20 万元。','bad');
+ }
+ if(floored&&S.money<=-20){
+  if(S.lifeStyle>0)S.lifeStyle=0;
+  S.happy=clamp(S.happy-2,0,100);
+ }
+}
+/* ---- 1/2/10: applyDelta 成长递减 + 花费缩放 + 资金底线 ---- */
+var _applyDelta20=applyDelta;
+applyDelta=function(d,scale){
+ if(!S||!d)return _applyDelta20(d,scale);
+ scale=scale==null?1:scale;
+ var v=ensureV20();
+ var born=v.born||S.turn>1;
+ var nd={},k;
+ for(k in d)nd[k]=d[k];
+ if(born){
+  for(k in nd){
+   var val=nd[k];
+   if(typeof val!=='number'||!isFinite(val))continue;
+   if(k==='money'&&val<0){
+    var mf=clamp(0.45+(S.rank||0)*0.07,0.45,1.3);
+    nd[k]=-Math.max(0.1,round1_20(Math.abs(val)*mf));
+    continue;
+   }
+   if(val>0&&k!=='money'&&k!=='babi'){
+    var known=['cap','exe','exp','grit','clean','loyal','amb','health','net','happy','child','rL','rO','rR','rS','rM','rJ'];
+    if(known.indexOf(k)<0)continue;
+    var cur=curVal20(k);
+    if(typeof cur!=='number')continue;
+    var raw=val*scale;
+    var g=probRound20(raw*diminish20(k,cur));
+    if(v.gain.turn!==S.turn)v.gain={turn:S.turn};
+    var capGain=(['cap','exe','exp','grit','loyal','amb'].indexOf(k)>=0)?2:3;
+    var used=v.gain[k]||0;
+    if(used+g>capGain)g=Math.max(0,capGain-used);
+    v.gain[k]=used+g;
+    var denom=Math.max(0.05,scale)*Math.max(0.2,talentMul(k))*Math.max(0.2,routeMul(k));
+    nd[k]=g/denom;
+   }
+  }
+ }
+ var moneyBefore=S.money;
+ var sum=_applyDelta20(nd,scale);
+ if(S.money<-20){
+  S.money=-20;
+  if(sum)sum=sum+'（资金触底 -20万，超出部分不再透支）';
+ }
+ guardMoney20(false);
+ return sum;
+};
+/* ---- 6: toast 限流合并 ---- */
+var _toast20=toast;
+var toastState20={lastAt:0,lastMsg:'',count:0,pending:'',timer:null,shown:0,merged:0};
+toast=function(msg){
+ msg=String(msg||'');
+ var now=Date.now(),st=toastState20;
+ if(msg===st.lastMsg&&now-st.lastAt<3500){
+  st.count++;st.merged++;
+  _toast20(msg+'（×'+(st.count+1)+'，已合并）');
+  st.lastAt=now;return;
+ }
+ if(now-st.lastAt<900){
+  st.pending=msg;st.merged++;
+  if(!st.timer){
+   st.timer=setTimeout(function(){
+    st.timer=null;
+    if(st.pending){var p=st.pending;st.pending='';st.lastAt=0;toast(p);}
+   },950);
+  }
+  return;
+ }
+ st.lastMsg=msg;st.lastAt=now;st.count=0;st.shown++;
+ _toast20(msg);
+};
+/* ---- 6: 弹窗队列（异步中断排队，流程内点击替换不排队） ---- */
+var queue20=[],currentKind20='panel',bypassQueue20=false,lastSheetClick20=0;
+try{
+ document.addEventListener('click',function(e){
+  var t=e.target,sh=document.getElementById('sheet');
+  if((sh&&t&&sh.contains&&sh.contains(t))||(t&&t.id==='nextBtn'))lastSheetClick20=Date.now();
+ },true);
+}catch(e){}
+function overlayOpen20(){
+ var ov=document.getElementById('overlay');
+ return !!(ov&&ov.classList.contains('show'));
+}
+function queueBadge20(){
+ try{
+  var sh=document.getElementById('sheet');if(!sh)return;
+  var b=document.getElementById('queueBadge20');
+  if(!queue20.length){if(b)b.parentNode.removeChild(b);return;}
+  if(!b){
+   b=document.createElement('div');b.id='queueBadge20';
+   b.style.cssText='background:#fff7e6;border:1px solid #d9a441;color:#7a5410;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px;font-weight:700';
+   sh.insertBefore(b,sh.firstChild);
+  }
+  b.textContent='⏳ 另有 '+queue20.length+' 条待处理（'+queue20.map(function(q){return q.label;}).join('、')+'），关闭当前后依次弹出。';
+ }catch(e){}
+}
+function enqueue20(label,fn){
+ if(queue20.length>=5){queue20.shift();}
+ queue20.push({label:label,fn:fn});
+ queueBadge20();
+ toast('已排队：'+label+'（队列 '+queue20.length+' 条）');
+ return queue20.length;
+}
+function maybeQueue20(label,fn){
+ if(bypassQueue20||!overlayOpen20())return false;
+ if(Date.now()-lastSheetClick20<=150)return false;
+ enqueue20(label,fn);
+ return true;
+}
+var _showSheet20=showSheet;
+showSheet=function(html,navy){
+ var h=String(html||'');
+ if(h.indexOf('titlescreen')>=0||h.indexOf('id="startBtn"')>=0)currentKind20='root';
+ else if(h.indexOf('突发事件')>=0||h.indexOf('纪委监委')>=0||h.indexOf('组织考察')>=0||
+  h.indexOf('公示期')>=0||h.indexOf('月度落实情况报告')>=0||h.indexOf('id="okBtn"')>=0||
+  h.indexOf('深夜')>=0&&h.indexOf('来电')>=0)currentKind20='interrupt';
+ else currentKind20='panel';
+ _showSheet20(html,navy);
+ queueBadge20();
+};
+var _hideSheet20=hideSheet;
+hideSheet=function(){
+ _hideSheet20();
+ currentKind20='panel';
+ if(queue20.length){
+  setTimeout(function(){
+   if(overlayOpen20()||!queue20.length)return;
+   var q=queue20.shift();
+   bypassQueue20=true;
+   try{q.fn();}catch(e){}
+   bypassQueue20=false;
+   queueBadge20();
+  },90);
+ }
+};
+var _showResult20=showResult;
+showResult=function(kicker,title,body,sum,cb){
+ var args=[kicker,title,body,sum,cb];
+ if(maybeQueue20(String(title||kicker||'结果').slice(0,12),function(){_showResult20.apply(null,args);}))return;
+ _showResult20.apply(null,args);
+};
+var _fireEvent20=fireEvent;
+fireEvent=function(){
+ if(maybeQueue20('突发事件',function(){_fireEvent20();}))return;
+ _fireEvent20();
+};
+var _showReport18_20=showReport18;
+showReport18=function(rep){
+ if(maybeQueue20('月度落实报告',function(){_showReport18_20(rep);}))return;
+ _showReport18_20(rep);
+};
+var _showDiscipline20=showDiscipline;
+showDiscipline=function(title,desc,extra){
+ var dp=null;
+ try{dp=disciplineProb(extra);}catch(e){}
+ if(dp&&dp.fall===0&&dp.warn===0){
+  var s0=applyDelta({clean:1,rJ:2});
+  log('✅ '+title+'：核查未查实问题，组织澄清正名，程序简化办结。'+(s0?'（'+s0+'）':''),'good');
+  save();render();
+  _showResult20('核查结果','✅ 未查实 · 澄清正名','举报反映的问题经核查不属实，落马与处分概率均为 0，组织已澄清正名，不再走完整核查流程。',s0);
+  return;
+ }
+ if(maybeQueue20('纪委核查',function(){showDiscipline(title,desc,extra);}))return;
+ _showDiscipline20(title,desc,extra);
+};
+var _showInspection20=showInspection;
+showInspection=function(){
+ if(maybeQueue20('组织考察',function(){_showInspection20();}))return;
+ _showInspection20();
+};
+var _showNightCall20=showNightCall;
+showNightCall=function(){
+ if(maybeQueue20('深夜来电',function(){_showNightCall20();}))return;
+ _showNightCall20();
+};
+var _showPublicity20=showPublicity;
+showPublicity=function(target,prob,cb){
+ if(maybeQueue20('任前公示',function(){_showPublicity20(target,prob,cb);}))return;
+ _showPublicity20(target,prob,cb);
+};
+/* ---- 10: 纪律概率与把柄/金额挂钩，廉洁>=85 免落马可通报批评 ---- */
+var _disciplineProb20=disciplineProb;
+disciplineProb=function(extra,amount){
+ var dp=_disciplineProb20(extra);
+ var amt=(typeof amount==='number'&&amount>0)?amount:0;
+ var logAmt=amt>0?Math.log(amt+1)/Math.LN10:0;
+ if(S&&S.st.clean>=85){
+  dp.fall=0;
+  dp.warn=Math.round(clamp(8+S.babi*0.25+logAmt*4,0,45)*10)/10;
+ }else if(S&&amt>0){
+  if(dp.fall>0)dp.fall=Math.round(clamp(dp.fall+logAmt*3,0,92)*10)/10;
+  dp.warn=Math.round(clamp(dp.warn+logAmt*2,0,85)*10)/10;
+ }
+ return dp;
+};
+function auditProb20(amount){
+ var logAmt=amount>0?Math.log(amount+1)/Math.LN10:0;
+ if(S.st.clean>=85)return {fall:0,criticize:clamp(10+S.babi*0.3+logAmt*4,0,45)};
+ return {fall:clamp(25+S.babi*0.5+logAmt*8-(S.st.clean-50)*0.4,5,95),criticize:0};
+}
+function trapBabi20(amount){
+ var logAmt=amount>0?Math.log(amount+1)/Math.LN10:0;
+ return clamp(Math.round(3+logAmt*3),4,18);
+}
+/* ---- 4: 清单合并同类 + 每月新增上限 6 ---- */
+function createdThisMonth20(){
+ var v=ensureV18();
+ return v.tasks.filter(function(t){return t.created===S.turn;});
+}
+function mergeTask20(target,title,source,urgency){
+ if(!target.mergedTitles20)target.mergedTitles20=[];
+ target.mergedTitles20.push(title);
+ target.urgency=Math.max(target.urgency||0,urgency||0);
+ if(target.mergedTitles20.length===1){
+  target.title='综合督办：'+target.title.replace('综合督办：','');
+ }
+ ensureV20().merged++;
+ log('🧩 清单合并同类：「'+title+'」已并入「'+target.title+'」（同类合并 '+target.mergedTitles20.length+' 项），避免积压刷屏。');
+ save();
+ return target;
+}
+var _addTask18_20=addTask18;
+addTask18=function(title,source,owner,urgency,stepKind,ref){
+ var v=ensureV18();if(!v)return null;
+ var created=createdThisMonth20();
+ var open=openTasks18();
+ var i,cand=null;
+ for(i=0;i<open.length;i++){
+  var t=open[i];
+  if(t.created!==S.turn)continue;
+  var sameKind=t.ref&&t.ref.stepKind20===stepKind;
+  var sameProj=ref&&ref.proj&&t.ref&&t.ref.proj===ref.proj;
+  if(sameProj||(sameKind&&(stepKind==='doc'||stepKind==='banzi'||stepKind==='meeting'))){cand=t;break;}
+ }
+ if(cand&&(stepKind==='doc'||created.length>=4))return mergeTask20(cand,title,source,urgency);
+ if(created.length>=6||(created.length>=5&&(urgency||0)<2)){
+  var target=null;
+  for(i=0;i<open.length;i++)if(open[i].created===S.turn){target=open[i];break;}
+  if(!target&&open.length)target=open[0];
+  if(target)return mergeTask20(target,title,source,urgency);
+ }
+ var nt=_addTask18_20(title,source,owner,urgency,stepKind,ref);
+ if(nt){
+  nt.dueTurn=(nt.dueTurn||S.turn+1)+2;
+  nt.feedbackDue=(nt.feedbackDue||S.turn+1)+1;
+  if(!nt.ref)nt.ref={};
+  nt.ref.stepKind20=stepKind;
+ }
+ return nt;
+};
+function counts20(){
+ var v=ensureV18();
+ var open=openTasks18();
+ return {
+  open:open.length,
+  overdue:open.filter(function(t){return t.dueTurn<S.turn;}).length,
+  created:createdThisMonth20().length,
+  doneMonth:v.tasks.filter(function(t){return t.status==='done'&&t.doneTurn===S.turn;}).length,
+  pendingDocs:pendingDocs18().length
+ };
+}
+function batchTasks20(){
+ var open=openTasks18().slice();
+ if(!open.length){toast('落实清单已清空，无需批量办理');return {ok:true,done:0};}
+ var advanced=0,finished=0,spent=0;
+ for(var round20=0;round20<2;round20++)open.forEach(function(t){
+  var cur=taskById18(t.id);
+  if(!cur||cur.status==='done')return;
+  var before=S.money;
+  var r=doStep18(cur.id,'phone');
+  spent+=Math.max(0,before-S.money);
+  if(r&&r.ok&&r.situation){
+   var r2=resolveSituation18(cur.id,'coordinate');
+   if(r2&&r2.ok){advanced++;if(r2.doneAll)finished++;}
+  }else if(r&&r.ok){advanced++;if(r.doneAll)finished++;}
+ });
+ ensureV20().batch++;
+ save();render();
+ toast('批量办理完成：推进 '+advanced+' 项，办结 '+finished+' 项');
+ log('🧺 批量办理落实清单：推进 '+advanced+' 项、办结 '+finished+' 项（电话调度+协调处置中间情况，协调花费按职级缩放）。','good');
+ panelCheck18();
+ return {ok:true,advanced:advanced,finished:finished};
+}
+function abandonTask20(id){
+ var t=taskById18(id);
+ if(!t||t.status==='done')return {ok:false,error:'事项不存在或已办结'};
+ t.status='done';t.doneTurn=S.turn;t.abandoned20=1;t.pendingSituation=null;
+ var v18=ensureV18();v18.assess=clamp(v18.assess-1,-30,30);guardAssess20();
+ ensureV20().abandoned++;
+ var sum=applyDelta({exe:-1});
+ log('🗑️ 放弃此事：「'+t.title+'」已放弃（考核分 -1'+(sum?'，'+sum:'')+'），已完成步骤保留在记录中。','bad');
+ save();render();
+ return {ok:true,task:t};
+}
+/* ---- 3/4/5: 步骤办理成本缩放 + 中间情况文案扩充 + 组织好感 ---- */
+var SIT_POOL20={
+ push:['对方推诿：责任单位称人手不足，想把时限往后拖','对方推诿：分管负责人出差，底下人不敢拍板','对方推诿：称上级口径未明，要等文件再动','对方推诿：把皮球踢给另一个部门，两边都不认领','对方推诿：说经费没到位，巧妇难为无米之炊','对方推诿：提出一堆前置条件，件件都要你协调','对方推诿：表面答应，转头就把事项排到下月','对方推诿：责任人请假，交接的人一问三不知'],
+ data:['数据对不上：台账数字与现场情况有出入，需重新核对','数据对不上：两个部门报的口径差了三成','数据对不上：附件合计与正文金额对不上账','数据对不上：进度百分比与工程量明显不匹配','数据对不上：名单里有重复人头，疑似凑数','数据对不上：上月数据被原样复制到本月','数据对不上：抽查样本与报表结论完全相反','数据对不上：关键指标缺原始凭证支撑'],
+ people:['群众反映：有群众对推进方式提出意见，要求当面解释','群众反映：施工扰民，居民群里已经炸锅','群众反映：补偿标准不一，几户人家堵门讨说法','群众反映：承诺的时限过了，群众质疑政府信用','群众反映：老人不会用手机办手续，要求上门服务','群众反映：商户担心封路影响生意，集体来访','群众反映：家长对学区划分有意见，联名反映','群众反映：网友拍了现场视频，评论区要求回应']
+};
+var _doStep18_20=doStep18;
+doStep18=function(taskId,method,forceSituation){
+ var before=S?S.money:0;
+ var r=_doStep18_20(taskId,method,forceSituation);
+ if(r&&r.ok&&S){
+  var charged=round1_20(before-S.money);
+  var want=cost20(method==='self'?'self':(method==='delegate'?'delegate':'phone'));
+  if(method==='phone')want=0;
+  if(charged!==want)S.money=round1_20(S.money+charged-want);
+  guardMoney20(false);
+  if(r.situation){
+   var txt=r.situation.text||'';
+   var pool=txt.indexOf('推诿')>=0?SIT_POOL20.push:(txt.indexOf('数据')>=0?SIT_POOL20.data:SIT_POOL20.people);
+   r.situation.text=pick(pool);
+   var t=taskById18(taskId);
+   if(t&&t.pendingSituation)t.pendingSituation.text=r.situation.text;
+   save();
+  }
+ }
+ return r;
+};
+var _finishStep18_20=finishStep18;
+finishStep18=function(t,idx,method,note){
+ var assessBefore20=0;
+ try{assessBefore20=ensureV18().assess;}catch(e){}
+ var r=_finishStep18_20(t,idx,method,note);
+ try{
+  if(r&&r.doneAll){
+   var vv=ensureV20();
+   if(vv.finishAssessTurn!==S.turn){vv.finishAssessTurn=S.turn;vv.finishAssessGain=0;}
+   if(vv.finishAssessGain>=2){
+    ensureV18().assess=assessBefore20;
+   }else vv.finishAssessGain++;
+  }
+ }catch(e){}
+ try{
+  if(t)t.lastWorkTurn20=S.turn;
+  if(r&&r.doneAll&&!t.abandoned20){
+   var v=ensureV20();
+   if(v.orgTaskTurn!==S.turn){v.orgTaskTurn=S.turn;v.orgTaskGain=0;}
+   if(v.orgTaskGain<1){
+    v.orgTaskGain++;
+    var og=orgUp20(1);
+    if(og)log('🏅 落实办结获组织肯定（组织部长好感 +'+og+'，本月清单办结组织好感上限 +1）。','good');
+   }
+  }
+  guardAssess20();
+ }catch(e){}
+ return r;
+};
+var _resolveSituation18_20=resolveSituation18;
+resolveSituation18=function(taskId,choice){
+ var t=taskById18(taskId);
+ var doneBefore=t?t.steps.filter(function(s){return s.done;}).length:0;
+ var before=S?S.money:0;
+ var r=_resolveSituation18_20(taskId,choice);
+ if(r&&r.ok&&S){
+  if(choice==='coordinate'){
+   var charged=round1_20(before-S.money);
+   var want=cost20('coordinate');
+   if(charged!==want)S.money=round1_20(S.money+charged-want);
+   guardMoney20(false);
+  }
+  if(choice==='delay'&&t){
+   log('⏳ 接受延期：已完成 '+doneBefore+'/'+t.steps.length+' 步全部保留（进度 '+taskProgress18(t)+'%），时限顺延一个月，不清零重来。');
+   save();
+  }
+ }
+ return r;
+};
+/* ---- 1/3/4: 月度报告考核对称 + 勤奋豁免 + 考核优秀涨组织好感 ---- */
+var _monthReport18_20=monthReport18;
+monthReport18=function(){
+ var rep=_monthReport18_20();
+ try{
+  var v=ensureV18();
+  var cohort=v.tasks.filter(function(t){
+   return t.created===S.turn||t.dueTurn===S.turn||t.doneTurn===S.turn;
+  });
+  if(cohort.length){
+   var doneC=cohort.filter(function(t){return t.status==='done';});
+   rep.total=cohort.length;rep.done=doneC.length;rep.open=cohort.length-doneC.length;
+   rep.rate=Math.round(doneC.length/cohort.length*100);
+   rep.highlights=doneC.slice(0,3).map(function(t){return t.title;});
+  }
+  var open=v.tasks.filter(function(t){return t.created<=S.turn&&t.status!=='done';});
+  var overdueEff=open.filter(function(t){
+   return t.dueTurn<S.turn&&t.lastWorkTurn20!==S.turn&&taskProgress18(t)<50;
+  }).length;
+  rep.overdueEff20=overdueEff;
+  rep.delta=clamp(Math.round((rep.rate-60)/10)-overdueEff,-6,6);
+  var vv=ensureV20();
+  if(rep.rate>=85&&rep.delta>=3&&vv.reportOrgTurn!==S.turn){
+   vv.reportOrgTurn=S.turn;
+   var og2=orgUp20(1);
+   if(og2)log('🏅 月度考核优秀（办结率 '+rep.rate+'%），组织好感上升（组织部长好感 +'+og2+'）。','gold');
+  }
+ }catch(e){}
+ return rep;
+};
+/* ---- 3/8/10: 批文件处置规则 ---- */
+function sanitizeRevised20(doc,oldAmount){
+ if(!doc)return doc;
+ var amt=doc.amount;
+ doc.attachAmt=amt;doc.realAmt=amt;doc.trap=0;doc.trapKind='';doc.clue='';
+ var oldFmt=oldAmount?fmtAmt18(oldAmount):'';
+ var newFmt=fmtAmt18(amt);
+ function fixLine(s){
+  s=String(s||'');
+  if(oldFmt&&oldFmt!==newFmt)s=s.split(oldFmt).join(newFmt);
+  return s;
+ }
+ doc.body=(doc.body||[]).filter(function(p){
+  return p.indexOf('单一来源')<0&&p.indexOf('超标准')<0&&p.indexOf('接待保障及职工福利')<0&&
+   p.indexOf('占财政收入比例极低')<0&&p.indexOf('附件说明：测算表合计')<0;
+ }).map(fixLine);
+ doc.attach=(doc.attach||[]).filter(function(a){
+  return a.indexOf('拟指定供应商')<0&&a.indexOf('超标准')<0&&a.indexOf('接待费及福利费')<0;
+ }).map(fixLine);
+ var hasFix=doc.body.some(function(p){return p.indexOf('修改说明')>=0;});
+ if(!hasFix)doc.body.push('修改说明：已按批示意见修正原问题，金额与附件测算一致（'+newFmt+'），供应商改为公开比选，支出严格执行标准。');
+ else doc.body=doc.body.map(function(p){
+  if(p.indexOf('修改说明')>=0)return '修改说明：已按批示意见修正原问题，金额与附件测算一致（'+newFmt+'），供应商改为公开比选，支出严格执行标准。';
+  return p;
+ });
+ var hasAttachFix=doc.attach.some(function(a){return a.indexOf('修正后测算表')>=0;});
+ if(!hasAttachFix)doc.attach.push('修改说明及修正后测算表（合计 '+newFmt+'）');
+ else doc.attach=doc.attach.map(function(a){
+  if(a.indexOf('修正后测算表')>=0)return '修改说明及修正后测算表（合计 '+newFmt+'）';
+  return a;
+ });
+ return doc;
+}
+var _dispose18_20=dispose18;
+dispose18=function(id,action,note){
+ var doc=docById18(id);
+ if(!doc)return {ok:false,error:'文件不存在'};
+ var noteText=String(note||'').trim();
+ if(action!=='read'&&!noteText){
+  return {ok:false,error:'批示意见不能为空：请先填写意见，或点上方快捷批示填入后再提交'};
+ }
+ if(action==='defer'&&(doc.deferCount||0)>=2){
+  return {ok:false,error:'同一文件最多暂缓 2 次，请作出同意/退回等实质处置'};
+ }
+ var babiBefore=S.babi,amount=doc.amount||0,wasTrap=!!doc.trap;
+ var r=_dispose18_20(id,action,note);
+ if(r&&r.ok){
+  try{
+   if((action==='approve'||action==='principle')&&wasTrap){
+    var target=trapBabi20(amount);
+    if(S.talent==='qinglian')target=Math.ceil(target/2);
+    S.babi=clamp(babiBefore+target,0,100);
+    var v=ensureV18();
+    v.auditQ.forEach(function(q){if(q.docId===id&&q.kind==='trap')q.amount20=amount;});
+    log('⚠️ 误批埋雷文件：涉案金额 '+fmtAmt18(amount)+'，把柄 +'+target+'（与金额挂钩），审计概率随把柄与金额上升。','bad');
+   }
+   if(action==='return'||action==='reject'){
+    if(r.identified){
+     var og3=orgUp20(1);
+     if(og3)log('🏅 退回埋雷文件获组织肯定（组织部长好感 +'+og3+'）。','gold');
+    }else if(wasTrap){
+     var og4=orgUp20(1);
+     if(og4)log('🛡️ 退回问题文件避开风险，组织好感微升（组织部长好感 +'+og4+'）。');
+    }
+    var v2=ensureV18();
+    if(v2.revisedQ.length){
+     var last=v2.revisedQ[v2.revisedQ.length-1];
+     if(last&&last.doc)sanitizeRevised20(last.doc,amount);
+    }
+   }
+   guardAssess20();guardMoney20(false);save();render();
+  }catch(e){}
+ }
+ return r;
+};
+/* ---- 10: 审计翻旧账概率化 ---- */
+var _v18Monthly20=v18Monthly;
+v18Monthly=function(){
+ try{
+  var v=ensureV18();
+  if(v&&S&&!S.over){
+   v.auditQ=v.auditQ.filter(function(q){
+    if(q.due>S.turn||q.kind!=='trap')return true;
+    var amt=q.amount20||0;
+    var ap=auditProb20(amt);
+    if(S.st.clean>=85){
+     if(Math.random()*100<ap.criticize){
+      var s=applyDelta({rO:-2,amb:-2});
+      v.assess=clamp(v.assess-2,-30,30);
+      log('🔍 审计翻查旧批示【'+q.no+'】：你廉洁过硬免于落马，但程序瑕疵被通报批评，考核分 -2。'+(s?'（'+s+'）':''),'bad');
+     }else{
+      log('🔍 审计翻查旧批示【'+q.no+'】：你廉洁过硬，谈话提醒后未予追究。');
+     }
+     return false;
+    }
+    if(Math.random()*100>=ap.fall){
+     log('🔍 审计抽查旧批示【'+q.no+'】未深挖（查处概率约 '+Math.round(ap.fall)+'%，与把柄/金额相关），暂时侥幸过关。');
+     return false;
+    }
+    q.auditHit20=1;
+    return true;
+   });
+  }
+ }catch(e){}
+ _v18Monthly20();
+ guardAssess20();guardMoney20(false);
+};
+/* ---- 2: 配偶来电扣费合理化 ---- */
+var _resolveNightCall20=resolveNightCall;
+resolveNightCall=function(c,how){
+ var before=S?S.money:0;
+ _resolveNightCall20(c,how);
+ try{
+  if(c&&c.id==='family'&&how==='answer'&&S){
+   var charged=round1_20(before-S.money);
+   var want=Math.min(0.8,Math.max(0.3,round1_20(salaryM20()*0.8)));
+   if(charged>want){
+    S.money=round1_20(S.money+charged-want);
+    log('🏥 家人急诊实际自付约 '+want+' 万元（医保报销后），不再一笔扣掉数月工资。');
+    save();render();
+   }
+  }
+  guardMoney20(false);
+ }catch(e){}
+};
+/* ---- 5: 生活行动专属流程 + 放弃此事 ---- */
+var _classifyAct19_20=classifyAct19;
+classifyAct19=function(act){
+ var n=(act&&act.n)||'';
+ if(act&&act.id==='family')return 'life';
+ if(n.indexOf('陪家人')>=0||n.indexOf('休养')>=0||n.indexOf('探亲')>=0||n.indexOf('体检')>=0||n.indexOf('健身')>=0)return 'life';
+ return _classifyAct19_20(act);
+};
+var _steps19_20=steps19;
+steps19=function(kind,act,m){
+ if(kind!=='life')return _steps19_20(kind,act,m);
+ var sits=['孩子临时想去看一场电影，配偶笑着说听你的。','父母打来视频电话，念叨着让你注意身体。',
+  '配偶提起一件家里的小事，语气里有点委屈。','邻居送来一袋自家种的菜，顺口聊起社区新鲜事。',
+  '手机里工作群消息不断，配偶默默把你的手机扣在桌上。','孩子拿着作业来问一道题，眼巴巴等你讲。',
+  '天气预报说明天降温，配偶提醒你添衣。','老朋友约周末小聚，配偶问你要不要去。'];
+ var sit=pick(sits);
+ return [
+  {t:'定休养安排',d:'这不是工作事项，不用汇报、不用批示。先定下来：这半天怎么陪家人、怎么休养。',opts:[
+   opt19('陪家人近郊走走','放下手机，专心陪伴',2,{happy:3,rS:2,health:2}),
+   opt19('在家做一顿饭','烟火气最治愈',2,{happy:3,child:1,rS:2}),
+   opt19('规律作息，晨跑+早睡','把身体调回来',2,{health:4,happy:1}),
+   opt19('躺平刷手机','休息了，又好像没休息',0,{health:1})]},
+  {t:'陪伴环节',d:'小插曲：'+sit,opts:[
+   opt19('认真回应，陪到底','家人要的其实是你在场',2,{rS:3,happy:2,child:1}),
+   opt19('简单应付两句','心不在焉，家人看得出来',0,{happy:-1}),
+   opt19('又打开工作群处理公务','休养打了折扣',-1,{exe:1,happy:-2,rS:-1})]},
+  {t:'收尾：给家人一个交代',d:'休养结束前，把下次陪伴的时间也约好。',opts:[
+   opt19('约好下个休息日','说到做到，幸福感拉满',2,{happy:2,rS:2}),
+   opt19('给父母打个长电话','报平安，也听听唠叨',1,{happy:2,loyal:1}),
+   opt19('默默回去加班','家人叹了口气',-1,{happy:-2,health:-1})]}
+ ];
+};
+var _panelFlow19_20=panelFlow19;
+panelFlow19=function(){
+ _panelFlow19_20();
+ try{
+  var sh=document.getElementById('sheet');if(!sh)return;
+  if(document.getElementById('flowAbandon20'))return;
+  var v=ensureV19();if(!v||!v.flow)return;
+  var box=document.createElement('div');box.className='opts';
+  box.innerHTML='<button class="opt" id="flowAbandon20">🗑️ 放弃此事<small>小惩罚：执行力 -1，不耗行动，已办步骤不结算</small></button>';
+  sh.appendChild(box);
+  document.getElementById('flowAbandon20').addEventListener('click',function(){
+   var f=ensureV19().flow;
+   ensureV19().flow=null;
+   ensureV20().abandoned++;
+   var sum=applyDelta({exe:-1});
+   log('🗑️ 放弃未办完事项「'+(f?f.actName:'')+'」（'+(sum||'执行力 -1')+'），不再被未办流程卡住。','bad');
+   save();hideSheet();render();toast('已放弃此事，可改做其他行动');
+  });
+ }catch(e){}
+};
+/* ---- 5: 标题句式与中间情况扩充 ---- */
+try{
+ var extraTitles20=['关于{obj}{prob}的专题请示','{obj}关于{prob}有关情况的报告','关于加强{obj}{prob}工作的通知',
+  '{obj}{prob}专项整治工作方案','关于{obj}{prob}整改落实情况的通报','{obj}{prob}问题清单及整改台账',
+  '关于协调解决{obj}{prob}的函','{obj}关于{prob}的督查专报'];
+ for(var tk20 in TITLE19){
+  extraTitles20.forEach(function(t){if(TITLE19[tk20].indexOf(t)<0)TITLE19[tk20].push(t);});
+ }
+ var extraSit20=['财务提醒：本笔支出需走政府采购程序，不能直接指定。','纪检提醒：相关人员与经办人存在亲属关系，需回避。',
+  '基层反馈：政策口径在乡镇执行时变了样。','专家意见：方案技术路线可行，但造价偏高。',
+  '媒体关注：本地自媒体正在打听此事进展。','信访预警：同类诉求本月已出现第三起。',
+  '上级督查：督查组明天可能到现场核查。','审计提示：去年同类项目刚被审计指出问题。',
+  '群众代表：希望公示整改进展，接受监督。','部门会商：两个部门对责任划分仍有分歧。',
+  '现场情况：原定点位施工，临时改道影响进度。','舆情苗头：短视频评论区出现质疑声音。',
+  '资金情况：上级专项资金尚未下达，需垫付调度。','人员情况：关键经办人刚轮岗，交接不完整。',
+  '法规提醒：新规下月施行，旧办法需同步调整。','安全提醒：现场发现一处临时用电隐患。',
+  '信访回访：上次承诺的事项群众还在等结果。','考核提醒：该指标已连续两月排名靠后。'];
+ extraSit20.forEach(function(t){if(SIT19.indexOf(t)<0)SIT19.push(t);});
+}catch(e){}
+/* ---- 7: 年度预算等重大决策职级权限 ---- */
+var _panelBudget20=panelBudget;
+panelBudget=function(){
+ _panelBudget20();
+ try{
+  var seg=seg17(),sh=document.getElementById('sheet');if(!sh)return;
+  var note=document.createElement('div');
+  note.style.cssText='background:#eef4ff;border:1px solid #9db8e8;color:#1d3a5f;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.7';
+  if(seg===0){
+   note.innerHTML='<b>职级权限：科员段只能提建议。</b>年度预算分配、卖地增收、年中预算调整等重大决策由处级以上拍板，你可提交建议呈领导。';
+   sh.insertBefore(note,sh.children[2]||null);
+   Array.prototype.forEach.call(sh.querySelectorAll('[data-binc],[data-bdec]'),function(b){b.disabled=true;b.style.opacity='.45';});
+   ['budgetSell','budgetAdjust'].forEach(function(id){var b=document.getElementById(id);if(b){b.disabled=true;b.style.opacity='.45';}});
+   var box=document.createElement('div');box.className='opts';
+   box.innerHTML='<button class="opt primary" id="budgetSuggest20">📝 提交预算建议呈领导<small>科员权限：提建议，不直接决策</small></button>';
+   sh.appendChild(box);
+   document.getElementById('budgetSuggest20').addEventListener('click',function(){
+    var s=applyDelta({cap:1,rL:1});
+    log('📝 你提交了年度预算建议（民生优先、压减一般性支出），呈领导审定。'+(s?'（'+s+'）':''),'good');
+    save();hideSheet();render();toast('预算建议已呈领导');
+   });
+  }else if(seg===1){
+   note.innerHTML='<b>职级权限：科级段审核把关。</b>可调整分配建议稿；卖地增收、年中预算调整等重大决策需处级以上拍板。';
+   sh.insertBefore(note,sh.children[2]||null);
+   ['budgetSell','budgetAdjust'].forEach(function(id){var b=document.getElementById(id);if(b){b.disabled=true;b.style.opacity='.45';}});
+  }else{
+   note.innerHTML='<b>职级权限：'+perm18().label+'。</b>可决策年度预算分配与重大调整，决策后果计入债务与考核。';
+   sh.insertBefore(note,sh.children[2]||null);
+  }
+ }catch(e){}
+};
+/* ---- 8/9: 批文件详情快捷批示 + 规则标注 + 375px 布局 ---- */
+var _panelDocDetail18_20=panelDocDetail18;
+panelDocDetail18=function(id){
+ _panelDocDetail18_20(id);
+ try{
+  var sh=document.getElementById('sheet');if(!sh)return;
+  var ta=document.getElementById('note18');
+  if(ta&&!document.getElementById('noteChips20')){
+   var chips=[['同意，照此办理，限期办结并反馈','同意'],['原则同意，完善方案后推进，注意廉政风险','原则同意'],
+    ['金额与附件对不上，退回重报并说明情况','退回重报'],['暂缓，下月再议，先补充材料核实数据','暂缓'],
+    ['已阅，请抓好落实并及时反馈','圈阅已阅'],['请财政、纪委相关部门会签后推进','请会签']];
+   var box=document.createElement('div');
+   box.id='noteChips20';box.className='chips';box.style.margin='8px 0';
+   box.innerHTML=chips.map(function(c,i){
+    return '<button type="button" class="chip" data-notechip20="'+i+'">'+c[1]+'</button>';
+   }).join('');
+   ta.parentNode.insertBefore(box,ta);
+   var rule=document.createElement('p');
+   rule.style.cssText='font-size:12.5px;color:#6B7686;line-height:1.7';
+   rule.innerHTML='批示规则：<b>意见不能为空</b>（点快捷批示可填入）；<b>暂缓</b>下月再议、不计超期、同文件最多 2 次；<b>圈阅</b>仅报告/纪要/督查类，圈阅即办结留痕、不生成落实项；退回重报的修正版金额与附件一致。';
+   ta.parentNode.appendChild(rule);
+   Array.prototype.forEach.call(box.querySelectorAll('[data-notechip20]'),function(b){
+    b.addEventListener('click',function(){
+     ta.value=chips[+b.getAttribute('data-notechip20')][0];
+     Array.prototype.forEach.call(box.querySelectorAll('.chip'),function(x){x.classList.remove('sel');});
+     b.classList.add('sel');
+     ta.style.borderColor='#2563EB';ta.style.boxShadow='0 0 0 3px rgba(37,99,235,.18)';
+     Array.prototype.forEach.call(sh.querySelectorAll('[data-dispose18]'),function(x){
+      x.style.outline='2px solid rgba(37,99,235,.55)';x.style.outlineOffset='1px';
+     });
+     toast('批示已填入，点下方处置按钮提交');
+    });
+   });
+   ta.addEventListener('input',function(){
+    var has=ta.value.trim().length>0;
+    Array.prototype.forEach.call(sh.querySelectorAll('[data-dispose18]'),function(x){
+     x.style.outline=has?'2px solid rgba(37,99,235,.55)':'';
+    });
+   });
+   if(!sh._noteGuard20){
+    sh._noteGuard20=true;
+    sh.addEventListener('click',function(e){
+     var ta2=document.getElementById('note18');if(!ta2)return;
+     var t=e.target;
+     while(t&&t!==sh&&!(t.getAttribute&&t.getAttribute('data-dispose18')))t=t.parentNode;
+     if(!t||t===sh)return;
+     if(t.getAttribute('data-dispose18')==='read')return;
+     if(!ta2.value.trim()){
+      e.stopPropagation();e.preventDefault();
+      ta2.style.borderColor='#c0161d';ta2.style.boxShadow='0 0 0 3px rgba(192,22,29,.18)';
+      ta2.focus();
+      toast('批示意见不能为空：先填写或点快捷批示填入');
+     }
+    },true);
+   }
+  }
+  Array.prototype.forEach.call(sh.querySelectorAll('[data-dispose18]'),function(b){
+   var a=b.getAttribute('data-dispose18');
+   if(a==='defer'&&b.textContent.indexOf('最多2次')<0)b.innerHTML=b.innerHTML+'<small>下月再议 · 不计超期 · 最多2次</small>';
+   if(a==='read'&&b.textContent.indexOf('办结留痕')<0)b.innerHTML=b.innerHTML+'<small>仅报告/纪要/督查 · 办结留痕</small>';
+  });
+ }catch(e){}
+};
+/* ---- 4/9: 落实清单批量入口 + 放弃 + 口径统一 ---- */
+var _taskCard18_20=taskCard18;
+taskCard18=function(t){
+ var html=_taskCard18_20(t);
+ html=html.split('耗1行动+0.2万').join('耗1行动+'+cost20('self')+'万');
+ html=html.split('花0.5万经费').join('花'+cost20('delegate')+'万经费（按职级缩放）');
+ if(t&&t.status!=='done'){
+  var btn20='<button class="opt" data-abandon20="'+t.id+'">🗑️ 放弃此事<small>考核分 -1，已完成步骤保留记录</small></button>';
+  var cut20=html.lastIndexOf('</div></div>');
+  if(cut20>=0)html=html.slice(0,cut20)+btn20+'</div></div>';
+  else html=html+btn20;
+ }
+ if(t&&t.mergedTitles20&&t.mergedTitles20.length){
+  html=html.replace('进度 ','合并同类 '+t.mergedTitles20.length+' 项 · 进度 ');
+ }
+ return html;
+};
+var _panelCheck18_20=panelCheck18;
+panelCheck18=function(){
+ _panelCheck18_20();
+ try{
+  var sh=document.getElementById('sheet');if(!sh)return;
+  var c=counts20();
+  var info=document.createElement('div');
+  info.style.cssText='background:#eef4ff;border:1px solid #9db8e8;color:#1d3a5f;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.7';
+  info.innerHTML='<b>清单口径（全游戏统一）：</b>未办结 '+c.open+' 项（含欠账 '+c.overdue+' 项）· 本月新增 '+c.created+'/上限 6 项（超出自动合并综合督办）· 本月办结 '+c.doneMonth+' 项 · 待批文件 '+c.pendingDocs+' 份。超期惩罚只罚未推进且进度&lt;50% 的欠账，勤奋推进不误伤。';
+  var h2=sh.querySelector('h2');
+  if(h2&&h2.nextSibling)sh.insertBefore(info,h2.nextSibling);else sh.insertBefore(info,sh.firstChild);
+  var box=document.createElement('div');box.className='opts';
+  box.innerHTML='<button class="opt primary" id="batchCheck20">🧺 批量办理全部未办结（电话调度）<small>逐项推进当前步，中间情况自动协调处置</small></button>';
+  sh.appendChild(box);
+  document.getElementById('batchCheck20').addEventListener('click',function(){batchTasks20();});
+  Array.prototype.forEach.call(sh.querySelectorAll('[data-abandon20]'),function(b){
+   b.addEventListener('click',function(){
+    var r=abandonTask20(b.getAttribute('data-abandon20'));
+    toast(r.ok?'已放弃此事':'放弃失败');
+    if(r.ok)panelCheck18();
+   });
+  });
+ }catch(e){}
+};
+var _panelSituation18_20=panelSituation18;
+panelSituation18=function(sit){
+ _panelSituation18_20(sit);
+ try{
+  var sh=document.getElementById('sheet');if(!sh)return;
+  Array.prototype.forEach.call(sh.querySelectorAll('[data-sit18]'),function(b){
+   if(b.getAttribute('data-sit18')==='coordinate')b.innerHTML=b.innerHTML.split('花0.8万').join('花'+cost20('coordinate')+'万（按职级缩放）');
+   if(b.getAttribute('data-sit18')==='delay'&&b.textContent.indexOf('保留已完成')<0)b.innerHTML=b.innerHTML+'<small>保留已完成步骤，时限顺延</small>';
+  });
+  var box=document.createElement('div');box.className='opts';
+  box.innerHTML='<button class="opt" id="sitAbandon20">🗑️ 放弃此事<small>考核分 -1，已完成步骤保留记录</small></button>';
+  sh.appendChild(box);
+  document.getElementById('sitAbandon20').addEventListener('click',function(){
+   var r=abandonTask20(sit.taskId);
+   toast(r.ok?'已放弃此事':'放弃失败');
+   panelCheck18();
+  });
+ }catch(e){}
+};
+/* ---- 9: 社交未读上限与重要提醒 ---- */
+var _wxPushMsg20=wxPushMsg;
+wxPushMsg=function(conv,who,msg){
+ _wxPushMsg20(conv,who,msg);
+ try{
+  if(!S||!S.wxConvs)return;
+  var box=S.wxConvs[conv]||S.wxConvs.work;
+  if(box){
+   if((box.unread||0)>20)box.unread=20;
+   var important=who==='discipline'||who==='leader'||
+    String(msg).indexOf('特急')>=0||String(msg).indexOf('审计')>=0||
+    String(msg).indexOf('纪委')>=0||String(msg).indexOf('催办')>=0;
+   if(important){
+    box.important20=(box.important20||0)+1;
+    toast('🔔 重要提醒：'+String(msg).slice(0,36));
+   }
+  }
+  wxSyncBadge();
+  if((S.wxBadge||0)>99)S.wxBadge=99;
+ }catch(e){}
+};
+/* ---- 9: 影子对手竞争透明 ---- */
+var _panelSeason20=panelSeason;
+panelSeason=function(){
+ _panelSeason20();
+ try{
+  ensureV7();
+  var sh=document.getElementById('sheet');if(!sh)return;
+  var my=mySeasonScore();
+  var rows=S.rivals.slice().sort(function(a,b){return b.score-a.score;}).map(function(r){
+   var rr=rivalRank(r);
+   var nextAt=(rr+1)*1500;
+   return '<div class="seasonrow"><span>'+esc(r.name)+' <small style="color:#6B7686">'+esc(r.tag)+'</small></span>'+
+    '<span>'+RANKS[rr]+' · '+Math.round(r.score)+' 分 · 月均约 +'+Math.round(r.pace)+' 分 · 距下一级 '+
+    Math.max(0,Math.round(nextAt-r.score))+' 分 · 与你差 '+(Math.round(r.score-my)>=0?'+':'')+Math.round(r.score-my)+' 分</span></div>';
+  }).join('');
+  var box=document.createElement('div');
+  box.innerHTML='<h3 style="margin:14px 0 4px">🔍 竞争透明面板</h3>'+
+   '<p style="font-size:13px;line-height:1.7;color:#445">规则明示：影子对手每月按各自 pace 推进（约 55-115 分/月，带随机波动），每满 1500 分晋升一级；你的评分由职级、综合属性、资金、家庭与把柄共同决定。差距与下一级门槛如下，不搞暗箱。</p>'+rows;
+  sh.appendChild(box);
+ }catch(e){}
+};
+/* ---- 9: 舆情入口醒目 + 主界面口径 + 未读上限显示 ---- */
+var _render20=render;
+render=function(){
+ _render20();
+ try{
+  if(!S)return;
+  ensureV20();guardMoney20(false);
+  var wb=document.getElementById('wxBadge');
+  if(wb&&(S.wxBadge||0)>99)wb.textContent='99+';
+  var card=document.getElementById('v18Cards');
+  if(card&&!document.getElementById('countsLine20')){
+   var c=counts20();
+   var line=document.createElement('div');
+   line.id='countsLine20';
+   line.style.cssText='font-size:12.5px;color:#445;line-height:1.7;margin-top:6px';
+   line.textContent='清单口径：未办结 '+c.open+' 项（含欠账 '+c.overdue+'）· 本月新增 '+c.created+'/6 · 本月办结 '+c.doneMonth+' 项';
+   card.appendChild(line);
+  }else if(card){
+   var c2=counts20(),line2=document.getElementById('countsLine20');
+   if(line2)line2.textContent='清单口径：未办结 '+c2.open+' 项（含欠账 '+c2.overdue+'）· 本月新增 '+c2.created+'/6 · 本月办结 '+c2.doneMonth+' 项';
+  }
+  var prof=document.getElementById('profile');
+  var banner=document.getElementById('opinionBanner20');
+  var hot=S.opinion&&(S.opinion.active||(S.opinion.heat||0)>=60);
+  if(hot&&prof&&prof.parentNode){
+   if(!banner){
+    banner=document.createElement('button');
+    banner.id='opinionBanner20';banner.type='button';
+    banner.style.cssText='display:block;width:100%;text-align:left;background:#fdecec;border:1.5px solid #e02b20;color:#8f1218;border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:800;font-size:14px;cursor:pointer';
+    prof.parentNode.insertBefore(banner,prof.nextSibling);
+    banner.addEventListener('click',function(){if(!busy)panelOpinion();});
+   }
+   banner.textContent='📣 舆情处置入口：'+(S.opinion.active?('进行中「'+S.opinion.active.topic+'」热度 '+Math.round(S.opinion.active.heat)):'舆情热度 '+Math.round(S.opinion.heat))+'，点此立即处置 →';
+   banner.style.display='block';
+  }else if(banner){
+   banner.style.display='none';
+  }
+ }catch(e){}
+};
+/* ---- 2/9: 月度推进借贷偿还 / 生活降级 / 重开清理 ---- */
+var _nextTurn20=nextTurn;
+nextTurn=function(){
+ if(!S||S.over||busy||S.acts>0)return _nextTurn20();
+ var v=ensureV20();
+ var assessBefore20=0;
+ try{assessBefore20=ensureV18().assess;}catch(e){}
+ if(S.money<=-10&&S.lifeStyle>0)S.lifeStyle=0;
+ else if(S.money<0&&S.lifeStyle>1)S.lifeStyle=1;
+ _nextTurn20();
+ try{
+  var v18w=ensureV18();
+  if(v18w.assess>0)v18w.assess=Math.max(0,v18w.assess-1);
+  else if(v18w.assess<0)v18w.assess=Math.min(0,v18w.assess+1);
+  v18w.assess=clamp(v18w.assess,assessBefore20-6,assessBefore20+6);
+  v18w.assess=clamp(v18w.assess,-30,30);
+ }catch(e){}
+ try{
+  if(v.loan&&S&&!S.over){
+   var pay=Math.min(v.loan.monthly,v.loan.left);
+   v.loan.left=round1_20(v.loan.left-pay);
+   S.money=round1_20(S.money-pay);
+   log('🏦 周转借贷偿还 '+pay+' 万元，剩余 '+v.loan.left+' 万元。');
+   if(v.loan.left<=0){v.loan=null;log('✅ 周转借贷已还清，资金警戒解除。','good');}
+  }
+  guardMoney20(true);guardAssess20();
+  var vv=ensureV20();vv.assessTurn=S.turn;
+  try{vv.assessStart=ensureV18().assess;}catch(e){}
+  save();render();
+ }catch(e){}
+};
+var _startGame20=startGame;
+startGame=function(){
+ queue20=[];toastState20.pending='';toastState20.lastMsg='';
+ var before=S;
+ _startGame20();
+ try{
+  if(S&&S!==before){
+   ensureV20().born=true;
+   var mc=document.getElementById('modeCard');
+   if(mc){mc.innerHTML='';mc.style.display='none';}
+   var banner=document.getElementById('opinionBanner20');
+   if(banner)banner.style.display='none';
+   var err=document.getElementById('errBar');
+   if(err)err.style.display='none';
+   save();render();
+  }
+ }catch(e){}
+};
+var _showStart20=showStart;
+showStart=function(){
+ queue20=[];
+ _showStart20();
+};
+var _chooseFlow19_20=chooseFlow19;
+chooseFlow19=function(i){
+ try{
+  var v=ensureV19(),f=v&&v.flow;
+  if(f&&f.kind==='docs'&&f.step===1&&pendingDocs18().filter(function(x){return x.status==='pending';}).length===0){
+   f.score+=2;f.choices.push('收件箱已清空，本轮批阅结算');
+   advanceFlow19();return;
+  }
+ }catch(e){}
+ _chooseFlow19_20(i);
+};
+/* ---- 平衡说明入口（入口不丢，新增可达） ---- */
+function panelBalance20(){
+ var c=S?counts20():{open:0,overdue:0,created:0,doneMonth:0,pendingDocs:0};
+ showSheet('<div class="kicker">v20 平衡与体验</div><h2>⚖️ 平衡规则说明</h2>'+
+  '<p style="line-height:1.9"><b>成长：</b>属性边际递减，90+ 极难上涨；考核分月变化上下限对称 ±6。<br>'+
+  '<b>经济：</b>个人资金底线 -20 万元，触及 -15 万元触发周转借贷与生活降级；协调花费按职级与工资量级缩放（当前亲自办 '+cost20('self')+' 万 / 派人 '+cost20('delegate')+' 万 / 协调 '+cost20('coordinate')+' 万）。<br>'+
+  '<b>组织好感：</b>退回埋雷、落实办结、考核优秀均涨组织好感。<br>'+
+  '<b>清单：</b>同类合并、每月新增上限 6 项、超出并入综合督办；清单页可批量办理。当前未办结 '+c.open+' 项，本月新增 '+c.created+'/6。<br>'+
+  '<b>批示：</b>意见不能为空，快捷批示填入后高亮提交；暂缓最多 2 次，圈阅仅报告/纪要/督查。<br>'+
+  '<b>权限：</b>年度预算等重大决策按职级过滤，科员只能提建议。<br>'+
+  '<b>埋雷：</b>误批把柄与金额挂钩，审计概率与把柄/金额相关；廉洁≥85 免落马，但可通报批评。</p>'+
+  '<div class="opts"><button class="opt" id="balDocs20">🖊️ 去批文件</button>'+
+  '<button class="opt" id="balCheck20">✅ 去落实清单（批量办理）</button></div>'+panelClose());
+ bindClose();
+ var b1=document.getElementById('balDocs20');if(b1)b1.addEventListener('click',panelDocs18);
+ var b2=document.getElementById('balCheck20');if(b2)b2.addEventListener('click',panelCheck18);
+}
+try{
+ NAV12.forEach(function(g){
+  if(g.id==='work')g.items.push(['panel:balance20','平衡规则','chart']);
+ });
+ DIRECT12.balance20=function(){panelBalance20();};
+}catch(e){}
+/* ---- 6: 375px 布局 / 印章不压正文 / 底部按钮不重叠 ---- */
+try{
+ var st20=document.createElement('style');
+ st20.textContent=
+  '.reddoc .rd-sign .seal,.reddoc .seal{position:static !important;display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;margin:8px 0 0 8px;vertical-align:middle}'+
+  '.reddoc .rd-sign{padding-right:0;overflow:visible}'+
+  '.sheet .opts{clear:both}'+
+  '.sheetClose{margin:0 0 8px 8px}'+
+  '@media (max-width:480px){.sheet{padding:16px 14px calc(28px + env(safe-area-inset-bottom));max-width:100vw}'+
+  '.sheet .opts{gap:8px;margin-top:12px}.sheet .opt{min-height:48px;padding:13px 14px;font-size:14.5px}'+
+  '.reddoc{padding:18px 14px 14px}.reddoc p{font-size:14px;line-height:1.85}'+
+  '.chips{gap:6px}.chip{padding:8px 12px;font-size:13px}}';
+ document.head.appendChild(st20);
+}catch(e){}
+try{
+ if(window.__v18){
+  window.__v18.dispose18=dispose18;window.__v18.addTask18=addTask18;
+  window.__v18.doStep18=doStep18;window.__v18.resolveSituation18=resolveSituation18;
+  window.__v18.panelDocDetail18=panelDocDetail18;window.__v18.panelCheck18=panelCheck18;
+  window.__v18.panelDocs18=panelDocs18;window.__v18.genDocs18=genDocs18;
+  window.__v18.genChecklist18=genChecklist18;window.__v18.monthReport18=monthReport18;
+  window.__v18.v18Monthly=v18Monthly;window.__v18.taskCard18=taskCard18;
+ }
+ if(window.__v19){
+  window.__v19.classifyAct19=classifyAct19;window.__v19.startFlow19=startFlow19;
+  window.__v19.panelFlow19=panelFlow19;window.__v19.chooseFlow19=chooseFlow19;
+ }
+}catch(e){}
+window.__v20={version:'v20',ensureV20:ensureV20,diminish:diminish20,cost:cost20,salaryM:salaryM20,
+ counts:counts20,batchTasks:batchTasks20,abandonTask:abandonTask20,panelBalance:panelBalance20,
+ disciplineProb:disciplineProb,auditProb:auditProb20,trapBabi:trapBabi20,
+ queue:function(){return queue20;},enqueue:enqueue20,toastState:function(){return toastState20;},
+ sitPool:SIT_POOL20,state:function(){return S;},
+ titleCounts:function(){var o={};for(var k in TITLE19)o[k]=TITLE19[k].length;return o;},
+ sit19Count:function(){return SIT19.length;}};
+try{if(S){ensureV20();guardMoney20(false);}}catch(e){}
 
 (function boot(){
  try{S=load();}catch(e){S=null;}
@@ -14448,5 +15496,5 @@ window.__v193={version:'v19.3',scanLocal:scanLocal193,panelScan:panelScan193,res
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v19.3 listening on port ' + port);
+ console.log('qingyun modern career sim v20 listening on port ' + port);
 });
