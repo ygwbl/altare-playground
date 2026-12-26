@@ -311,7 +311,7 @@ app.get('/', (req, res) => {
 });
 
 const PAGE = `<!DOCTYPE html>
-<!-- qingyun-version: v19.1 -->
+<!-- qingyun-version: v19.2 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -1612,6 +1612,7 @@ body{background-color:#F4F6FA}
   <div class="scenetag">江 州 省 · 青 云 直 上</div>
  </div>
  <div class="card" id="acctBar" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div id="acctBarText" style="font-size:14px;font-weight:700">游客模式（本地存档）</div><button class="opt" id="acctBarBtn" style="width:auto;padding:8px 16px">登录 / 激活</button></div>
+ <div id="reviveBanner" role="button" style="display:none;margin-top:12px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#c0161d,#e5484d);color:#fff;font-size:17px;font-weight:800;text-align:center;cursor:pointer;box-shadow:0 10px 26px rgba(192,22,29,.35)">仕途已结束 · 点此恢复</div>
  <div class="profile" id="profile">
    <div class="phead"><span id="heroAvatar"></span><div>
    <span class="name" id="pName">—</span><span class="rank" id="pRank">科员</span><span class="grade" id="pGrade">四级主任科员</span>
@@ -1647,7 +1648,7 @@ body{background-color:#F4F6FA}
    <button id="repairBtn">修复存档</button>
    <button id="restartBtn">重新开始</button>
  </div>
- <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v19.1</span></div>
+ <div class="foot">纯属虚构 · 江州省为虚构省份<br>廉洁是底线，把柄攒多了巡视组会找上门<br><span id="verTag">青云之路 v19.2</span></div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="主导航">
@@ -2065,9 +2066,10 @@ $('pGrade').textContent=GRADES[S.rank];
 $('pMeta').innerHTML=esc(S.originName)+' · '+esc(S.entryName)+'入职 · 天赋「'+esc(S.talentName)+'」<br>'+
  '<b>'+S.age+'</b> 岁 · 本级任职 <b>'+S.monthsInRank+'</b> 个月 · 任职地 <b>'+esc(S.city||'江州市')+'</b><br>家庭幸福 <b>'+Math.round(S.happy)+'</b> · 子女成才 <b>'+Math.round(S.child)+'</b>';
 var pe=promoEligible(),pb=$('promoBox');
+var rvb=$('reviveBtn');if(rvb){rvb.style.display=S.over?'':'none';if(S.over){rvb.style.background='#c0161d';rvb.style.color='#fff';rvb.style.fontWeight='800';}}
+var rvBanner=$('reviveBanner');if(rvBanner)rvBanner.style.display=S.over?'block':'none';
 if(S.over){pb.innerHTML='🏁 仕途已落幕 <button id="reviveBtn2" style="margin-left:8px">误触了？恢复仕途</button>';
  var rb2=$('reviveBtn2');if(rb2)rb2.addEventListener('click',function(){confirmRevive191();});}
-var rvb=$('reviveBtn');if(rvb)rvb.style.display=S.over?'':'none';
 else if(!pe){pb.innerHTML='👑 已位列省长，主政一方，守好晚节。';}
 else{
  var cool=S.turn<S.coolUntil;
@@ -3769,8 +3771,72 @@ showSheet('<div class="kicker">恢复仕途</div><h2>恢复到结束前的状态
 $('reviveCancel').addEventListener('click',hideSheet);
 $('reviveGo').addEventListener('click',function(){doRevive191();});
 }
-try{var _rvb=$('reviveBtn');if(_rvb)_rvb.addEventListener('click',function(){confirmRevive191();});}catch(e){}
-window.__v191={version:'v19.1',confirmRevive:confirmRevive191,doRevive:doRevive191};
+function saveInfo192(st){
+ if(!st)return '无存档';
+ var rk=(typeof st.rank==='number'&&RANKS[st.rank])?RANKS[st.rank]:'未知职级';
+ var gd=(typeof st.rank==='number'&&GRADES[st.rank])?GRADES[st.rank]:'';
+ return '第 '+(st.turn||'?')+' 回合 · '+(st.name||'')+' · '+rk+(gd?'（'+gd+'）':'')+' · '+(st.unit||'')+' · '+(st.over?'已结束':'进行中');
+}
+function panelRevive192(){
+ if(!S){toast('先开始仕途，再使用恢复');return;}
+ var a=authInfo();
+ var html='<div class="kicker">恢复仕途</div><h2>存档恢复中心</h2>';
+ if(S.over){
+  html+='<p style="color:#c0161d;font-weight:800">当前仕途已结束。点下面按钮即可恢复到结束前的状态，职务、属性、资金、人脉、项目全部保留。</p>';
+ }else{
+  html+='<p>当前仕途进行中，无需恢复；若误结束/存档不对，点此查看恢复选项。</p>';
+ }
+ html+='<div class="delta"><b>本地存档自查</b><br>'+esc(saveInfo192(S))+'</div>';
+ html+='<div class="delta" id="rvPrevInfo192"><b>上一版云存档</b><br>'+(a&&a.user?'正在查询云端备份…':'未登录账号，登录后可查看并恢复云端备份。')+'</div>';
+ html+='<div class="opts">';
+ if(S.over)html+='<button class="opt primary" id="rvNow192">立即恢复仕途</button>';
+ html+='<button class="opt" id="rvPrev192">恢复上一版云存档</button>'+
+  '<button class="opt" id="rvPull192">从云端重新拉取存档</button>'+
+  '<button class="opt" id="rvClose192" style="text-align:center">关闭</button></div>';
+ showSheet(html);
+ var rn=$('rvNow192');if(rn)rn.addEventListener('click',function(){confirmRevive191();});
+ $('rvClose192').addEventListener('click',hideSheet);
+ $('rvPull192').addEventListener('click',function(){
+  var a2=authInfo();
+  if(!a2||!a2.token){toast('请先在「我的-账号登录」登录，再拉取云端存档');return;}
+  afterLoginChoice();
+ });
+ $('rvPrev192').addEventListener('click',function(){
+  var a2=authInfo();
+  if(!a2||!a2.token){toast('请先在「我的-账号登录」登录，再恢复云端备份');return;}
+  apiFetch('/api/save/prev').then(function(r){
+   var prev=r.data&&r.data.prevSave;
+   if(!prev){toast('暂无上一版云存档备份');return;}
+   var at=r.data.prevSaveAt?new Date(r.data.prevSaveAt).toLocaleString('zh-CN'):'未知时间';
+   showSheet('<div class="kicker">云存档备份</div><h2>恢复上一版云存档？</h2>'+
+    '<p>上一版备份：'+esc(saveInfo192(prev))+'（备份于 '+esc(at)+'）。恢复后当前云端进度会变成新的备份，可再恢复回来；本机进度将被上一版覆盖。</p>'+
+    '<div class="opts"><button class="opt" id="rvPrevCancel192" style="text-align:center">取消</button>'+
+    '<button class="opt primary" id="rvPrevGo192">确认恢复上一版</button></div>');
+   $('rvPrevCancel192').addEventListener('click',hideSheet);
+   $('rvPrevGo192').addEventListener('click',function(){
+    apiFetch('/api/save/restore-prev',{method:'POST',body:'{}'}).then(function(r2){
+     if(r2.data&&r2.data.ok&&r2.data.save){applyCloudSave(r2.data.save);toast('已恢复上一版云存档');}
+     else toast((r2.data&&r2.data.error)||'恢复失败');
+    }).catch(function(){toast('网络异常，稍后再试');});
+   });
+  }).catch(function(){toast('网络异常，稍后再试');});
+ });
+ if(a&&a.user){
+  apiFetch('/api/save/prev').then(function(r){
+   var el=$('rvPrevInfo192');if(!el)return;
+   var prev=r.data&&r.data.prevSave;
+   if(!prev){el.innerHTML='<b>上一版云存档</b><br>暂无备份（云存档每次覆盖前会自动留上一版）。';return;}
+   var at=r.data.prevSaveAt?new Date(r.data.prevSaveAt).toLocaleString('zh-CN'):'未知时间';
+   el.innerHTML='<b>上一版云存档</b><br>'+esc(saveInfo192(prev))+'<br>备份时间：'+esc(at);
+  }).catch(function(){
+   var el=$('rvPrevInfo192');if(el)el.innerHTML='<b>上一版云存档</b><br>查询失败，稍后再试。';
+  });
+ }
+}
+try{var _rvb=$('reviveBtn');if(_rvb)_rvb.addEventListener('click',function(){panelRevive192();});}catch(e){}
+try{var _rvBanner=$('reviveBanner');if(_rvBanner)_rvBanner.addEventListener('click',function(){confirmRevive191();});}catch(e){}
+window.__v191={version:'v19.2',confirmRevive:confirmRevive191,doRevive:doRevive191};
+window.__v192={version:'v19.2',panelRevive:panelRevive192,saveInfo:saveInfo192};
 function endGame(cause,extra){
 if(S.over)return;
 S.over=true;S.cause=cause;
@@ -9877,8 +9943,9 @@ function openGroup12(tab){
  });
  var html='<div class="grouphead"><button class="groupBack" id="groupBack" type="button" aria-label="返回主界面">‹</button><span class="gic">'+icon12(g.ic)+'</span><div>'+
   '<div class="kicker">'+g.sub+'</div><h2 style="margin:2px 0 0">'+g.title+'</h2></div></div>'+
-  '<div class="entrygrid">'+g.items.filter(function(it){return it[0]!=='btn:reviveBtn'||(S&&S.over);}).map(function(it){
-   return '<button class="entry" data-entry="'+it[0]+'"><span class="eic">'+icon12(it[2])+'</span><span class="elb">'+it[1]+'</span></button>';
+  '<div class="entrygrid">'+g.items.map(function(it){
+   var hl=(it[0]==='btn:reviveBtn'&&S&&S.over)?' style="background:#c0161d;color:#fff;font-weight:800"':'';
+   return '<button class="entry" data-entry="'+it[0]+'"'+hl+'><span class="eic">'+icon12(it[2])+'</span><span class="elb">'+it[1]+'</span></button>';
   }).join('')+'</div>'+
   '<div class="opts"><button class="opt" id="groupClose" style="text-align:center">返回主界面</button></div>';
  showSheet(html);
@@ -10792,10 +10859,10 @@ try{
  var acct14=document.getElementById('acctBar'),prof14=document.getElementById('profile');
  if(acct14&&prof14&&prof14.parentNode)prof14.parentNode.insertBefore(acct14,prof14.nextSibling);
 }catch(e){}
-window.__qy16={version:'v19.1',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
+window.__qy16={version:'v19.2',events:function(){return EVENTS;},skeletons:function(){return SKELETONS;},
  genEvent:genEvent,chooseEvent:chooseEvent16,eventPool:eventPool,disciplineProb:disciplineProb,catOf:evCat16,
  state:function(){return S;}};
-window.__qy14={version:'v19.1',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
+window.__qy14={version:'v19.2',openWalk:panelWalk14,openBus:panelBus14,openMeet:panelMeet14,
  close:closeScene14,step:stepWalk14,collide:collide14,
  walkState:function(){return walk14;},busState:function(){return bus14;},meetState:function(){return meet14;},
  sceneOpen:function(){return scene14Open;}};
@@ -11985,7 +12052,7 @@ var _panelWechat17=panelWechat;
 panelWechat=function(){ensureWx();ensureBanzi17();wxFlushDigest17();_panelWechat17();};
 var _ensureV17w=ensureV17;
 ensureV17=function(){_ensureV17w();try{ensureBanzi17();wxState17();}catch(e){}};
-window.__v17={version:'v19.1',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
+window.__v17={version:'v19.2',DEPT17:DEPT17,TRACK17:TRACK17,SEGACT17:SEGACT17,seg17:seg17,
  deptOf17:deptOf17,postIntro17:postIntro17,genPosts:genPosts,chooseEvent:chooseEvent16,
  deptEvent17:deptEvent17,sim17:sim17,state:function(){return S;},
  setTrack:function(t){selTrack17=t;},actions:function(){return ACTIONS;},
@@ -13213,7 +13280,7 @@ try{
  DIRECT12.check18=function(){panelCheck18();};
  DIRECT12.records18=function(){panelRecords18();};
 }catch(e){}
-window.__v18={version:'v19.1',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
+window.__v18={version:'v19.2',ensureV18:ensureV18,genDocs18:genDocs18,genChecklist18:genChecklist18,
  panelDocs18:panelDocs18,panelDocDetail18:panelDocDetail18,panelCheck18:panelCheck18,panelRecords18:panelRecords18,
  dispose18:dispose18,cosign18:cosign18,interview18:interview18,parseNote18:parseNote18,freeEvent18:freeEvent18,
  doStep18:doStep18,resolveSituation18:resolveSituation18,taskAction18:taskAction18,addTask18:addTask18,
@@ -13880,7 +13947,7 @@ doAction=function(act){
  if(busy||S.over||S.acts<=0)return;
  startFlow19(act);
 };
-window.__v19={version:'v19.1',genMatter19:genMatter19,matterStats19:matterStats19,
+window.__v19={version:'v19.2',genMatter19:genMatter19,matterStats19:matterStats19,
  classifyAct19:classifyAct19,startFlow19:startFlow19,panelFlow19:panelFlow19,
  chooseFlow19:chooseFlow19,submitFlowInput19:submitFlowInput19,settleFlow19:settleFlow19,
  ensureV19:ensureV19,matterEvent19:matterEvent19,state:function(){return S;}};
@@ -14114,5 +14181,5 @@ try{
 </html>`;
 
 app.listen(port, () => {
- console.log('qingyun modern career sim v19.1 listening on port ' + port);
+ console.log('qingyun modern career sim v19.2 listening on port ' + port);
 });
